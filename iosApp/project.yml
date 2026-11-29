@@ -24,10 +24,20 @@ targets:
       path: MediaSync/Info.plist
       properties:
         CFBundleDisplayName: MediaSync
+        # The version comes from the build settings, so scripts/ios-ipa.sh can set it per release.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        # Background sync (BGTaskScheduler): the two task identifiers are registered in Swift's App init.
+        UIBackgroundModes:
+          - processing
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - io.github.danyk20.mediasync.ios.sync
+          - io.github.danyk20.mediasync.ios.refresh
         # The in-app QR scanner (pairing) reads the camera; nothing is recorded or sent.
         NSCameraUsageDescription: "MediaSync uses the camera to scan the QR code on your receiving device when you pair them. Nothing is recorded or sent."
         # Needed from launch: the sender checks the photo library when the first screen shows (a missing key crashes).

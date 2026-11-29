@@ -13,6 +13,8 @@ struct MediaSyncApp: App {
         } catch {
             start = .failure(error)
         }
+        // iOS needs the background task handlers registered before the app finishes launching: this is that point.
+        BackgroundTasksKt.registerBackgroundTasks()
     }
 
     var body: some Scene {

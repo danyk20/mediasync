@@ -1,0 +1,110 @@
+# iPhone app
+
+The iPhone app sends photos and videos to your own receiving device over your Wi-Fi network. It only sends: it does not
+receive, and it does not upload to any server. This page explains how to install it and how sending works in the
+background.
+
+## What it sends
+
+- Photos and videos from the Photos library. Live Photos are sent as still images.
+- Only originals that are on the iPhone. A photo that exists only in iCloud is downloaded first when the iPhone has
+  Wi-Fi; if it cannot be downloaded, it is left for a later run.
+- Over Wi-Fi only, to a receiving device you own: an Android phone or a computer running MediaSync.
+
+## Requirements
+
+- iOS 16 or later.
+- A receiving device: the MediaSync Android app or the MediaSync desktop app (see [desktop.md](desktop.md)).
+- For the free Apple ID install: a Mac or Windows PC with AltServer (AltStore), or a Mac with Sideloadly, or nothing
+  extra after SideStore is set up.
+
+## Download and check the file
+
+1. Download `MediaSync-<version>-ios-unsigned.ipa` from the [latest release](https://github.com/danyk20/mediasync/releases/latest).
+2. Check the SHA-256 against `SHA256SUMS-ios` on the same release page:
+
+   ```sh
+   shasum -a 256 MediaSync-<version>-ios-unsigned.ipa
+   ```
+
+3. Optionally verify the build provenance with GitHub's CLI:
+
+   ```sh
+   gh attestation verify MediaSync-<version>-ios-unsigned.ipa --repo danyk20/mediasync
+   ```
+
+The .ipa is not signed with an Apple identity. Your sideloading app signs it with your own Apple ID when it installs it.
+
+## Install it
+
+Free Apple IDs can sideload apps. Pick one of these; all of them sign the app with your own Apple ID.
+
+- **AltStore** (Mac or Windows PC): install AltServer on the computer, keep the computer and the iPhone on the same Wi-Fi,
+  connect the iPhone to the computer once with a cable to pair it, then open AltStore on the iPhone and install the
+  .ipa from *My Apps*. A free Apple ID allows three sideloaded apps at a time.
+- **SideStore** (no computer after setup): install SideStore once with a computer, then it refreshes the app on the iPhone
+  itself. It needs a loopback VPN app on the iPhone, as SideStore's own guide describes. A free Apple ID allows three
+  sideloaded apps at a time.
+- **Sideloadly** (Mac or Windows PC, cable): open the .ipa in Sideloadly, sign in with your Apple ID, and start. Repeat it
+  when the app expires.
+- **Xcode** (for developers): run `xcodegen generate` in `iosApp/`, open `iosApp/MediaSync.xcodeproj`, set your team
+  under *Signing & Capabilities*, and run it on the iPhone.
+
+## Expiry: 7 days
+
+An app installed with a free Apple ID stops opening after 7 days. AltStore and SideStore renew it on their own while the
+computer (AltStore) or the iPhone (SideStore) can reach their refresh service; Sideloadly needs you to install it again.
+When the app stops opening, refresh or reinstall it the same way you installed it. Background sending stops until the
+app is renewed.
+
+## First run
+
+1. **Photos:** allow access. *Full Access* is recommended: with limited access, only the photos you chose are sent.
+2. **Local Network:** allow it. The iPhone must reach the receiving device on your Wi-Fi network.
+3. **Pair:** on the receiving device, show the pairing QR code. On the iPhone, scan it in the app's pairing screen, or
+   open it with the Camera app (it offers *Open in MediaSync*), or copy the link and paste it into the app. Then accept
+   the iPhone on the receiving device.
+4. **Background sending:** see below. Sending also starts when you open the app, if photos are waiting.
+
+## Permissions
+
+- **Photos:** reads the photos and videos to send. They are not changed.
+- **Local Network:** finds and talks to your receiving device on your Wi-Fi network.
+- **Camera:** scans the pairing QR code. Nothing is recorded or sent.
+- **Background processing:** lets iOS run a sync in the background.
+
+## Privacy
+
+Photos go only from your iPhone to your receiving device, over your own network. There is no account, no analytics and
+no server of ours in between. The app does not show your photos to anyone else.
+
+## Troubleshooting
+
+- **No receiving device found:** check that both devices are on the same Wi-Fi network and that Local Network is on in
+  *Settings > MediaSync*.
+- **"Unable to verify app" or the app will not open:** in *Settings > General > VPN & Device Management*, trust the
+  Apple ID you signed in with.
+- **The app stops opening after a week:** it has expired. Refresh or reinstall it (see *Expiry*).
+- **Photos are not sent:** check Photos access in *Settings > MediaSync* and that the iPhone has Wi-Fi.
+
+## Background sending
+
+The app asks iOS for background time to send new photos. iOS decides when that time is given, so this is best effort:
+it is not a schedule, and sending may wait for hours or for days.
+
+- **When it runs:** iOS usually gives the background time overnight, while the phone is charging, on Wi-Fi, and when
+  the app has been opened recently. Opening the app once a day keeps sending regular.
+- **Only while charging:** on by default, so a background run waits for the charger. It keeps a phone that is not
+  plugged in from spending its battery on sending.
+- **Wi-Fi only:** a run does not start on cellular data or in Low Data Mode.
+- **Paused by the phone:** a run stops after the file it is sending when the phone gets hot, or when Low Power Mode is on
+  and the phone is not charging. The next run picks up where it stopped.
+- **Short refresh:** after a run that did not finish, iOS may also give a short background time of about 30 seconds to
+  start the next part.
+- **While the app is open:** a new photo or video starts a sync after two seconds of quiet, when the app is on screen
+  and the other conditions above are met. Sending also starts when the app comes to the front.
+- **Free Apple ID installs:** an app installed with a free Apple ID stops opening after 7 days. Apps such as AltStore
+  and Sideloadly renew it while the computer that installed it is reachable. A renewal is needed before background
+  sending works again.
+
+The iPhone and the receiving device talk over your local Wi-Fi network.

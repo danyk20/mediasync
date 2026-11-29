@@ -99,6 +99,17 @@ class SettingsModel(
         syncOn.value = on
     }
 
+    private val chargingOnly = MutableStateFlow(prefs.backgroundOnlyWhileCharging)
+
+    /** Whether a background sync waits for the charger. */
+    val backgroundOnlyWhileCharging: StateFlow<Boolean> = chargingOnly.asStateFlow()
+
+    /** Turns the wait for the charger of a background sync on or off. */
+    fun setBackgroundOnlyWhileCharging(on: Boolean) {
+        prefs.backgroundOnlyWhileCharging = on
+        chargingOnly.value = on
+    }
+
     /** Forgets the receiving device; the navigator then shows the pairing screen. */
     fun forgetReceiver() {
         scope.launch { forget() }

@@ -4,6 +4,7 @@
  */
 package io.github.danyk20.mediasync.ios
 
+import io.github.danyk20.mediasync.ios.background.BackgroundRuns
 import io.github.danyk20.mediasync.ios.model.AppModel
 import io.github.danyk20.mediasync.platform.ios.IosSender
 import io.github.danyk20.mediasync.platform.ios.createIosSender
@@ -37,7 +38,9 @@ object AppHost {
      * its current file; the grace ends when no sync is running any more, or when iOS ends it.
      */
     fun onBackground() {
+        BackgroundRuns.scheduleAfterBackground()
         val current = model ?: return
+        current.onLeaveForeground()
         BackgroundGrace.begin()
         scope.launch {
             current.awaitSyncIdle()
@@ -52,4 +55,9 @@ object AppHost {
  * [createIosSender]'s test parameters, so it calls this.
  */
 @Throws(Throwable::class)
-fun createAppSender(): IosSender = createIosSender(AppHost.scope)
+fun createAppSender(): IosSender = (
+    E2eHook.gatewayIfRequested()?.let { createIosSender(AppHost.scope, gateway = it) } ?: createIosSender(AppHost.scope)
+    ).also {
+    BackgroundRuns.attach(it)
+    E2eHook.runIfRequested(it)
+}

@@ -29,10 +29,19 @@ class AppPreferences(private val store: KeyValueStore) {
         get() = store.getLong(SYNC_ON_OPEN)?.let { it == ON } ?: true
         set(value) = store.putLong(SYNC_ON_OPEN, if (value) ON else OFF)
 
+    /**
+     * Whether a background sync waits for the charger. On until the user turns it off: iOS runs such a sync only
+     * now and then anyway, so this keeps it from draining a phone that is not plugged in.
+     */
+    var backgroundOnlyWhileCharging: Boolean
+        get() = store.getLong(BACKGROUND_ONLY_WHILE_CHARGING)?.let { it == ON } ?: true
+        set(value) = store.putLong(BACKGROUND_ONLY_WHILE_CHARGING, if (value) ON else OFF)
+
     private companion object {
         const val LOCAL_NETWORK_ASKED = "localNetworkAsked"
         const val DEVICE_NAME = IosDeviceName.OVERRIDE_KEY
         const val SYNC_ON_OPEN = "syncOnOpen"
+        const val BACKGROUND_ONLY_WHILE_CHARGING = "backgroundOnlyWhileCharging"
         const val ON = 1L
         const val OFF = 0L
     }

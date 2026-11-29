@@ -27,6 +27,8 @@ kotlin {
         iosMain.dependencies {
             // Reads the diagnostic log files for the settings screen's Copy diagnostics.
             implementation(libs.okio)
+            // Writes the background runs' lines to the diagnostic log the settings screen copies.
+            implementation(projects.core.diagnostics)
         }
     }
 }
