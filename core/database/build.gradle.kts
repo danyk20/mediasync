@@ -14,10 +14,10 @@ kotlin {
         commonMain.dependencies {
             api(libs.kotlinx.coroutines.core)
             api(libs.androidx.room.runtime)
-        }
-        jvmMain.dependencies {
+            api(libs.okio)
             api(projects.sync.engine)
             api(projects.sync.runtime)
+            implementation(projects.core.util)
         }
         // The iOS database runs on the bundled SQLite, as the desktop one does.
         iosMain.dependencies {
