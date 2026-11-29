@@ -1,3 +1,0 @@
-language = Objective-C
-headers = mediasync_power.h
-package = io.github.danyk20.mediasync.platform.ios.shim

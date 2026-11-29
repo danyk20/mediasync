@@ -6,10 +6,11 @@
 
 package io.github.danyk20.mediasync.platform.ios
 
-import io.github.danyk20.mediasync.platform.ios.shim.ms_low_power_mode
-import io.github.danyk20.mediasync.platform.ios.shim.ms_thermal_state
 import kotlin.math.roundToInt
 import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSProcessInfo
+import platform.Foundation.lowPowerModeEnabled
+import platform.Foundation.thermalState
 import platform.UIKit.UIDevice
 import platform.UIKit.UIDeviceBatteryState
 
@@ -18,7 +19,7 @@ private const val THERMAL_FAIR = 1
 private const val THERMAL_SERIOUS = 2
 private const val THERMAL_CRITICAL = 3
 
-/** The battery and heat readings from UIKit and the C shim. Battery monitoring is switched on once, here. */
+/** The battery and heat readings from UIKit and NSProcessInfo. Battery monitoring is switched on once, here. */
 class AppleBatteryProbe : BatteryProbe {
     private val device = UIDevice.currentDevice.also { it.batteryMonitoringEnabled = true }
 
@@ -35,14 +36,14 @@ class AppleBatteryProbe : BatteryProbe {
         else -> BatteryState.UNKNOWN
     }
 
-    override fun thermal(): Thermal = when (ms_thermal_state().toInt()) {
+    override fun thermal(): Thermal = when (NSProcessInfo.processInfo.thermalState.value.toInt()) {
         THERMAL_FAIR -> Thermal.FAIR
         THERMAL_SERIOUS -> Thermal.SERIOUS
         THERMAL_CRITICAL -> Thermal.CRITICAL
         else -> Thermal.NOMINAL
     }
 
-    override fun lowPowerMode(): Boolean = ms_low_power_mode() != 0
+    override fun lowPowerMode(): Boolean = NSProcessInfo.processInfo.lowPowerModeEnabled
 
     private companion object {
         const val PERCENT = 100f

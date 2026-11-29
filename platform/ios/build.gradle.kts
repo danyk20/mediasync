@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
-
 plugins {
     alias(libs.plugins.mediasync.kmp.library)
 }
@@ -24,15 +22,3 @@ kotlin {
 }
 
 mediasync { iosTargets() }
-
-// The thermal state and Low Power Mode, which the Kotlin binding of the SDK does not export (a C shim reads them, see
-// src/nativeInterop/cinterop/mediasync_power.h).
-kotlin {
-    targets.withType<KotlinNativeTarget>().configureEach {
-        compilations.named("main") {
-            cinterops.create("mediasyncPower") {
-                includeDirs(project.file("src/nativeInterop/cinterop"))
-            }
-        }
-    }
-}
