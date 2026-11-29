@@ -1,0 +1,221 @@
+/*
+ * Copyright 2026 The MediaSync Authors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package io.github.danyk20.mediasync.platform.ios
+
+import io.github.danyk20.mediasync.sync.engine.Fingerprints
+import io.github.danyk20.mediasync.sync.engine.MediaDescriptor
+import io.github.danyk20.mediasync.sync.engine.MediaMeta
+import io.github.danyk20.mediasync.sync.engine.SourceItem
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.shouldBe
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import okio.ByteString.Companion.encodeUtf8
+import okio.FileSystem
+import okio.IOException
+import okio.buffer
+import okio.use
+
+class PhotoKitMediaSourceTest {
+    private val fileSystem = FileSystem.SYSTEM
+    private val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "photokit-test-${Random.nextLong()}"
+    private val exports = root / "exports"
+    private val gateway = FakePhotoGateway()
+    private val dao = FakeFingerprintDao()
+    private val source = PhotoKitMediaSource(gateway, dao, exports, fileSystem)
+
+    @AfterTest
+    fun removeTheExports() {
+        fileSystem.deleteRecursively(root, mustExist = false)
+    }
+
+    @Test
+    fun aLibraryWithoutAccessListsNothingAndThrows() {
+        gateway.access = PhotoAccess.DENIED
+
+        shouldThrow<PhotoAccessDenied> { source.items() }
+    }
+
+    @Test
+    fun aLibraryNotYetAskedForThrowsToo() {
+        gateway.access = PhotoAccess.NOT_DETERMINED
+
+        shouldThrow<PhotoAccessDenied> { source.items() }
+    }
+
+    @Test
+    fun limitedAccessListsTheChosenPhotos() {
+        gateway.access = PhotoAccess.LIMITED
+        addPhoto("a", bytes(1_000))
+
+        source.items().map { it.key } shouldBe listOf("a")
+    }
+
+    @Test
+    fun anItemCarriesTheFingerprintSizeAndDetailsOfTheOriginal() {
+        val bytes = bytes(3 * 1024 * 1024)
+        addPhoto("a", bytes)
+
+        source.items().single() shouldBe SourceItem(
+            key = "a",
+            descriptor = MediaDescriptor(
+                fingerprint = Fingerprints.of(bytes),
+                size = bytes.size.toLong(),
+                mimeType = "image/jpeg",
+                displayName = "a.jpg",
+                meta = MediaMeta(
+                    capturedAtMillis = 500_000L,
+                    utcOffsetMinutes = 120,
+                    album = "Holiday",
+                    favorite = false,
+                    modifiedAtMillis = 1_000L,
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun anICloudOnlyOriginalIsSkippedAndCounted() {
+        addPhoto("local", bytes(1_000))
+        gateway.assets += localPhoto("cloud", bytes(1_000), availableLocally = false)
+
+        source.items().map { it.key } shouldBe listOf("local")
+        source.skippedInCloud shouldBe 1
+    }
+
+    @Test
+    fun aFingerprintIsReadOnlyOnceWhileTheFileIsUnchanged() {
+        addPhoto("a", bytes(1_000_000))
+
+        source.items()
+        source.items()
+
+        gateway.streams shouldBe 1
+    }
+
+    @Test
+    fun aChangedModificationTimeReadsTheFileAgain() {
+        addPhoto("a", bytes(1_000_000))
+        source.items()
+
+        gateway.assets[0] = gateway.assets[0].copy(modifiedAtMillis = 2_000L)
+        source.items()
+
+        gateway.streams shouldBe 2
+    }
+
+    @Test
+    fun aFingerprintSurvivesARestartOfTheSource() {
+        addPhoto("a", bytes(1_000_000))
+        source.items()
+
+        PhotoKitMediaSource(gateway, dao, exports, fileSystem).items()
+
+        gateway.streams shouldBe 1
+    }
+
+    @Test
+    fun openReturnsTheExactBytes() {
+        val bytes = bytes(700_000)
+        addPhoto("a", bytes)
+        val item = source.items().single()
+
+        val received = source.open(item).buffer().use { it.readByteArray() }
+
+        received shouldBe bytes
+    }
+
+    @Test
+    fun openRangesReadsFromAnyOffsetUpToTheEnd() {
+        val bytes = bytes(10_000)
+        addPhoto("a", bytes)
+        val item = source.items().single()
+
+        source.openRanges(item).use { reader ->
+            reader.read(0, 10) shouldBe bytes.copyOfRange(0, 10)
+            reader.read(9_990, 10) shouldBe bytes.copyOfRange(9_990, 10_000)
+        }
+    }
+
+    @Test
+    fun confirmedDeletesTheCopyAndOpenCopiesItAgain() {
+        addPhoto("a", bytes(5_000))
+        val item = source.items().single()
+        source.open(item).use { }
+
+        source.confirmed(item)
+
+        fileSystem.exists(exportOf("a")) shouldBe false
+        source.open(item).use { }
+        gateway.exports shouldBe 2
+    }
+
+    @Test
+    fun withdrawnDeletesTheCopyToo() {
+        addPhoto("a", bytes(5_000))
+        val item = source.items().single()
+        source.open(item).use { }
+
+        source.withdrawn(item)
+
+        fileSystem.exists(exportOf("a")) shouldBe false
+    }
+
+    @Test
+    fun aCopyIsNotMadeAgainWhileItIsThere() {
+        addPhoto("a", bytes(5_000))
+        val item = source.items().single()
+
+        source.open(item).use { }
+        source.open(item).use { }
+
+        gateway.exports shouldBe 1
+    }
+
+    @Test
+    fun aCutShortCopyIsNeverServedAndLeavesNoPartFile() {
+        addPhoto("a", bytes(5_000))
+        val item = source.items().single()
+        gateway.failExports = true
+
+        shouldThrow<IOException> { source.open(item) }
+
+        fileSystem.exists(exportOf("a")) shouldBe false
+        fileSystem.list(exports) shouldBe emptyList()
+    }
+
+    @Test
+    fun aCopyOfAPhotoEditedSinceItWasListedIsRefused() {
+        addPhoto("a", bytes(5_000))
+        val item = source.items().single()
+        gateway.contents["a"] = bytes(6_000)
+
+        shouldThrow<IOException> { source.open(item) }
+    }
+
+    @Test
+    fun staleExportsKeepsOnlyTheListedOnes() {
+        addPhoto("keep", bytes(100))
+        addPhoto("old", bytes(100))
+        source.open(source.items().first { it.key == "keep" }).use { }
+        source.open(source.items().first { it.key == "old" }).use { }
+
+        source.staleExports(setOf("keep"))
+
+        fileSystem.exists(exportOf("keep")) shouldBe true
+        fileSystem.exists(exportOf("old")) shouldBe false
+    }
+
+    private fun addPhoto(id: String, bytes: ByteArray) {
+        gateway.assets += localPhoto(id, bytes)
+        gateway.contents[id] = bytes
+    }
+
+    private fun bytes(size: Int): ByteArray = Random(size.toLong()).nextBytes(size)
+
+    /** Where the copy of [id] is kept: the file name is the UTF-8 bytes of the id in hex. */
+    private fun exportOf(id: String) = exports / id.encodeUtf8().hex()
+}
