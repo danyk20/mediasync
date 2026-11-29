@@ -37,6 +37,7 @@ import io.github.danyk20.mediasync.core.model.SyncSchedule
 import io.github.danyk20.mediasync.feature.consumer.CloudflareOAuthClient
 import io.github.danyk20.mediasync.platform.desktop.DesktopDeviceConditions
 import io.github.danyk20.mediasync.platform.desktop.DesktopIdentityProvider
+import io.github.danyk20.mediasync.platform.desktop.DesktopInternetLinks
 import io.github.danyk20.mediasync.platform.desktop.DesktopLocalNetwork
 import io.github.danyk20.mediasync.platform.desktop.DesktopMediaSink
 import io.github.danyk20.mediasync.platform.desktop.DesktopServiceDiscovery
@@ -342,13 +343,19 @@ interface DesktopModule {
         @SingleIn(AppScope::class)
         fun provideMediaSink(paths: AppPaths): DesktopMediaSink = DesktopMediaSink(paths.inbox)
 
+        /** Internet sync over WebRTC, as far as this computer's WebRTC library loads (M11 F1). */
+        @Provides
+        @SingleIn(AppScope::class)
+        fun provideInternetLinks(identity: IdentityProvider): InternetLinks = DesktopInternetLinks(identity)
+
         @Provides
         @SingleIn(AppScope::class)
         fun provideConnectivity(
             addresses: AddressProvider,
             sockets: LanSockets,
             discovery: ServiceDiscovery,
-        ): Connectivity = Connectivity(addresses, sockets, discovery, DirectLinks.None, InternetLinks.None)
+            internet: InternetLinks,
+        ): Connectivity = Connectivity(addresses, sockets, discovery, DirectLinks.None, internet)
 
         @Provides
         fun provideLinkScreen(): LinkScreen = LinkScreen.None

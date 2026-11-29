@@ -300,8 +300,7 @@ fun ConsumerHomeScreen(
             )
             ScheduleRow(state.schedule, onChangeSchedule)
             WakeUpNotice(state.wakeUpProblem, onSetUpInternet)
-            // Not on a computer: its internet sync is not built yet, and its set-up is the phone's Cloudflare flow.
-            if (!LocalIsComputer.current) InternetRow(state.internetSync, state.relay, onSetUpInternet)
+            InternetRow(state.internetSync, state.relay, onSetUpInternet)
             state.backup?.let { BackupRow(it, onOpenBackup) }
             // Not on a computer: the switch is for Google Photos, which a computer doesn't use.
             if (!LocalIsComputer.current) FileNamesRow(state.simpleFileNames, onSimpleFileNames)

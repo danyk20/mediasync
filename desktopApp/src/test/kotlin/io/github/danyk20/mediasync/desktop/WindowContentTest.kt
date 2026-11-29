@@ -309,7 +309,7 @@ class WindowContentTest {
     }
 
     @Test
-    fun theReceivingHomeSaysComputerAndHasNoInternetSyncOrSimpleFileNames() {
+    fun theReceivingHomeSaysComputerAndHasInternetSyncButNoSimpleFileNames() {
         val graph = graphs.create(directory)
         runBlocking { graph.settings.setRole(DeviceRole.CONSUMER) }
 
@@ -322,7 +322,7 @@ class WindowContentTest {
             onNodeWithText(BACKUP_ROW).assertIsDisplayed()
             onAllNodesWithText("This phone receives").fetchSemanticsNodes().isEmpty() shouldBe true
             onAllNodesWithText("Simple file names").fetchSemanticsNodes().isEmpty() shouldBe true
-            onAllNodesWithText("Internet sync").fetchSemanticsNodes().isEmpty() shouldBe true
+            onNodeWithText("Internet sync").assertIsDisplayed()
         }
     }
 

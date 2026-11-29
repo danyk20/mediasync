@@ -84,6 +84,14 @@ A computer can also send its photos and videos to a receiving phone or to anothe
 4. The computer syncs on the schedule the receiving device set, or when you choose **Sync now**. A timed schedule syncs at each due time while the computer is plugged in. A scheduled time the computer missed (asleep, switched off or on battery) is caught up once, as soon as it's on and plugged in again. When the last one is more than an hour overdue, the sending screen shows a missed-sync note. *Whenever charging* syncs when MediaSync starts and again after the folders have been quiet for 30 seconds, while plugged in. *Manual* syncs only when you choose **Sync now**. A computer that isn't paired never syncs by itself.
 5. A photo or video that was sent isn't sent again: a sync after the first one sends nothing new, and renaming a file doesn't send it again.
 
+## Internet sync
+
+Paired phones can reach a receiving computer through the internet, when they share no network. It uses your own free Cloudflare account, as on a phone:
+
+1. On the receiving computer, open **Internet sync** and paste a Cloudflare API token. The token page is linked there; the token is used once to set up the Worker and is not kept.
+2. The computer is reached only while MediaSync runs and it's awake. A computer can't be woken over the internet: a sleeping or closed computer waits until it's running again.
+3. Phones sending over the internet use the relay when a direct connection isn't possible, within the monthly allowance shown on the row.
+
 ## Backup folder
 
 In the app's settings, **Choose folder** picks where received photos and videos are copied: a disk, or a network share you have mounted. If the folder isn't reachable, MediaSync keeps the files in its own folder and tries again every few minutes.
