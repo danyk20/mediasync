@@ -40,6 +40,7 @@ object AppHost {
     fun onBackground() {
         BackgroundRuns.scheduleAfterBackground()
         val current = model ?: return
+        current.onLeaveForeground()
         BackgroundGrace.begin()
         scope.launch {
             current.awaitSyncIdle()

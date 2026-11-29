@@ -39,6 +39,7 @@ class AppModel(
         .stateIn(scope, SharingStarted.Eagerly, false)
     private val clock = TimeSource.Monotonic.markNow()
     private var lastSyncStart: Long? = null
+    private var inForeground = false
 
     /** The sender's screens: the home screen's state and actions. */
     val sender = SenderModel(iosSender, scope)
@@ -64,11 +65,32 @@ class AppModel(
         diagnosticsText = diagnostics,
     )
 
+    init {
+        // A change of the photo library starts a sync only while the app is open: shouldSyncOnLibraryChange decides,
+        // once the changes have been quiet for a moment.
+        LibraryChangeSync(
+            changes = iosSender.gateway.changes(),
+            scope = scope,
+            shouldSync = {
+                shouldSyncOnLibraryChange(
+                    paired = paired.value,
+                    settingOn = prefs.syncOnOpen,
+                    wifiOk = iosSender.network.syncAllowed(),
+                    access = sender.ui.value.photoAccess,
+                    inForeground = inForeground,
+                )
+            },
+            sync = { sender.syncNow() },
+        ).start()
+    }
+
     /**
-     * Runs when the app comes to the foreground: refreshes the photo access and starts a sync when [shouldSyncOnForeground]
-     * allows it (paired, the setting on, Wi-Fi, photo access, and not within a minute of the last start).
+     * Runs when the app comes to the foreground: refreshes the photo access and starts a sync when
+     * [shouldSyncOnForeground] allows it (paired, the setting on, Wi-Fi, photo access, and not within a minute of the
+     * last start).
      */
     fun onForeground() {
+        inForeground = true
         sender.refreshAccess()
         val now = clock.elapsedNow().inWholeMilliseconds
         val start = shouldSyncOnForeground(
@@ -83,6 +105,11 @@ class AppModel(
             lastSyncStart = now
             sender.syncNow()
         }
+    }
+
+    /** The app left the foreground: library changes start no sync until it comes back. */
+    fun onLeaveForeground() {
+        inForeground = false
     }
 
     /** Suspends until no sync is running (at once when none is): the background grace period ends then. */
