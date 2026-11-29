@@ -18,14 +18,10 @@ import io.github.danyk20.mediasync.feature.backup.BackupDevice
 import io.github.danyk20.mediasync.feature.backup.FolderBackup
 import io.github.danyk20.mediasync.feature.consumer.BackupLine
 import io.github.danyk20.mediasync.feature.consumer.ConsumerDevice
-import io.github.danyk20.mediasync.feature.consumer.InternetSetup
 import io.github.danyk20.mediasync.feature.diagnostics.DiagnosticsDevice
 import io.github.danyk20.mediasync.feature.diagnostics.Release
 import io.github.danyk20.mediasync.feature.diagnostics.Releases
 import io.github.danyk20.mediasync.sync.android.Fact
-import io.github.danyk20.mediasync.sync.android.SetupFailure
-import io.github.danyk20.mediasync.sync.android.SetupResult
-import io.github.danyk20.mediasync.sync.android.SetupStep
 import io.github.danyk20.mediasync.sync.android.TestFileState
 import io.github.danyk20.mediasync.sync.android.WakeUpStatus
 import java.nio.file.Paths
@@ -60,18 +56,6 @@ class DesktopConsumerDevice(private val folder: FolderBackupService) : ConsumerD
     }
 
     private fun folderName(path: String): String = Paths.get(path).fileName?.toString() ?: path
-}
-
-/** [InternetSetup] on a computer: not in this version. */
-@ContributesBinding(AppScope::class)
-@Inject
-class DesktopInternetSetup : InternetSetup {
-    override fun available() = false
-
-    override suspend fun deploy(token: String, onStep: (SetupStep) -> Unit): SetupResult =
-        SetupResult.Failed(SetupFailure.NOT_ALLOWED, "Internet sync is not available on a computer yet")
-
-    override val tokenUrl: String = ""
 }
 
 /**

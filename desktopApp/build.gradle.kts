@@ -77,6 +77,16 @@ compose.desktop {
     }
 }
 
+// The Worker that internet sync deploys (DesktopInternetSetup): the committed bundle the Android app carries, copied in
+// as resources so that it is not kept twice in git.
+val workerResources = layout.buildDirectory.dir("generated/worker-resources")
+val copyWorkerBundle by tasks.registering(Copy::class) {
+    from(rootProject.file("sync/android/src/main/assets/rendezvous")) { include("worker.js", "worker.json") }
+    into(workerResources.map { it.dir("rendezvous") })
+}
+tasks.named("processResources") { dependsOn(copyWorkerBundle) }
+sourceSets.main { resources.srcDir(workerResources) }
+
 dependencies {
     implementation(projects.connector.api)
     implementation(projects.connector.folder)
@@ -94,6 +104,7 @@ dependencies {
     implementation(projects.feature.producer)
     implementation(projects.platform.desktop)
     implementation(projects.sync.runtime)
+    implementation(projects.transport.rendezvous)
 
     implementation(compose.desktop.currentOs)
     implementation(libs.androidx.datastore.preferences.core)
