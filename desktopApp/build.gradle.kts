@@ -103,3 +103,13 @@ dependencies {
 
     testImplementation(libs.compose.multiplatform.ui.test)
 }
+
+// The receiving side of the iPhone end-to-end test (scripts/ios-e2e.sh; E2eReceiver.kt in the test sources):
+// ./gradlew :desktopApp:runE2eReceiver -Pe2e.args="<workdir> <expectedFiles> <timeoutSeconds>"
+tasks.register<JavaExec>("runE2eReceiver") {
+    group = "verification"
+    description = "Runs the receiving computer of the iPhone end-to-end test (scripts/ios-e2e.sh)."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.github.danyk20.mediasync.desktop.E2eReceiverKt")
+    args(providers.gradleProperty("e2e.args").orElse("").get().split(" ").filter { it.isNotBlank() })
+}
