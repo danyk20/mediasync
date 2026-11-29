@@ -23,6 +23,7 @@ import okio.Path.Companion.toPath
  *
  * [identity], [gateway], [lan] and [discovery] can be replaced (a test does); [paths] points elsewhere for a test.
  */
+@Suppress("LongParameterList") // The composition root: one parameter per replaceable piece.
 fun createIosSender(
     scope: CoroutineScope,
     paths: IosPaths = IosPaths(applicationSupportPath(), cachesPath()),
