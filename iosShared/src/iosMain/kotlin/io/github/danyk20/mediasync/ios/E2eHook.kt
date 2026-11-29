@@ -11,6 +11,7 @@ import io.github.danyk20.mediasync.ios.model.E2eStep
 import io.github.danyk20.mediasync.ios.model.E2eSyncPort
 import io.github.danyk20.mediasync.ios.model.runEndToEnd
 import io.github.danyk20.mediasync.platform.ios.IosSender
+import io.github.danyk20.mediasync.platform.ios.PhotoGateway
 import io.github.danyk20.mediasync.sync.android.PairingResult
 import io.github.danyk20.mediasync.sync.android.ProducerState
 import io.github.danyk20.mediasync.sync.android.ProducerSync
@@ -32,6 +33,12 @@ import platform.posix.getenv
  */
 internal object E2eHook {
     private const val LINK_VARIABLE = "MEDIASYNC_E2E_LINK"
+
+    /** The test's own photo library, when it asks for it: the fixtures in `Documents/e2e-photos`. */
+    fun gatewayIfRequested(): PhotoGateway? {
+        if (getenv(LINK_VARIABLE) == null || !Platform.isDebugBinary) return null
+        return E2eFolderGateway("${NSHomeDirectory()}/Documents/e2e-photos".toPath())
+    }
 
     /** Runs the sequence in the app's scope when the test asks for it. */
     fun runIfRequested(sender: IosSender) {

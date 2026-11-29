@@ -55,7 +55,9 @@ object AppHost {
  * [createIosSender]'s test parameters, so it calls this.
  */
 @Throws(Throwable::class)
-fun createAppSender(): IosSender = createIosSender(AppHost.scope).also {
+fun createAppSender(): IosSender = (
+    E2eHook.gatewayIfRequested()?.let { createIosSender(AppHost.scope, gateway = it) } ?: createIosSender(AppHost.scope)
+    ).also {
     BackgroundRuns.attach(it)
     E2eHook.runIfRequested(it)
 }

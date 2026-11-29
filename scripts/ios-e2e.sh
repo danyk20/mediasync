@@ -4,8 +4,8 @@
 #
 # End-to-end test of the iPhone app (docs/ios.md), on this Mac: a Debug build runs on a simulator, which sends the three
 # photos of scripts/e2e to a receiving computer on loopback (:desktopApp:runE2eReceiver). The app then syncs a second
-# time, and that run must send nothing. The simulator is erased first, so its Photos library holds exactly those three
-# photos on every run. Nothing is tapped: the pairing link and the Debug-only hook (MEDIASYNC_E2E_LINK) start the test.
+# time, and that run must send nothing. The simulator is erased first, so the app holds exactly those three photos on
+# every run. Nothing is tapped: the pairing link and the Debug-only hook (MEDIASYNC_E2E_LINK) start the test.
 #
 # Usage: scripts/ios-e2e.sh
 # Environment: E2E_DEVICE (simulator name, default "iPhone 17"), E2E_WORK (folder for the logs, default build/ios-e2e).
@@ -39,10 +39,20 @@ await_file() {
 cleanup() {
   local status=$?
   if [ -n "$receiver_pid" ]; then kill "$receiver_pid" 2>/dev/null || true; fi
-  if [ -n "$udid" ]; then xcrun simctl shutdown "$udid" 2>/dev/null || true; fi
+  if [ -n "$udid" ]; then
+    # The app's diagnostic log says why a sync failed; keep it with the other logs.
+    data=$(xcrun simctl get_app_container "$udid" "$bundle" data 2>/dev/null || true)
+    if [ -n "$data" ]; then
+      mkdir -p "$work/app-diagnostics"
+      find "$data/Library" -path '*diagnostics*' -type f -exec cp {} "$work/app-diagnostics/" \; 2>/dev/null || true
+    fi
+    xcrun simctl shutdown "$udid" 2>/dev/null || true
+  fi
   if [ "$status" -ne 0 ]; then
     echo "--- receiver log (last lines)"
     tail -n 40 "$work/receiver.log" 2>/dev/null || true
+    echo "--- app diagnostics (last lines)"
+    cat "$work"/app-diagnostics/* 2>/dev/null | tail -n 40 || true
   fi
   exit "$status"
 }
@@ -67,8 +77,11 @@ xcrun simctl erase "$udid"
 xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
-xcrun simctl addmedia "$udid" scripts/e2e/photo-*.jpg
-xcrun simctl privacy "$udid" grant photos "$bundle"
+# The photos are read from the app's own folder, not PhotoKit: since iOS 26 `simctl privacy grant photos` only gives
+# add-only access to the simulator's library, and no script can tap the permission prompt.
+container=$(xcrun simctl get_app_container "$udid" "$bundle" data)
+mkdir -p "$container/Documents/e2e-photos"
+cp scripts/e2e/photo-*.jpg "$container/Documents/e2e-photos/"
 
 echo "ios-e2e: starting the receiving computer"
 ./gradlew :desktopApp:runE2eReceiver -Pe2e.args="$work/receiver $expected 120" --console=plain \
@@ -86,7 +99,6 @@ wait "$receiver_pid" || receiver_status=$?
 receiver_pid=""
 [ "$receiver_status" -eq 0 ] || fail "the receiver exited with $receiver_status"
 
-container=$(xcrun simctl get_app_container "$udid" "$bundle" data)
 report="$container/Documents/e2e-result.json"
 await_file "$report" 60 || fail "the app wrote no report"
 cp "$report" "$work/e2e-result.json"
