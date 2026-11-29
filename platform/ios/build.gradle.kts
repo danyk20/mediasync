@@ -21,4 +21,12 @@ kotlin {
     }
 }
 
+kotlin {
+    sourceSets {
+        iosMain.dependencies {
+            implementation(projects.transport.lanApple)
+        }
+    }
+}
+
 mediasync { iosTargets() }
