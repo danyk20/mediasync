@@ -1,0 +1,36 @@
+/*
+ * Copyright 2026 The MediaSync Authors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package io.github.danyk20.mediasync.ios.model
+
+import io.github.danyk20.mediasync.platform.ios.IosSender
+import io.github.danyk20.mediasync.platform.ios.KeyValueStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.map
+
+/**
+ * The whole app's state, built over the [iosSender]: the sender's screens ([sender]), the pairing ([pairing]), which
+ * screen shows ([navigator]), and the first-run Local Network card ([localNetwork]). The platform parts come in as
+ * parameters: the [scanner] for the camera, [search] for the Local Network check, and the [store] for the app's own
+ * flags.
+ */
+class AppModel(
+    iosSender: IosSender,
+    scope: CoroutineScope,
+    scanner: CodeScanner,
+    search: ReceiverSearch,
+    store: KeyValueStore,
+) {
+    /** The sender's screens: the home screen's state and actions. */
+    val sender = SenderModel(iosSender, scope)
+
+    /** The pairing screen's state and actions. */
+    val pairing = PairingModel(sender.pairer, scope, scanner)
+
+    /** Which screen shows: paired starts on home, unpaired on pairing. */
+    val navigator = Navigator(iosSender.peers.observeConsumer().map { it != null }, LinkInbox, scope)
+
+    /** The first-run card that asks for the Local Network permission. */
+    val localNetwork = LocalNetworkModel(AppPreferences(store), scope, search)
+}

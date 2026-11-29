@@ -83,14 +83,20 @@ fun LabeledRow(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * A screen: a top bar with [title] and, if [onBack] is given, a Back button, above the [content]. The scaffold pads
- * the content so that it clears the notch and the home bar (the safe drawing area).
+ * A screen: a top bar with [title] and, if [onBack] is given, a Back button, above the [content], with [bottomBar] (if
+ * any) under it. The scaffold pads the content so that it clears the notch and the home bar (the safe drawing area).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScreenScaffold(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit) {
+fun ScreenScaffold(
+    title: String,
+    onBack: (() -> Unit)?,
+    bottomBar: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
+        bottomBar = bottomBar,
         topBar = {
             TopAppBar(
                 title = { Text(title) },

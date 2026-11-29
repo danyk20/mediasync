@@ -40,15 +40,17 @@ import io.github.danyk20.mediasync.ios.model.PairingUi
  *
  * @param camera the scanner's view, shown while the camera is on; it reports each code it reads to `onCode`. The
  *   platform supplies it, so this screen needs no UIKit.
+ * @param onBack goes back to the home screen; `null` (no Back button) until a receiving device is paired.
  */
 @Composable
 fun PairingScreen(
     model: PairingModel,
     clipboard: ClipboardReader,
     camera: @Composable (onCode: (String) -> Unit) -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     val ui by model.ui.collectAsState()
-    ScreenScaffold(title = Strings.PAIRING_TITLE, onBack = null) {
+    ScreenScaffold(title = Strings.PAIRING_TITLE, onBack = onBack) {
         when (val state = ui) {
             is PairingUi.Idle -> PasteForm(
                 notAPairingCode = state.notAPairingCode,
