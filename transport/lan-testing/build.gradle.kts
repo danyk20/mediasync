@@ -8,6 +8,10 @@ dependencies {
     implementation(libs.bouncycastle.bcpkix)
     // The interop server (InteropServer.kt) speaks the sync protocol's Hello frame.
     implementation(projects.sync.protocol)
+    // The engine mode (--engine port) serves a real ConsumerSession with the JVM consumer's pairing gate (sync/runtime).
+    // The fakes stand in for the storage ports only.
+    implementation(projects.sync.runtime)
+    implementation(projects.sync.engineTesting)
     // The echo peer hashes the bytes it receives (HashingSink).
     implementation(libs.okio)
 }

@@ -1,0 +1,2 @@
+headers = ms_local.h
+package = io.github.danyk20.mediasync.sync.android.shim

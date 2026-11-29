@@ -1,5 +1,8 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+
 plugins {
     alias(libs.plugins.mediasync.kmp.library)
+    id("mediasync.interop-server")
 }
 
 kotlin {
@@ -19,6 +22,10 @@ kotlin {
             // transport.lan through the runtime keep it.
             api(projects.transport.lan)
         }
+        iosMain.dependencies {
+            // NetworkLanLinks opens the TLS links through Network.framework.
+            implementation(projects.transport.lanApple)
+        }
         commonTest.dependencies {
             implementation(projects.sync.engineTesting)
         }
@@ -26,3 +33,14 @@ kotlin {
 }
 
 mediasync { iosTargets() }
+
+// The local-network check walks getifaddrs, which is not in the Kotlin/Native platform.posix set: a small C shim.
+kotlin {
+    targets.withType<KotlinNativeTarget>().configureEach {
+        compilations.named("main") {
+            cinterops.create("mediasyncLocal") {
+                includeDirs(project.file("src/nativeInterop/cinterop"))
+            }
+        }
+    }
+}
