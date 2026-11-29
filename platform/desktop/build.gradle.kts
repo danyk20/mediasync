@@ -8,13 +8,16 @@ plugins {
 dependencies {
     api(projects.transport.lan)
     api(projects.sync.runtime) // the ports this module implements: AddressProvider, LanSockets, DeviceConditions
+    implementation(projects.core.diagnostics)
     implementation(projects.core.metadata)
+    implementation(projects.transport.webrtcDesktop) // internet sync: DesktopInternetLinks, over WebRTC
 
     implementation(libs.bouncycastle.bcpkix)
     implementation(libs.java.keyring)
     implementation(libs.jmdns)
 
     testImplementation(projects.transport.lanTesting)
+    testImplementation(projects.transport.rendezvousTesting)
     testImplementation(projects.core.metadataTesting) // the golden photos and videos, for their dates
     testImplementation(libs.mockk) // fakes JmDNS, which is abstract, for the mDNS session tests
 }
