@@ -24,6 +24,9 @@ targets:
       path: MediaSync/Info.plist
       properties:
         CFBundleDisplayName: MediaSync
+        # The version comes from the build settings, so scripts/ios-ipa.sh can set it per release.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
