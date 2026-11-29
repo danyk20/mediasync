@@ -27,6 +27,7 @@ import io.github.danyk20.mediasync.core.model.SourceSelection
 import io.github.danyk20.mediasync.core.model.endMillis
 import io.github.danyk20.mediasync.core.model.startMillis
 import io.github.danyk20.mediasync.sync.engine.Fingerprints
+import io.github.danyk20.mediasync.sync.engine.MediaAccessDenied
 import io.github.danyk20.mediasync.sync.engine.MediaDescriptor
 import io.github.danyk20.mediasync.sync.engine.MediaMeta
 import io.github.danyk20.mediasync.sync.engine.MediaSource
@@ -154,7 +155,7 @@ class MediaStoreSource internal constructor(
         val descriptor = try {
             resolver.openFileDescriptor(item.key.toUri(), "r") ?: throw FileNotFoundException(item.key)
         } catch (e: SecurityException) {
-            throw IOException("No access to ${item.key}", e) // Permission revoked since indexing.
+            throw MediaAccessDenied("No access to ${item.key}", e) // Permission revoked since indexing.
         }
         val channel = FileInputStream(descriptor.fileDescriptor).channel
         return object : RangeReader {

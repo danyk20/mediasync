@@ -4,7 +4,7 @@
  */
 package io.github.danyk20.mediasync.platform.ios
 
-import okio.IOException
+import io.github.danyk20.mediasync.sync.engine.MediaAccessDenied
 
 /**
  * One photo or video in the library, as PhotoKit describes its original: the bytes the file holds, not an edit.
@@ -30,4 +30,4 @@ data class PhotoAsset(
 enum class PhotoAccess { NOT_DETERMINED, DENIED, LIMITED, FULL }
 
 /** The photo library may not be read: nothing can be listed until the user allows it. */
-class PhotoAccessDenied : IOException("The photo library is not accessible")
+class PhotoAccessDenied : MediaAccessDenied("The photo library is not accessible")

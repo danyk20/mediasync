@@ -19,6 +19,7 @@ import io.github.danyk20.mediasync.sync.engine.IncompatiblePeerException
 import io.github.danyk20.mediasync.sync.engine.LinkKind
 import io.github.danyk20.mediasync.sync.engine.LinkSpeed
 import io.github.danyk20.mediasync.sync.engine.LinkTest
+import io.github.danyk20.mediasync.sync.engine.MediaAccessDenied
 import io.github.danyk20.mediasync.sync.engine.MediaSource
 import io.github.danyk20.mediasync.sync.engine.PairingClient
 import io.github.danyk20.mediasync.sync.engine.PairingDecision
@@ -91,6 +92,9 @@ enum class SyncFailure {
 
     /** Turbo: not reached over Wi-Fi, and it hasn't told its Turbo key yet (one sync over Wi-Fi does). */
     TURBO_NOT_SET_UP,
+
+    /** The phone's photos can't be read: the user hasn't allowed MediaSync to read them, or took that back. */
+    NO_MEDIA_ACCESS,
 }
 
 /** Why Turbo transfer (docs/PLAN.md §8.3) wasn't used, or not throughout: the rest went over Wi-Fi. */
@@ -790,12 +794,6 @@ class ProducerSync(
         }
     }
 
-    private fun failureOf(error: IOException): SyncFailure = when {
-        error is PeerEndedSessionException && error.byeReason == Bye.Reason.NOT_PAIRED -> SyncFailure.NOT_ALLOWED
-        error is IncompatiblePeerException -> SyncFailure.INCOMPATIBLE
-        else -> SyncFailure.CONNECTION_LOST
-    }
-
     /**
      * Where the consumer said it listens on this phone's Wi-Fi, and where it was last reached, first (fast); then
      * whatever the network advertises (docs/PLAN.md §8.2): mDNS doesn't get through on every Wi-Fi.
@@ -906,4 +904,12 @@ private object NoTestFile : TestFileQueue {
     override fun checked(file: TestFile, outcome: TestFileOutcome) = Unit
 
     override fun held(file: TestFile, reason: TestFileHeld) = Unit
+}
+
+/** Why a sync attempt that failed with [error] didn't get through. */
+internal fun failureOf(error: IOException): SyncFailure = when {
+    error is PeerEndedSessionException && error.byeReason == Bye.Reason.NOT_PAIRED -> SyncFailure.NOT_ALLOWED
+    error is IncompatiblePeerException -> SyncFailure.INCOMPATIBLE
+    error is MediaAccessDenied -> SyncFailure.NO_MEDIA_ACCESS
+    else -> SyncFailure.CONNECTION_LOST
 }
