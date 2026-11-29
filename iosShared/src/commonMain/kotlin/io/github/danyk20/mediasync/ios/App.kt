@@ -15,11 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import io.github.danyk20.mediasync.ios.components.ScreenScaffold
 import io.github.danyk20.mediasync.ios.model.AppModel
 import io.github.danyk20.mediasync.ios.model.Screen
 import io.github.danyk20.mediasync.ios.ui.HomeScreen
 import io.github.danyk20.mediasync.ios.ui.PairingScreen
+import io.github.danyk20.mediasync.ios.ui.SettingsScreen
 
 /**
  * The root of the iPhone app: the screen the [model] shows. [camera] is the platform's camera view for the pairing
@@ -56,7 +56,7 @@ fun App(
                     onBack = if (paired) toHome else null,
                 )
 
-                Screen.SETTINGS -> ScreenScaffold(title = Strings.NAV_SETTINGS, onBack = null, bottomBar = navBar) {}
+                Screen.SETTINGS -> SettingsScreen(model = model.settings, clipboard = clipboard, bottomBar = navBar)
             }
         }
     }

@@ -11,17 +11,24 @@ import kotlinx.coroutines.flow.map
 
 /**
  * The whole app's state, built over the [iosSender]: the sender's screens ([sender]), the pairing ([pairing]), which
- * screen shows ([navigator]), and the first-run Local Network card ([localNetwork]). The platform parts come in as
- * parameters: the [scanner] for the camera, [search] for the Local Network check, and the [store] for the app's own
- * flags.
+ * screen shows ([navigator]), the first-run Local Network card ([localNetwork]) and the settings ([settings]). The
+ * platform parts come in as parameters: the [scanner] for the camera, [search] for the Local Network check, the [store]
+ * for the app's own flags, the app's [appVersion], the [fallbackName] for the iPhone's default name, and the
+ * [diagnostics] text of the log.
  */
+@Suppress("LongParameterList") // One platform part each, as the iOS entry point hands them over.
 class AppModel(
     iosSender: IosSender,
     scope: CoroutineScope,
     scanner: CodeScanner,
     search: ReceiverSearch,
     store: KeyValueStore,
+    appVersion: String,
+    fallbackName: String,
+    diagnostics: () -> String,
 ) {
+    private val prefs = AppPreferences(store)
+
     /** The sender's screens: the home screen's state and actions. */
     val sender = SenderModel(iosSender, scope)
 
@@ -32,5 +39,17 @@ class AppModel(
     val navigator = Navigator(iosSender.peers.observeConsumer().map { it != null }, LinkInbox, scope)
 
     /** The first-run card that asks for the Local Network permission. */
-    val localNetwork = LocalNetworkModel(AppPreferences(store), scope, search)
+    val localNetwork = LocalNetworkModel(prefs, scope, search)
+
+    /** The settings screen's state and actions. */
+    val settings = SettingsModel(
+        sending = RepositorySendingPreferences(iosSender.settings),
+        prefs = prefs,
+        scope = scope,
+        receiverName = sender.ui.map { it.receiverName },
+        appVersion = appVersion,
+        fallbackName = fallbackName,
+        forget = { sender.unpair() },
+        diagnosticsText = diagnostics,
+    )
 }

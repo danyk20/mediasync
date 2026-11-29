@@ -7,13 +7,18 @@ package io.github.danyk20.mediasync.ios
 import androidx.compose.ui.window.ComposeUIViewController
 import io.github.danyk20.mediasync.ios.model.AppModel
 import io.github.danyk20.mediasync.ios.model.ReceiverSearch
+import io.github.danyk20.mediasync.platform.ios.IosPaths
 import io.github.danyk20.mediasync.platform.ios.IosSender
 import io.github.danyk20.mediasync.platform.ios.IosServiceDiscovery
 import io.github.danyk20.mediasync.platform.ios.NwBonjourBrowser
 import io.github.danyk20.mediasync.platform.ios.UserDefaultsStore
+import io.github.danyk20.mediasync.platform.ios.appVersion
+import io.github.danyk20.mediasync.platform.ios.applicationSupportPath
+import io.github.danyk20.mediasync.platform.ios.cachesPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import platform.UIKit.UIDevice
 import platform.UIKit.UIViewController
 
 /** The name the Local Network check searches for: no receiving device has it, so only the permission matters. */
@@ -37,6 +42,9 @@ fun MainViewController(sender: IosSender): UIViewController {
             IosServiceDiscovery(NwBonjourBrowser()).find(LOCAL_NETWORK_CHECK_ID, LOCAL_NETWORK_TIMEOUT_MILLIS) != null
         },
         store = UserDefaultsStore(),
+        appVersion = appVersion(),
+        fallbackName = UIDevice.currentDevice.name,
+        diagnostics = { readDiagnostics(IosPaths(applicationSupportPath(), cachesPath()).diagnostics) },
     )
     return ComposeUIViewController(
         configure = { enforceStrictPlistSanityCheck = false },

@@ -115,6 +115,47 @@ object Strings {
         "No receiving device answered. Check that MediaSync is open on it and on this Wi-Fi, and that Local Network " +
             "is allowed for MediaSync in Settings."
 
+    const val SETTINGS_TITLE = "Settings"
+    const val RECEIVER_SECTION = "Receiver"
+    const val RECEIVER_NAME_ROW = "Name"
+    const val NOT_PAIRED_ROW = "Not paired"
+    const val FORGET_RECEIVER = "Forget receiver"
+    const val FORGET_BODY =
+        "This iPhone stops sending to it until you pair again. What was already sent stays recorded."
+    const val FORGET_ACTION = "Forget"
+    const val PHOTO_DETAILS_SECTION = "Photo details"
+    const val PHOTO_KEEP = "Keep all details"
+    const val PHOTO_KEEP_BODY = "Everything is sent as it is."
+    const val PHOTO_REMOVE_LOCATION = "Remove location"
+    const val PHOTO_REMOVE_LOCATION_BODY =
+        "Places are removed: GPS, place names and video location. Everything else stays."
+    const val PHOTO_REMOVE_ALL = "Remove all details"
+    const val PHOTO_REMOVE_ALL_BODY =
+        "Location, camera, phone, captions, album and favorite are removed. The date, orientation and colours stay. " +
+            "Motion Photos and Ultra HDR photos arrive as ordinary photos. RAW photos aren't sent."
+    const val SENDING_ORDER_SECTION = "Sending order"
+    const val ORDER_AUTOMATIC = "Automatic"
+    const val ORDER_AUTOMATIC_BODY = "The newest first. Over the internet, photos before videos, so more arrive sooner."
+    const val ORDER_NEWEST = "Newest first"
+    const val ORDER_NEWEST_BODY = "What you took last arrives first."
+    const val ORDER_OLDEST = "Oldest first"
+    const val ORDER_OLDEST_BODY = "From the oldest photos and videos on."
+    const val DEVICE_NAME_SECTION = "Device name"
+    const val DEVICE_NAME_LABEL = "Name shown to the receiving device"
+    const val DEVICE_NAME_SAVE = "Save name"
+    const val DEVICE_NAME_HINT = "Leave it empty to use the default name."
+    const val SYNC_ON_OPEN = "Sync when the app opens"
+    const val SYNC_ON_OPEN_BODY = "Start a sync each time MediaSync opens, if photos are waiting."
+    const val ABOUT_SECTION = "About"
+    const val VERSION_ROW = "Version"
+    const val DIAGNOSTICS_SECTION = "Diagnostics"
+    const val DIAGNOSTICS_BODY = "The log of recent steps, to help find what went wrong."
+    const val COPY_DIAGNOSTICS = "Copy diagnostics"
+    const val DIAGNOSTICS_COPIED = "Copied. Paste it into a message to the developer."
+
+    /** The title of the confirmation before forgetting the receiving device called [name]. */
+    fun forgetTitle(name: String): String = "Forget $name?"
+
     /** The title of the pairing confirmation for the receiving device called [name]. */
     fun pairWith(name: String): String = "Pair with $name?"
 

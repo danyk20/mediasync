@@ -22,5 +22,9 @@ kotlin {
             implementation(projects.core.datastore)
             implementation(projects.core.util)
         }
+        iosMain.dependencies {
+            // Reads the diagnostic log files for the settings screen's Copy diagnostics.
+            implementation(libs.okio)
+        }
     }
 }

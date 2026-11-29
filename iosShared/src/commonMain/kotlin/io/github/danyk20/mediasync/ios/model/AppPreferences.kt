@@ -16,8 +16,22 @@ class AppPreferences(private val store: KeyValueStore) {
         get() = store.getLong(LOCAL_NETWORK_ASKED) == ON
         set(value) = store.putLong(LOCAL_NETWORK_ASKED, if (value) ON else OFF)
 
+    /** The name the user gave this iPhone for the receiving device, or `null` for the default name. */
+    var deviceName: String?
+        get() = store.getString(DEVICE_NAME)
+        set(value) {
+            if (value == null) store.remove(DEVICE_NAME) else store.putString(DEVICE_NAME, value)
+        }
+
+    /** Whether a sync starts when the app opens; on until the user turns it off. */
+    var syncOnOpen: Boolean
+        get() = store.getLong(SYNC_ON_OPEN)?.let { it == ON } ?: true
+        set(value) = store.putLong(SYNC_ON_OPEN, if (value) ON else OFF)
+
     private companion object {
         const val LOCAL_NETWORK_ASKED = "localNetworkAsked"
+        const val DEVICE_NAME = "deviceName"
+        const val SYNC_ON_OPEN = "syncOnOpen"
         const val ON = 1L
         const val OFF = 0L
     }
