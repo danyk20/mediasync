@@ -17,14 +17,36 @@ struct MediaSyncApp: App {
 
     var body: some Scene {
         WindowGroup {
-            switch start {
-            case .success(let sender):
-                ComposeView(sender: sender)
-                    .ignoresSafeArea()
-                    .handlesPairingLinks()
-            case .failure(let error):
-                StartFailureView(message: error.localizedDescription)
-            }
+            RootView(start: start)
+        }
+    }
+}
+
+/// Shows the app once the sender is made, and tells the Kotlin side when the app comes to the foreground or leaves it.
+struct RootView: View {
+    let start: Result<IosSender, Error>
+
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        switch start {
+        case .success(let sender):
+            ComposeView(sender: sender)
+                .ignoresSafeArea()
+                .handlesPairingLinks()
+                .onAppear {
+                    // onChange does not fire for the phase the app starts in, so the launch sync is asked for here.
+                    if scenePhase == .active { AppHost.shared.onForeground() }
+                }
+                .onChange(of: scenePhase) { phase in
+                    switch phase {
+                    case .active: AppHost.shared.onForeground()
+                    case .background: AppHost.shared.onBackground()
+                    default: break
+                    }
+                }
+        case .failure(let error):
+            StartFailureView(message: error.localizedDescription)
         }
     }
 }

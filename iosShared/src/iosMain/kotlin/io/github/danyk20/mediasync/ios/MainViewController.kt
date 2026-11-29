@@ -40,6 +40,7 @@ fun MainViewController(sender: IosSender): UIViewController {
         fallbackName = sender.defaultDeviceName,
         diagnostics = { readDiagnostics(IosPaths(applicationSupportPath(), cachesPath()).diagnostics) },
     )
+    AppHost.attach(model)
     return ComposeUIViewController {
         App(
             model = model,
