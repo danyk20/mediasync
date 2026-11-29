@@ -294,6 +294,21 @@ jobs:
             exit 1
           fi
           cat "$result"
+          # sync:runtime runs its own InteropServer (NetworkLanLinksTest), with its own results file.
+          runtime_result=sync/runtime/build/interop/interop-result.txt
+          if [ ! -s "$runtime_result" ]; then
+            echo "::error::The sync:runtime interop test left no results: it was skipped, so INTEROP_DIR was not set"
+            exit 1
+          fi
+          for name in connectsToTheServerWhenItsIdIsExpected aWrongExpectedIdFailsWithAnIOException aDirectLinkRouteIsRefused \
+            pairingOverNetworkLanLinksIsAcceptedAndStoresThePin; do
+            grep -qx "PASS $name" "$runtime_result" || { echo "::error::The sync:runtime interop test $name did not pass"; exit 1; }
+          done
+          if grep -h "<testsuite " sync/runtime/build/test-results/iosSimulatorArm64Test/*.xml | grep -v 'skipped="0"'; then
+            echo "::error::A test in sync:runtime was skipped"
+            exit 1
+          fi
+          cat "$runtime_result"
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -4,6 +4,15 @@
  */
 package io.github.danyk20.mediasync.transport.lan
 
+import io.github.danyk20.mediasync.sync.android.PairingApprovals
+import io.github.danyk20.mediasync.sync.android.PairingWindow
+import io.github.danyk20.mediasync.sync.android.pairingGate
+import io.github.danyk20.mediasync.sync.engine.ConsumerSession
+import io.github.danyk20.mediasync.sync.engine.LocalDevice
+import io.github.danyk20.mediasync.sync.engine.PairingGate
+import io.github.danyk20.mediasync.sync.engine.testing.FakeMediaSink
+import io.github.danyk20.mediasync.sync.engine.testing.FakePeerRegistry
+import io.github.danyk20.mediasync.sync.engine.testing.FakeReceivedLedger
 import io.github.danyk20.mediasync.sync.protocol.Bye
 import io.github.danyk20.mediasync.sync.protocol.Frame
 import io.github.danyk20.mediasync.sync.protocol.FrameCodec
@@ -41,6 +50,12 @@ private const val DROP_BYTES = 1 shl 20
 /** Seed of the bytes the echo peer sends back. */
 private const val MIRROR_SEED = 20_260_101L
 
+private const val ENGINE_NAME = "interop-consumer"
+private const val ENGINE_VERSION = "interop"
+
+/** How often the engine port's approver looks for a pairing request to accept. */
+private const val APPROVE_POLL_MILLIS = 10L
+
 /**
  * A MediaSync consumer on this machine, for the iOS interop tests (transport/lan-apple). Gradle starts it around
  * `:transport:lan-apple:iosSimulatorArm64Test` and stops it afterwards.
@@ -58,6 +73,8 @@ private const val MIRROR_SEED = 20_260_101L
  *   for the read and write timeout tests.
  * - `dropPort`: completes the handshake, writes [DROP_BYTES] raw bytes and closes the connection. A peer that closes
  *   mid-stream.
+ * - `enginePort`: the real consumer engine ([ConsumerSession]) with the JVM pairing gate. Its one-time pairing token is
+ *   written as `token=<hex>`; a pairing request with it is accepted at once. Storage is in-memory (the fakes).
  */
 fun main(args: Array<String>) {
     require(args.size == 1) { "Usage: InteropServer <dir>" }
@@ -68,24 +85,63 @@ fun main(args: Array<String>) {
         exitProcess(0)
     }
     val identity = testIdentity(SERVER_NAME)
-    LanServer(identity, PeerTrust { true }).use { echo ->
-        LanServer(identity, PeerTrust { true }).use { silent ->
-            LanServer(identity, PeerTrust { true }).use { drop ->
-                writeProperties(
-                    dir,
-                    mapOf(
-                        "port" to echo.port.toString(),
-                        "silentPort" to silent.port.toString(),
-                        "dropPort" to drop.port.toString(),
-                        "pin" to identity.id.hex,
-                    ),
-                )
-                println("READY port=${echo.port} pin=${identity.id.hex}")
-                thread(isDaemon = true, name = "interop-silent") { acceptLoop(silent, ::holdSilently) }
-                thread(isDaemon = true, name = "interop-drop") { acceptLoop(drop, ::dropAfterData) }
-                acceptLoop(echo, ::serve)
-            }
+    // The engine port: the real consumer session with the JVM pairing gate. One invitation for this run; a daemon
+    // approves each pairing request at once, as the consumer's user would.
+    val window = PairingWindow()
+    val token = window.open()
+    val approvals = PairingApprovals()
+    val gate = pairingGate(window, approvals)
+    thread(isDaemon = true, name = "interop-approve") {
+        while (true) {
+            approvals.pending.value?.accept()
+            Thread.sleep(APPROVE_POLL_MILLIS)
         }
+    }
+    val echo = LanServer(identity, PeerTrust { true })
+    val silent = LanServer(identity, PeerTrust { true })
+    val drop = LanServer(identity, PeerTrust { true })
+    val engine = LanServer(identity, PeerTrust { true })
+    try {
+        writeProperties(
+            dir,
+            mapOf(
+                "port" to echo.port.toString(),
+                "silentPort" to silent.port.toString(),
+                "dropPort" to drop.port.toString(),
+                "enginePort" to engine.port.toString(),
+                "token" to token.hex(),
+                "pin" to identity.id.hex,
+            ),
+        )
+        println("READY port=${echo.port} pin=${identity.id.hex}")
+        thread(isDaemon = true, name = "interop-silent") { acceptLoop(silent, ::holdSilently) }
+        thread(isDaemon = true, name = "interop-drop") { acceptLoop(drop, ::dropAfterData) }
+        thread(isDaemon = true, name = "interop-engine") { acceptLoop(engine) { serveEngine(it, gate) } }
+        acceptLoop(echo, ::serve)
+    } finally {
+        listOf(echo, silent, drop, engine).forEach(LanServer::close)
+    }
+}
+
+/** A producer's session on the real consumer engine: pairing through [gate], then whatever the producer sends. */
+private fun serveEngine(pending: LanServer.Pending, gate: PairingGate) {
+    try {
+        val connection = pending.handshake()
+        try {
+            ConsumerSession(
+                LocalDevice(ENGINE_NAME, ENGINE_VERSION),
+                FakePeerRegistry(),
+                FakeReceivedLedger(),
+                FakeMediaSink(),
+                gate,
+            ).serve(connection)
+        } finally {
+            connection.close()
+        }
+    } catch (e: IOException) {
+        println("engine peer failed: ${e.message}")
+    } catch (e: IllegalStateException) {
+        println("engine peer sent an unexpected message: ${e.message}")
     }
 }
 
