@@ -16,6 +16,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.toByteString
@@ -55,16 +56,39 @@ class PairingModelTest {
         }
     }
 
+    private class FakeScanner(
+        private val camera: Boolean = true,
+        private val current: CameraAccess = CameraAccess.GRANTED,
+        private val answer: CameraAccess = CameraAccess.GRANTED,
+    ) : CodeScanner {
+        var asked = 0
+
+        override fun hasCamera(): Boolean = camera
+
+        override fun access(): CameraAccess = current
+
+        override suspend fun requestAccess(): CameraAccess {
+            asked++
+            return answer
+        }
+    }
+
+    private fun TestScope.newModel(
+        pairer: Pairer = FakePairer(),
+        scanner: CodeScanner = FakeScanner(),
+        links: LinkSource = FakeLinks(),
+    ) = PairingModel(pairer, backgroundScope, scanner, links)
+
     @Test
     fun textThatIsNotALinkIsRefused() = runTest {
-        val model = PairingModel(FakePairer(), backgroundScope, FakeLinks())
+        val model = newModel()
         model.submit("hello")
         assertEquals(PairingUi.Idle(notAPairingCode = true), model.ui.value)
     }
 
     @Test
     fun aPastedLinkAsksForConfirmation() = runTest {
-        val model = PairingModel(FakePairer(), backgroundScope, FakeLinks())
+        val model = newModel()
         model.submit("  $link  ")
         assertEquals(PairingUi.Confirm(link), model.ui.value)
     }
@@ -72,7 +96,7 @@ class PairingModelTest {
     @Test
     fun confirmingPairsAndShowsTheReceiver() = runTest {
         val pairer = FakePairer()
-        val model = PairingModel(pairer, backgroundScope, FakeLinks())
+        val model = newModel(pairer = pairer)
         model.submit(link.toString())
         model.confirm()
         runCurrent()
@@ -96,7 +120,7 @@ class PairingModelTest {
         )
         for ((result, problem) in cases) {
             val pairer = FakePairer()
-            val model = PairingModel(pairer, backgroundScope, FakeLinks())
+            val model = newModel(pairer = pairer)
             model.submit(link.toString())
             model.confirm()
             pairer.answer.complete(result)
@@ -108,7 +132,7 @@ class PairingModelTest {
     @Test
     fun retryStartsOverAfterAFailure() = runTest {
         val pairer = FakePairer()
-        val model = PairingModel(pairer, backgroundScope, FakeLinks())
+        val model = newModel(pairer = pairer)
         model.submit(link.toString())
         model.confirm()
         pairer.answer.complete(PairingResult.Refused(PairingDecision.DECLINED))
@@ -120,7 +144,7 @@ class PairingModelTest {
     @Test
     fun cancelDropsTheLinkBeforeAnyPairing() = runTest {
         val pairer = FakePairer()
-        val model = PairingModel(pairer, backgroundScope, FakeLinks())
+        val model = newModel(pairer = pairer)
         model.submit(link.toString())
         model.cancel()
         model.confirm()
@@ -132,10 +156,105 @@ class PairingModelTest {
     @Test
     fun aLinkOpenedFromOutsideAsksForConfirmationAndIsTakenOnce() = runTest {
         val links = FakeLinks()
-        val model = PairingModel(FakePairer(), backgroundScope, links)
+        val model = newModel(links = links)
         links.offer(link.toString())
         runCurrent()
         assertEquals(PairingUi.Confirm(link), model.ui.value)
         assertEquals(1, links.taken)
+    }
+
+    @Test
+    fun aScanWithCameraAccessStartsTheCamera() = runTest {
+        val scanner = FakeScanner(current = CameraAccess.GRANTED)
+        val model = newModel(scanner = scanner)
+        model.startScan()
+        runCurrent()
+        assertEquals(PairingUi.Scanning(), model.ui.value)
+        assertEquals(0, scanner.asked)
+    }
+
+    @Test
+    fun withoutACameraTheEntrySaysSo() = runTest {
+        val model = newModel(scanner = FakeScanner(camera = false))
+        model.startScan()
+        runCurrent()
+        assertEquals(PairingUi.Idle(camera = CameraProblem.NO_CAMERA), model.ui.value)
+    }
+
+    @Test
+    fun deniedCameraAccessIsReportedWithoutAsking() = runTest {
+        val scanner = FakeScanner(current = CameraAccess.DENIED)
+        val model = newModel(scanner = scanner)
+        model.startScan()
+        runCurrent()
+        assertEquals(PairingUi.Idle(camera = CameraProblem.DENIED), model.ui.value)
+        assertEquals(0, scanner.asked)
+    }
+
+    @Test
+    fun theFirstScanAsksForCameraAccess() = runTest {
+        val scanner = FakeScanner(current = CameraAccess.NOT_DETERMINED, answer = CameraAccess.GRANTED)
+        val model = newModel(scanner = scanner)
+        model.startScan()
+        runCurrent()
+        assertEquals(PairingUi.Scanning(), model.ui.value)
+        assertEquals(1, scanner.asked)
+    }
+
+    @Test
+    fun refusingTheCameraShowsTheProblem() = runTest {
+        val scanner = FakeScanner(current = CameraAccess.NOT_DETERMINED, answer = CameraAccess.DENIED)
+        val model = newModel(scanner = scanner)
+        model.startScan()
+        runCurrent()
+        assertEquals(PairingUi.Idle(camera = CameraProblem.DENIED), model.ui.value)
+    }
+
+    @Test
+    fun aScannedPairingCodeAsksForConfirmation() = runTest {
+        val model = newModel()
+        model.startScan()
+        runCurrent()
+        model.scanned(link.toString())
+        assertEquals(PairingUi.Confirm(link), model.ui.value)
+    }
+
+    @Test
+    fun aScannedCodeThatIsNotALinkKeepsTheCameraOn() = runTest {
+        val model = newModel()
+        model.startScan()
+        runCurrent()
+        model.scanned("https://example.com")
+        assertEquals(PairingUi.Scanning(notAPairingCode = true), model.ui.value)
+    }
+
+    @Test
+    fun aScannedCodeIsIgnoredWhenTheCameraIsOff() = runTest {
+        val model = newModel()
+        model.scanned(link.toString())
+        assertEquals(PairingUi.Idle(), model.ui.value)
+    }
+
+    @Test
+    fun typingInsteadStopsTheCamera() = runTest {
+        val model = newModel()
+        model.startScan()
+        runCurrent()
+        model.stopScan()
+        assertEquals(PairingUi.Idle(), model.ui.value)
+    }
+
+    @Test
+    fun aScannedLinkPairsLikeAPastedOne() = runTest {
+        val pairer = FakePairer()
+        val model = newModel(pairer = pairer)
+        model.startScan()
+        runCurrent()
+        model.scanned(link.toString())
+        model.confirm()
+        pairer.answer.complete(PairingResult.Paired("Desk"))
+        runCurrent()
+        assertEquals(PairingUi.Paired("Desk"), model.ui.value)
+        assertEquals(listOf(link), pairer.asked)
     }
 }

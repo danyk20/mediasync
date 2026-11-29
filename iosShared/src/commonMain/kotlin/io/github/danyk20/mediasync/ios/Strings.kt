@@ -13,7 +13,14 @@ object Strings {
 
     const val PAIRING_TITLE = "Pair with a receiver"
     const val PAIRING_INSTRUCTIONS =
-        "On the receiving device, open MediaSync and show its pairing code. Copy the link it shows and tap Paste."
+        "On the receiving device, open MediaSync and show its pairing code. Scan it with the camera, or copy the " +
+            "link it shows and tap Paste."
+    const val SCAN_CODE = "Scan the code"
+    const val SCAN_HINT = "Point the camera at the QR code on the receiving device."
+    const val SCAN_TYPE_INSTEAD = "Paste the link instead"
+    const val CAMERA_DENIED =
+        "MediaSync cannot use the camera. Allow the camera for MediaSync in Settings, or paste the link instead."
+    const val NO_CAMERA = "This device has no camera. Paste the link instead."
     const val PAIRING_PASTE = "Paste"
     const val PAIRING_CHECK_LINK = "Check link"
     const val PAIRING_LINK_LABEL = "Pairing link"

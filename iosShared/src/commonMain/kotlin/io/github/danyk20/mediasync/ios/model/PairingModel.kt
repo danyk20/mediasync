@@ -17,8 +17,14 @@ import kotlinx.coroutines.launch
 
 /** What the pairing screen shows. */
 sealed interface PairingUi {
-    /** Waiting for a link to be pasted; [notAPairingCode] after text that is not one. */
-    data class Idle(val notAPairingCode: Boolean = false) : PairingUi
+    /**
+     * Waiting for a link to be pasted; [notAPairingCode] after text that is not one, and [camera] why the camera
+     * cannot scan the code, if it cannot.
+     */
+    data class Idle(val notAPairingCode: Boolean = false, val camera: CameraProblem? = null) : PairingUi
+
+    /** The camera is on, reading the receiving device's QR code; [notAPairingCode] after a code that is not one. */
+    data class Scanning(val notAPairingCode: Boolean = false) : PairingUi
 
     /** A link to confirm before pairing: anyone could have sent it, so the user sees the receiving device first. */
     data class Confirm(val link: PairingLink) : PairingUi
@@ -33,6 +39,9 @@ sealed interface PairingUi {
     data class Failed(val problem: PairingProblem) : PairingUi
 }
 
+/** Why the camera cannot scan the code: the user denied it, or the device has none. */
+enum class CameraProblem { DENIED, NO_CAMERA }
+
 /** Why pairing did not work, as the user can act on it. */
 enum class PairingProblem { DECLINED, EXPIRED, NO_ANSWER, UNREACHABLE, CONNECTION_LOST, INCOMPATIBLE }
 
@@ -42,10 +51,16 @@ interface Pairer {
 }
 
 /**
- * The pairing screen's state and actions. A link is pasted with [submit] or arrives from outside the app through
- * [links]; either way the user confirms it with [confirm] before this iPhone pairs.
+ * The pairing screen's state and actions. A link is pasted with [submit], scanned with [scanned] while [startScan] has
+ * the camera on, or arrives from outside the app through [links]; either way the user confirms it with [confirm]
+ * before this iPhone pairs.
  */
-class PairingModel(private val pairer: Pairer, private val scope: CoroutineScope, links: LinkSource = LinkInbox) {
+class PairingModel(
+    private val pairer: Pairer,
+    private val scope: CoroutineScope,
+    private val scanner: CodeScanner,
+    links: LinkSource = LinkInbox,
+) {
     private val state = MutableStateFlow<PairingUi>(PairingUi.Idle())
 
     /** What the screen shows. */
@@ -65,6 +80,45 @@ class PairingModel(private val pairer: Pairer, private val scope: CoroutineScope
         if (state.value is PairingUi.Pairing) return
         val link = PairingLink.parse(text)
         state.value = if (link == null) PairingUi.Idle(notAPairingCode = true) else PairingUi.Confirm(link)
+    }
+
+    /**
+     * Turns the camera on to read the receiving device's QR code, asking for the camera permission first if the user
+     * was never asked. Without a camera, or without permission, the entry stays and says why.
+     */
+    fun startScan() {
+        if (state.value !is PairingUi.Idle) return
+        scope.launch {
+            state.value = if (!scanner.hasCamera()) {
+                PairingUi.Idle(camera = CameraProblem.NO_CAMERA)
+            } else {
+                val access = scanner.access().let {
+                    if (it ==
+                        CameraAccess.NOT_DETERMINED
+                    ) {
+                        scanner.requestAccess()
+                    } else {
+                        it
+                    }
+                }
+                when (access) {
+                    CameraAccess.GRANTED -> PairingUi.Scanning()
+                    CameraAccess.DENIED, CameraAccess.NOT_DETERMINED -> PairingUi.Idle(camera = CameraProblem.DENIED)
+                }
+            }
+        }
+    }
+
+    /** A code the camera read: a pairing code asks for confirmation, any other code keeps the camera on. */
+    fun scanned(text: String) {
+        if (state.value !is PairingUi.Scanning) return
+        val link = PairingLink.parse(text)
+        state.value = if (link == null) PairingUi.Scanning(notAPairingCode = true) else PairingUi.Confirm(link)
+    }
+
+    /** The user chose to type or paste the link instead: the camera goes off. */
+    fun stopScan() {
+        if (state.value is PairingUi.Scanning) state.value = PairingUi.Idle()
     }
 
     /** The user confirmed the receiving device: pairs with it and shows the outcome. */

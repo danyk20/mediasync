@@ -29,27 +29,50 @@ import io.github.danyk20.mediasync.ios.components.NoticeBanner
 import io.github.danyk20.mediasync.ios.components.ScreenScaffold
 import io.github.danyk20.mediasync.ios.components.StatusCard
 import io.github.danyk20.mediasync.ios.components.Tone
+import io.github.danyk20.mediasync.ios.model.CameraProblem
 import io.github.danyk20.mediasync.ios.model.PairingModel
 import io.github.danyk20.mediasync.ios.model.PairingProblem
 import io.github.danyk20.mediasync.ios.model.PairingUi
 
 /**
- * The pairing screen: the user pastes the receiving device's `mediasync://pair` link (or opens it from outside the
- * app), confirms the receiving device, and waits for it to accept.
+ * The pairing screen: the user scans the receiving device's `mediasync://pair` QR code with the camera, or pastes the
+ * link (or opens it from outside the app), confirms the receiving device, and waits for it to accept.
+ *
+ * @param camera the scanner's view, shown while the camera is on; it reports each code it reads to `onCode`. The
+ *   platform supplies it, so this screen needs no UIKit.
  */
 @Composable
-fun PairingScreen(model: PairingModel, clipboard: ClipboardReader) {
+fun PairingScreen(
+    model: PairingModel,
+    clipboard: ClipboardReader,
+    camera: @Composable (onCode: (String) -> Unit) -> Unit,
+) {
     val ui by model.ui.collectAsState()
     ScreenScaffold(title = Strings.PAIRING_TITLE, onBack = null) {
         when (val state = ui) {
             is PairingUi.Idle -> PasteForm(
                 notAPairingCode = state.notAPairingCode,
+                cameraProblem = state.camera,
                 clipboard = clipboard,
                 onCheck = model::submit,
+                onScan = model::startScan,
+            )
+
+            is PairingUi.Scanning -> ScanPanel(
+                notAPairingCode = state.notAPairingCode,
+                camera = camera,
+                onCode = model::scanned,
+                onTypeInstead = model::stopScan,
             )
 
             is PairingUi.Confirm -> {
-                PasteForm(notAPairingCode = false, clipboard = clipboard, onCheck = model::submit)
+                PasteForm(
+                    notAPairingCode = false,
+                    cameraProblem = null,
+                    clipboard = clipboard,
+                    onCheck = model::submit,
+                    onScan = model::startScan,
+                )
                 AlertDialog(
                     onDismissRequest = model::cancel,
                     title = { Text(Strings.pairWith(state.link.consumerName)) },
@@ -81,13 +104,42 @@ fun PairingScreen(model: PairingModel, clipboard: ClipboardReader) {
     }
 }
 
-/** The instructions, the link field with Paste and Check link, and a notice when the text was not a link. */
+/** The camera view, a line of hint, and a way back to typing the link. */
 @Composable
-private fun PasteForm(notAPairingCode: Boolean, clipboard: ClipboardReader, onCheck: (String) -> Unit) {
+private fun ScanPanel(
+    notAPairingCode: Boolean,
+    camera: @Composable (onCode: (String) -> Unit) -> Unit,
+    onCode: (String) -> Unit,
+    onTypeInstead: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(Strings.SCAN_HINT, style = MaterialTheme.typography.bodyLarge)
+        if (notAPairingCode) NoticeBanner(Strings.PAIRING_NOT_A_CODE, Tone.ERROR)
+        camera(onCode)
+        OutlinedButton(onClick = onTypeInstead, modifier = Modifier.fillMaxWidth()) { Text(Strings.SCAN_TYPE_INSTEAD) }
+    }
+}
+
+/**
+ * The instructions, the scan and paste choices, the link field with Check link, and notices for a text that was not
+ * a link or a camera that cannot scan.
+ */
+@Composable
+private fun PasteForm(
+    notAPairingCode: Boolean,
+    cameraProblem: CameraProblem?,
+    clipboard: ClipboardReader,
+    onCheck: (String) -> Unit,
+    onScan: () -> Unit,
+) {
     var text by remember { mutableStateOf("") }
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(Strings.PAIRING_INSTRUCTIONS, style = MaterialTheme.typography.bodyLarge)
         if (notAPairingCode) NoticeBanner(Strings.PAIRING_NOT_A_CODE, Tone.ERROR)
+        cameraProblem?.let { NoticeBanner(cameraProblemText(it), Tone.WARNING) }
+        if (cameraProblem != CameraProblem.NO_CAMERA) {
+            Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) { Text(Strings.SCAN_CODE) }
+        }
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
@@ -105,6 +157,12 @@ private fun PasteForm(notAPairingCode: Boolean, clipboard: ClipboardReader, onCh
             modifier = Modifier.fillMaxWidth(),
         ) { Text(Strings.PAIRING_CHECK_LINK) }
     }
+}
+
+/** Why the camera cannot scan, in plain words: the paste option is always there. */
+private fun cameraProblemText(problem: CameraProblem): String = when (problem) {
+    CameraProblem.DENIED -> Strings.CAMERA_DENIED
+    CameraProblem.NO_CAMERA -> Strings.NO_CAMERA
 }
 
 /** What a failed pairing says, in plain words the user can act on. */
