@@ -14,6 +14,12 @@ import okio.Path
 interface PhotoGateway {
     fun access(): PhotoAccess
 
+    /**
+     * Asks the user for access once (the first time) and returns what they give; it returns at once when they chose
+     * before. Suspends while the system asks. The default only reads the access, for a library that cannot ask.
+     */
+    suspend fun requestAccess(): PhotoAccess = access()
+
     /** Every photo and video, originals only (an edit is not an original). */
     fun assets(): List<PhotoAsset>
 

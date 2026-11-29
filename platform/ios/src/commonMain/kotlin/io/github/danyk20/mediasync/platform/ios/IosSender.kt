@@ -30,8 +30,10 @@ import okio.Path.Companion.toPath
 class IosSender(
     paths: IosPaths,
     private val database: MediaSyncDatabase,
-    settings: SettingsRepository,
-    gateway: PhotoGateway,
+    /** The iPhone's settings, for the UI to show and change. */
+    val settings: SettingsRepository,
+    /** The photo library, for the UI to ask for access. */
+    val gateway: PhotoGateway,
     lan: LanLinks,
     discovery: ServiceDiscovery,
     conditions: DeviceConditions,
@@ -40,6 +42,8 @@ class IosSender(
     /** The Wi-Fi state. It has no port in [ProducerSync] yet, so the UI reads it. */
     val network: NetworkMonitor,
     deviceName: () -> String,
+    /** The name the iPhone has when the user has not set one; the settings screen shows it. */
+    val defaultDeviceName: String,
     appVersion: String,
     scope: CoroutineScope,
     private val releaseNetwork: () -> Unit = {},

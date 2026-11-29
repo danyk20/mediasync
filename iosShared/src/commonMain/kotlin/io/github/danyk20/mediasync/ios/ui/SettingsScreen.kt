@@ -1,0 +1,191 @@
+/*
+ * Copyright 2026 The MediaSync Authors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package io.github.danyk20.mediasync.ios.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import io.github.danyk20.mediasync.core.model.PhotoDetails
+import io.github.danyk20.mediasync.core.model.SendingOrder
+import io.github.danyk20.mediasync.ios.ClipboardReader
+import io.github.danyk20.mediasync.ios.Strings
+import io.github.danyk20.mediasync.ios.components.LabeledRow
+import io.github.danyk20.mediasync.ios.components.NoticeBanner
+import io.github.danyk20.mediasync.ios.components.ScreenScaffold
+import io.github.danyk20.mediasync.ios.components.Tone
+import io.github.danyk20.mediasync.ios.model.SettingsModel
+
+/**
+ * The settings screen: the receiving device (and forgetting it), the photo details and sending order, the name this
+ * iPhone shows, sync at app start, the version, and the diagnostic log to copy for a report.
+ */
+@Composable
+fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: @Composable () -> Unit) {
+    val details by model.photoDetails.collectAsState()
+    val order by model.sendingOrder.collectAsState()
+    val receiver by model.receiver.collectAsState()
+    val name by model.deviceName.collectAsState()
+    val syncOn by model.syncOnOpen.collectAsState()
+    var copied by remember { mutableStateOf(false) }
+    var confirmForget by remember { mutableStateOf(false) }
+    ScreenScaffold(title = Strings.SETTINGS_TITLE, onBack = null, bottomBar = bottomBar) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            ReceiverSection(receiver = receiver, onForget = { confirmForget = true })
+            PhotoDetailsSection(selected = details, onSelect = model::setPhotoDetails)
+            SendingOrderSection(selected = order, onSelect = model::setSendingOrder)
+            DeviceNameSection(name = name, onRename = model::renameDevice)
+            SyncOnOpenRow(on = syncOn, onChange = model::setSyncOnOpen)
+            Section(Strings.ABOUT_SECTION) { LabeledRow(Strings.VERSION_ROW, model.appVersion) }
+            DiagnosticsSection(
+                copied = copied,
+                onCopy = {
+                    clipboard.copy(model.diagnostics())
+                    copied = true
+                },
+            )
+        }
+    }
+    receiver?.let { receiverName ->
+        if (confirmForget) {
+            AlertDialog(
+                onDismissRequest = { confirmForget = false },
+                title = { Text(Strings.forgetTitle(receiverName)) },
+                text = { Text(Strings.FORGET_BODY) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmForget = false
+                        model.forgetReceiver()
+                    }) { Text(Strings.FORGET_ACTION) }
+                },
+                dismissButton = { TextButton(onClick = { confirmForget = false }) { Text(Strings.CANCEL) } },
+            )
+        }
+    }
+}
+
+/** A titled group of rows. */
+@Composable
+private fun Section(title: String, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        content()
+    }
+}
+
+@Composable
+private fun ReceiverSection(receiver: String?, onForget: () -> Unit) = Section(Strings.RECEIVER_SECTION) {
+    LabeledRow(Strings.RECEIVER_NAME_ROW, receiver ?: Strings.NOT_PAIRED_ROW)
+    if (receiver != null) {
+        OutlinedButton(onClick = onForget, modifier = Modifier.fillMaxWidth()) { Text(Strings.FORGET_RECEIVER) }
+    }
+}
+
+@Composable
+private fun PhotoDetailsSection(selected: PhotoDetails, onSelect: (PhotoDetails) -> Unit) =
+    Section(Strings.PHOTO_DETAILS_SECTION) {
+        OptionRow(selected == PhotoDetails.KEEP_ALL, Strings.PHOTO_KEEP, Strings.PHOTO_KEEP_BODY) {
+            onSelect(PhotoDetails.KEEP_ALL)
+        }
+        OptionRow(
+            selected == PhotoDetails.REMOVE_LOCATION,
+            Strings.PHOTO_REMOVE_LOCATION,
+            Strings.PHOTO_REMOVE_LOCATION_BODY,
+        ) {
+            onSelect(PhotoDetails.REMOVE_LOCATION)
+        }
+        OptionRow(selected == PhotoDetails.REMOVE_ALL, Strings.PHOTO_REMOVE_ALL, Strings.PHOTO_REMOVE_ALL_BODY) {
+            onSelect(PhotoDetails.REMOVE_ALL)
+        }
+    }
+
+@Composable
+private fun SendingOrderSection(selected: SendingOrder, onSelect: (SendingOrder) -> Unit) =
+    Section(Strings.SENDING_ORDER_SECTION) {
+        OptionRow(selected == SendingOrder.AUTOMATIC, Strings.ORDER_AUTOMATIC, Strings.ORDER_AUTOMATIC_BODY) {
+            onSelect(SendingOrder.AUTOMATIC)
+        }
+        OptionRow(selected == SendingOrder.NEWEST_FIRST, Strings.ORDER_NEWEST, Strings.ORDER_NEWEST_BODY) {
+            onSelect(SendingOrder.NEWEST_FIRST)
+        }
+        OptionRow(selected == SendingOrder.OLDEST_FIRST, Strings.ORDER_OLDEST, Strings.ORDER_OLDEST_BODY) {
+            onSelect(SendingOrder.OLDEST_FIRST)
+        }
+    }
+
+/** The name field: the user's own name for this iPhone, saved with the button; empty means the default. */
+@Composable
+private fun DeviceNameSection(name: String, onRename: (String) -> Unit) = Section(Strings.DEVICE_NAME_SECTION) {
+    var text by remember(name) { mutableStateOf(name) }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { text = it },
+        label = { Text(Strings.DEVICE_NAME_LABEL) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Text(Strings.DEVICE_NAME_HINT, style = MaterialTheme.typography.bodySmall)
+    Button(onClick = { onRename(text) }, modifier = Modifier.fillMaxWidth()) { Text(Strings.DEVICE_NAME_SAVE) }
+}
+
+@Composable
+private fun SyncOnOpenRow(on: Boolean, onChange: (Boolean) -> Unit) = Row(
+    modifier = Modifier.fillMaxWidth().toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f)) {
+        Text(Strings.SYNC_ON_OPEN, style = MaterialTheme.typography.bodyLarge)
+        Text(Strings.SYNC_ON_OPEN_BODY, style = MaterialTheme.typography.bodyMedium)
+    }
+    Switch(checked = on, onCheckedChange = null)
+}
+
+@Composable
+private fun DiagnosticsSection(copied: Boolean, onCopy: () -> Unit) = Section(Strings.DIAGNOSTICS_SECTION) {
+    Text(Strings.DIAGNOSTICS_BODY, style = MaterialTheme.typography.bodyMedium)
+    OutlinedButton(onClick = onCopy, modifier = Modifier.fillMaxWidth()) { Text(Strings.COPY_DIAGNOSTICS) }
+    if (copied) NoticeBanner(Strings.DIAGNOSTICS_COPIED, Tone.OK)
+}
+
+/** One choice of a radio group: its [label] and what it does, and the tap that picks it. */
+@Composable
+private fun OptionRow(selected: Boolean, label: String, body: String, onSelect: () -> Unit) = Row(
+    modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+    verticalAlignment = Alignment.Top,
+) {
+    RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(top = 2.dp))
+    Column(Modifier.padding(start = 8.dp).weight(1f)) {
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+        Text(body, style = MaterialTheme.typography.bodyMedium)
+    }
+}

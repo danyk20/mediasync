@@ -1,0 +1,32 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+
+plugins {
+    alias(libs.plugins.mediasync.ios.app)
+}
+
+// The shared UI of the iPhone app (docs/PLAN.md, M10). Built as the static framework MediaSyncShared, which the Xcode
+// project (step 13) links and calls through MainViewController(). Only the sync modules the iPhone uses are depended on.
+kotlin {
+    targets.withType<KotlinNativeTarget>().configureEach {
+        binaries.framework {
+            baseName = "MediaSyncShared"
+            isStatic = true
+            // Swift creates the sender (createIosSender, through createAppSender) and passes it to MainViewController.
+            export(projects.platform.ios)
+        }
+    }
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.platform.ios)
+            implementation(projects.sync.runtime)
+            implementation(projects.sync.engine)
+            implementation(projects.core.model)
+            implementation(projects.core.datastore)
+            implementation(projects.core.util)
+        }
+        iosMain.dependencies {
+            // Reads the diagnostic log files for the settings screen's Copy diagnostics.
+            implementation(libs.okio)
+        }
+    }
+}
