@@ -24,7 +24,12 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply(libs.pluginId("licensee"))
 
         extensions.configure<ApplicationExtension> {
-            compileSdk = libs.version("compileSdk").toInt()
+            compileSdk {
+                version = release(libs.version("compileSdk").toInt()) {
+                    // Compose 1.13 needs compile against 37.1+ (AAR metadata check).
+                    minorApiLevel = libs.version("compileSdkMinor").toInt()
+                }
+            }
             defaultConfig {
                 minSdk = libs.version("minSdk").toInt()
                 targetSdk = libs.version("targetSdk").toInt()

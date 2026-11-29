@@ -43,7 +43,12 @@ class KmpComposeConventionPlugin : Plugin<Project> {
             jvm("desktop")
             (this as org.gradle.api.plugins.ExtensionAware).extensions
                 .getByType<KotlinMultiplatformAndroidLibraryExtension>().apply {
-                    compileSdk = libs.version("compileSdk").toInt()
+                    compileSdk {
+                        version = release(libs.version("compileSdk").toInt()) {
+                            // Compose 1.13 needs compile against 37.1+ (AAR metadata check).
+                            minorApiLevel = libs.version("compileSdkMinor").toInt()
+                        }
+                    }
                     minSdk = libs.version("minSdk").toInt()
                     androidResources.enable = true
                     withHostTest { isIncludeAndroidResources = true }

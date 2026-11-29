@@ -6,6 +6,8 @@ ksp = "2.3.14"
 
 # Android SDK levels
 compileSdk = "37"
+# Compose 1.13 needs compile against 37.1 or later (AAR metadata check); 37.2 is the recommended minor.
+compileSdkMinor = "2"
 targetSdk = "36"
 minSdk = "29"
 
