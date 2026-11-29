@@ -19,8 +19,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import okio.Closeable
 import okio.IOException
-import platform.Network.NW_PARAMETERS_DEFAULT_CONFIGURATION
-import platform.Network.NW_PARAMETERS_DISABLE_PROTOCOL
 import platform.Network.nw_browse_descriptor_create_bonjour_service
 import platform.Network.nw_browse_descriptor_set_include_txt_record
 import platform.Network.nw_browse_result_copy_endpoint
@@ -50,10 +48,12 @@ import platform.Network.nw_endpoint_t
 import platform.Network.nw_ip_options_set_version
 import platform.Network.nw_ip_version_4
 import platform.Network.nw_parameters_copy_default_protocol_stack
-import platform.Network.nw_parameters_create_secure_tcp
+import platform.Network.nw_parameters_create
 import platform.Network.nw_parameters_t
 import platform.Network.nw_path_copy_effective_remote_endpoint
 import platform.Network.nw_protocol_stack_copy_internet_protocol
+import platform.Network.nw_protocol_stack_set_transport_protocol
+import platform.Network.nw_tcp_create_options
 import platform.Network.nw_txt_record_apply
 import platform.Network.nw_txt_record_find_key_empty_value
 import platform.Network.nw_txt_record_find_key_non_empty_value
@@ -137,11 +137,16 @@ class NwBonjourBrowser : BonjourBrowser {
         }
     }
 
+    /**
+     * Plain TCP, IPv4 only. Built from `nw_parameters_create` plus a TCP option, not `nw_parameters_create_secure_tcp`
+     * with `NW_PARAMETERS_DISABLE_PROTOCOL`: that constant is a block global the Kotlin binding does not pass on
+     * correctly, and every connection made with it fails with "internal error".
+     */
     private fun ipv4Parameters(): nw_parameters_t {
-        val parameters =
-            nw_parameters_create_secure_tcp(NW_PARAMETERS_DISABLE_PROTOCOL, NW_PARAMETERS_DEFAULT_CONFIGURATION)
-                ?: throw IOException("nw_parameters_create_secure_tcp failed")
-        val ip = nw_protocol_stack_copy_internet_protocol(nw_parameters_copy_default_protocol_stack(parameters))
+        val parameters = nw_parameters_create() ?: throw IOException("nw_parameters_create failed")
+        val stack = nw_parameters_copy_default_protocol_stack(parameters)
+        nw_protocol_stack_set_transport_protocol(stack, nw_tcp_create_options())
+        val ip = nw_protocol_stack_copy_internet_protocol(stack)
         nw_ip_options_set_version(ip, nw_ip_version_4)
         return parameters
     }

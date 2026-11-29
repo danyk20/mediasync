@@ -6,11 +6,7 @@ package io.github.danyk20.mediasync.platform.ios
 
 import kotlin.test.Test
 
-/**
- * The real browser on the Simulator, as a smoke test only: starting and stopping a browse must not crash. It does not
- * assert that a service is found. An in-process loopback listener was tried and found the service, but its resolve
- * did not complete, so the loopback discovery check is deferred (see the PR description).
- */
+/** Starting and stopping a browse on the Simulator must not crash; discovery itself is in [NwBonjourLoopbackTest]. */
 class NwBonjourBrowserSmokeTest {
     @Test
     fun browsingStartsAndStopsWithoutCrashing() {
