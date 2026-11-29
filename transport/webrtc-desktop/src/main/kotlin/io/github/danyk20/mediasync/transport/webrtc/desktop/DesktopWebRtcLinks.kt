@@ -25,6 +25,7 @@ import dev.onvoid.webrtc.RTCSessionDescription
 import dev.onvoid.webrtc.SetSessionDescriptionObserver
 import io.github.danyk20.mediasync.core.model.DeviceId
 import io.github.danyk20.mediasync.transport.PeerConnection as SyncConnection
+import io.github.danyk20.mediasync.transport.RelayCounter
 import io.github.danyk20.mediasync.transport.rendezvous.ChannelPeerConnection
 import io.github.danyk20.mediasync.transport.rendezvous.ChannelStream
 import io.github.danyk20.mediasync.transport.rendezvous.IceServer
@@ -38,6 +39,7 @@ import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Internet sync's connection on the desktop (PLAN §8.4): the same WebRTC as the phones' (`transport:webrtc`), over
@@ -165,7 +167,34 @@ class DesktopWebRtcLinks : PeerLinks {
                 close()
                 throw IOException(failure ?: "No WebRTC connection within $timeoutMillis ms")
             }
-            return ChannelPeerConnection(peer, open, REMOTE_ADDRESS)
+            return Link(ChannelPeerConnection(peer, open, REMOTE_ADDRESS))
+        }
+
+        /** The open connection; it counts what goes through the relay (PLAN §8.5) from WebRTC's statistics. */
+        private inner class Link(private val channel: ChannelPeerConnection) :
+            SyncConnection by channel,
+            RelayCounter {
+            @Volatile
+            private var lastRelayed = 0L
+
+            override fun relayedBytes(): Long {
+                stats()?.let { lastRelayed = relayedBytes(it) }
+                return lastRelayed
+            }
+
+            override fun throughRelay(): Boolean = stats()?.let { relayedPair(it) != null } ?: false
+        }
+
+        /** WebRTC's statistics, by id; `null` once closed or if they don't come in time. */
+        private fun stats(): Map<String, StatEntry>? {
+            if (closed.get()) return null
+            val report = AtomicReference<Map<String, StatEntry>?>()
+            val done = CountDownLatch(1)
+            val asked = runCatching {
+                connection.getStats { report.set(it.toEntries()).also { done.countDown() } }
+            }
+            if (asked.isFailure || !done.await(STATS_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)) return null
+            return report.get()
         }
 
         private fun adopt(dataChannel: RTCDataChannel) {
@@ -250,6 +279,7 @@ class DesktopWebRtcLinks : PeerLinks {
         const val CHANNEL = "mediasync"
         const val REMOTE_ADDRESS = "webrtc"
         const val POLL_MILLIS = 200L
+        const val STATS_TIMEOUT_MILLIS = 5_000L
     }
 }
 
