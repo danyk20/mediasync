@@ -21,6 +21,7 @@ struct MediaSyncApp: App {
             case .success(let sender):
                 ComposeView(sender: sender)
                     .ignoresSafeArea()
+                    .handlesPairingLinks()
             case .failure(let error):
                 StartFailureView(message: error.localizedDescription)
             }
@@ -37,6 +38,15 @@ struct ComposeView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+extension View {
+    /// Hands a `mediasync://` link (for example from the Camera app's QR scan) to the pairing screen.
+    func handlesPairingLinks() -> some View {
+        onOpenURL { url in
+            LinkInbox.shared.offer(url: url.absoluteString)
+        }
+    }
 }
 
 /// Shown instead of the app when the sender cannot be made, so the user sees why rather than a crash.

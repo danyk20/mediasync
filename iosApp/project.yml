@@ -23,8 +23,24 @@ targets:
     info:
       path: MediaSync/Info.plist
       properties:
+        CFBundleDisplayName: MediaSync
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+        # The in-app QR scanner (pairing) reads the camera; nothing is recorded or sent.
+        NSCameraUsageDescription: "MediaSync uses the camera to scan the QR code on your receiving device when you pair them. Nothing is recorded or sent."
         # Needed from launch: the sender checks the photo library when the first screen shows (a missing key crashes).
         NSPhotoLibraryUsageDescription: "MediaSync reads your photos and videos to send them to your own backup device. They never leave your network."
+        NSLocalNetworkUsageDescription: "MediaSync finds and talks to your backup device on this Wi-Fi network."
+        NSBonjourServices:
+          - _mediasync._tcp
+        # Compose Multiplatform on iPhone fails at start without this (its frame-duration check).
+        CADisableMinimumFrameDurationOnPhone: true
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.danyk20.mediasync.ios
+            CFBundleURLSchemes:
+              - mediasync
     settings:
       base:
         # The Kotlin framework (static) is linked, not embedded: the run script puts it where the search path looks.

@@ -24,8 +24,7 @@ private const val LOCAL_NETWORK_CHECK_ID = "local-network-check"
 private const val LOCAL_NETWORK_TIMEOUT_MILLIS = 3_000L
 
 /**
- * The entry point the Swift app calls to show the Compose UI, over the [sender] it has made. The plist sanity check
- * stays off until the Xcode project (step 13) declares the keys it checks.
+ * The entry point the Swift app calls to show the Compose UI, over the [sender] it has made.
  */
 @Suppress("FunctionName", "FunctionNaming")
 fun MainViewController(sender: IosSender): UIViewController {
@@ -41,9 +40,7 @@ fun MainViewController(sender: IosSender): UIViewController {
         fallbackName = sender.defaultDeviceName,
         diagnostics = { readDiagnostics(IosPaths(applicationSupportPath(), cachesPath()).diagnostics) },
     )
-    return ComposeUIViewController(
-        configure = { enforceStrictPlistSanityCheck = false },
-    ) {
+    return ComposeUIViewController {
         App(
             model = model,
             clipboard = UIKitClipboard,
