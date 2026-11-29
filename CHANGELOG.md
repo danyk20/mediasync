@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.16.0](https://github.com/danyk20/mediasync/compare/v0.15.0...v0.16.0) (2026-11-29)
+
+
+### Features
+
+* **sync:** the iPhone pairs with a receiver through the sync engine ([#206](https://github.com/danyk20/mediasync/issues/206)) ([5919b5c](https://github.com/danyk20/mediasync/commit/5919b5ca7214a00d30fba7036009b5ddea9cefd3))
+* the database and settings work on iOS ([#207](https://github.com/danyk20/mediasync/issues/207)) ([51ee4c8](https://github.com/danyk20/mediasync/commit/51ee4c882abb212ea16d4afb3c6dfdf35fbe42b8))
+* the iPhone app sends in the background, ships as an .ipa and passes an end-to-end test ([#210](https://github.com/danyk20/mediasync/issues/210)) ([09d03a7](https://github.com/danyk20/mediasync/commit/09d03a73c0b49877a3cde87ecc921cd0b9911912))
+* the iPhone app: screens, QR pairing and the Xcode shell ([#209](https://github.com/danyk20/mediasync/issues/209)) ([94b8783](https://github.com/danyk20/mediasync/commit/94b8783b37c136a70dd8528b3d1245f95805b73a))
+* the iPhone's link carries whole syncs with timeouts and backpressure ([#200](https://github.com/danyk20/mediasync/issues/200)) ([321a16f](https://github.com/danyk20/mediasync/commit/321a16fbde710362f9c3261f40c1ebd1529bddd5))
+* the iPhone's platform side: photos, discovery, power and the sender ([#208](https://github.com/danyk20/mediasync/issues/208)) ([159296a](https://github.com/danyk20/mediasync/commit/159296af8b124cf8c3fe26ef1ac7fd33decf9395))
+
+
+### Bug Fixes
+
+* a phone without photo access says so instead of "connection dropped" ([#211](https://github.com/danyk20/mediasync/issues/211)) ([2b9050c](https://github.com/danyk20/mediasync/commit/2b9050cc24a19474d5ae4f5d4a20758dd07269f7))
+
 ## [0.15.0](https://github.com/danyk20/mediasync/compare/v0.14.0...v0.15.0) (2026-11-23)
 
 
