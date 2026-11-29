@@ -34,9 +34,6 @@ object BackgroundPlan {
      * power.
      */
     fun nextRequests(result: BackgroundResult, nowMillis: Long, onlyWhileCharging: Boolean): List<RequestSpec> {
-        val processing = { delay: Long ->
-            RequestSpec(RequestKind.PROCESSING, nowMillis + delay, needsNetwork = true, needsPower = onlyWhileCharging)
-        }
         val refresh = RequestSpec(
             RequestKind.REFRESH,
             nowMillis + REFRESH_DELAY_MILLIS,
@@ -45,9 +42,25 @@ object BackgroundPlan {
         )
         return when (result) {
             BackgroundResult.NOT_PAIRED, BackgroundResult.NO_ACCESS -> emptyList()
-            BackgroundResult.DONE -> listOf(processing(PROCESSING_DONE_DELAY_MILLIS))
-            BackgroundResult.INCOMPLETE -> listOf(processing(PROCESSING_DELAY_MILLIS), refresh)
-            BackgroundResult.NO_WIFI, BackgroundResult.FAILED -> listOf(processing(PROCESSING_DELAY_MILLIS))
+
+            BackgroundResult.DONE -> listOf(processing(nowMillis + PROCESSING_DONE_DELAY_MILLIS, onlyWhileCharging))
+
+            BackgroundResult.INCOMPLETE ->
+                listOf(processing(nowMillis + PROCESSING_DELAY_MILLIS, onlyWhileCharging), refresh)
+
+            BackgroundResult.NO_WIFI, BackgroundResult.FAILED ->
+                listOf(processing(nowMillis + PROCESSING_DELAY_MILLIS, onlyWhileCharging))
         }
     }
+
+    /** The request asked for when the app goes to the background: a long run in an hour, in case none is pending. */
+    fun afterBackground(nowMillis: Long, onlyWhileCharging: Boolean): List<RequestSpec> =
+        listOf(processing(nowMillis + PROCESSING_DELAY_MILLIS, onlyWhileCharging))
+
+    private fun processing(earliestBeginMillis: Long, onlyWhileCharging: Boolean) = RequestSpec(
+        RequestKind.PROCESSING,
+        earliestBeginMillis,
+        needsNetwork = true,
+        needsPower = onlyWhileCharging,
+    )
 }
