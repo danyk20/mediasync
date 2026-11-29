@@ -5,9 +5,12 @@
 package io.github.danyk20.mediasync.core.database
 
 import androidx.room.AutoMigration
+import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
 
+@ConstructedBy(MediaSyncDatabaseConstructor::class)
 @Database(
     entities = [
         PeerEntity::class,
@@ -48,4 +51,10 @@ abstract class MediaSyncDatabase : RoomDatabase() {
     companion object {
         const val NAME = "mediasync.db"
     }
+}
+
+/** Room generates the per-platform implementation of this constructor; Kotlin/Native needs it to build the database. */
+@Suppress("KotlinNoActualForExpect")
+expect object MediaSyncDatabaseConstructor : RoomDatabaseConstructor<MediaSyncDatabase> {
+    override fun initialize(): MediaSyncDatabase
 }

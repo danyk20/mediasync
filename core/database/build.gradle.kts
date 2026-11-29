@@ -6,6 +6,10 @@ plugins {
 }
 
 kotlin {
+    // MediaSyncDatabaseConstructor is an expect object: the compiler still marks expect/actual classes Beta.
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.coroutines.core)
@@ -15,6 +19,14 @@ kotlin {
             api(projects.sync.engine)
             api(projects.sync.runtime)
         }
+        // The iOS database runs on the bundled SQLite, as the desktop one does.
+        iosMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+        }
+        // The iOS test makes its own temporary folder.
+        iosTest.dependencies {
+            implementation(libs.okio)
+        }
         jvmTest.dependencies {
             implementation(libs.androidx.room.testing)
             implementation(libs.androidx.sqlite.bundled)
@@ -23,8 +35,12 @@ kotlin {
     }
 }
 
+mediasync { iosTargets() }
+
 dependencies {
     add("kspJvm", libs.androidx.room.compiler)
+    add("kspIosArm64", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
 }
 
 room {
