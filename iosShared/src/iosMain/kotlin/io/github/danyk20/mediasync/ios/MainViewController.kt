@@ -15,10 +15,6 @@ import io.github.danyk20.mediasync.platform.ios.UserDefaultsStore
 import io.github.danyk20.mediasync.platform.ios.appVersion
 import io.github.danyk20.mediasync.platform.ios.applicationSupportPath
 import io.github.danyk20.mediasync.platform.ios.cachesPath
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import platform.UIKit.UIDevice
 import platform.UIKit.UIViewController
 
 /** The name the Local Network check searches for: no receiving device has it, so only the permission matters. */
@@ -33,17 +29,16 @@ private const val LOCAL_NETWORK_TIMEOUT_MILLIS = 3_000L
  */
 @Suppress("FunctionName", "FunctionNaming")
 fun MainViewController(sender: IosSender): UIViewController {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     val model = AppModel(
         iosSender = sender,
-        scope = scope,
+        scope = AppHost.scope,
         scanner = AvCodeScanner,
         search = ReceiverSearch {
             IosServiceDiscovery(NwBonjourBrowser()).find(LOCAL_NETWORK_CHECK_ID, LOCAL_NETWORK_TIMEOUT_MILLIS) != null
         },
         store = UserDefaultsStore(),
         appVersion = appVersion(),
-        fallbackName = UIDevice.currentDevice.name,
+        fallbackName = sender.defaultDeviceName,
         diagnostics = { readDiagnostics(IosPaths(applicationSupportPath(), cachesPath()).diagnostics) },
     )
     return ComposeUIViewController(

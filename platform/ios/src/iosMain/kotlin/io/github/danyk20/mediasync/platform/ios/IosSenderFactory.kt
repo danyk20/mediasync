@@ -14,19 +14,21 @@ import io.github.danyk20.mediasync.transport.lan.apple.AppleIdentityProvider
 import kotlinx.coroutines.CoroutineScope
 import okio.FileSystem
 import okio.Path.Companion.toPath
-import platform.UIKit.UIDevice
-
 /**
  * Builds the iPhone's sender on the device: the database, settings and Keychain identity under Application Support,
  * the photo exports under Caches, PhotoKit, Bonjour and Network.framework. Nothing is sent until a sync is asked for.
  *
- * [gateway], [lan] and [discovery] can be replaced (a test does); [paths] points elsewhere for a test.
+ * The phone's name is the stored override when the user set one, otherwise [IosDeviceName.default] (decision D4); it is
+ * read at each sync, so a change in settings applies to the next one.
+ *
+ * [identity], [gateway], [lan] and [discovery] can be replaced (a test does); [paths] points elsewhere for a test.
  */
 fun createIosSender(
     scope: CoroutineScope,
     paths: IosPaths = IosPaths(applicationSupportPath(), cachesPath()),
     gateway: PhotoGateway = PhotoKitGateway(),
-    lan: LanLinks = NetworkLanLinks(AppleIdentityProvider.forThisApp()),
+    identity: AppleIdentityProvider = AppleIdentityProvider.forThisApp(),
+    lan: LanLinks = NetworkLanLinks(identity),
     discovery: ServiceDiscovery = IosServiceDiscovery(NwBonjourBrowser()),
 ): IosSender {
     paths.ensure(FileSystem.SYSTEM)
@@ -35,6 +37,8 @@ fun createIosSender(
         createSettingsDataStore(scope = scope, producePath = { paths.settingsFile.toPath() }),
     )
     val network = NwNetworkMonitor()
+    val deviceId = identity.identity().id
+    val names = UserDefaultsStore()
     return IosSender(
         paths = paths,
         database = database,
@@ -43,9 +47,10 @@ fun createIosSender(
         lan = lan,
         discovery = discovery,
         conditions = IosDeviceConditions(AppleBatteryProbe()),
-        history = IosSyncHistory(UserDefaultsStore()),
+        history = IosSyncHistory(names),
         network = network,
-        deviceName = { UIDevice.currentDevice.name },
+        deviceName = { IosDeviceName.resolve(names, deviceId) },
+        defaultDeviceName = IosDeviceName.default(deviceId),
         appVersion = appVersion(),
         scope = scope,
         releaseNetwork = network::close,

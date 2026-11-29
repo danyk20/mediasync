@@ -11,11 +11,13 @@ kotlin {
         binaries.framework {
             baseName = "MediaSyncShared"
             isStatic = true
+            // Swift creates the sender (createIosSender, through createAppSender) and passes it to MainViewController.
+            export(projects.platform.ios)
         }
     }
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.platform.ios)
+            api(projects.platform.ios)
             implementation(projects.sync.runtime)
             implementation(projects.sync.engine)
             implementation(projects.core.model)

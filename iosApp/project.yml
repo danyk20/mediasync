@@ -1,0 +1,43 @@
+# The Xcode project of the iPhone app, generated with XcodeGen (`xcodegen generate` in this folder).
+# The .xcodeproj and the generated Info.plist are not committed (see .gitignore).
+name: MediaSync
+options:
+  bundleIdPrefix: io.github.danyk20.mediasync
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: io.github.danyk20.mediasync.ios
+    MARKETING_VERSION: 0.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    # Gradle writes the framework from the run script below; Xcode's sandbox would block it.
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  MediaSync:
+    type: application
+    platform: iOS
+    sources:
+      - MediaSync
+    info:
+      path: MediaSync/Info.plist
+      properties:
+        # Needed from launch: the sender checks the photo library when the first screen shows (a missing key crashes).
+        NSPhotoLibraryUsageDescription: "MediaSync reads your photos and videos to send them to your own backup device. They never leave your network."
+    settings:
+      base:
+        # The Kotlin framework (static) is linked, not embedded: the run script puts it where the search path looks.
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../iosShared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework MediaSyncShared"
+    preBuildScripts:
+      - name: Build Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          # Xcode's environment has no Java: use the JDK 21 that is installed, when there is one.
+          if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+            export JAVA_HOME="$(/usr/libexec/java_home -v 21 2>/dev/null || true)"
+          fi
+          cd "$SRCROOT/.."
+          ./gradlew :iosShared:embedAndSignAppleFrameworkForXcode

@@ -1,0 +1,57 @@
+import MediaSyncShared
+import SwiftUI
+
+/// The iPhone app's shell: it makes the sender in the Kotlin framework and shows the Compose UI over it.
+@main
+struct MediaSyncApp: App {
+    /// The sender, or the reason it could not be made (the database cannot open). Made once, at launch.
+    private let start: Result<IosSender, Error>
+
+    init() {
+        do {
+            start = .success(try AppHostKt.createAppSender())
+        } catch {
+            start = .failure(error)
+        }
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            switch start {
+            case .success(let sender):
+                ComposeView(sender: sender)
+                    .ignoresSafeArea()
+            case .failure(let error):
+                StartFailureView(message: error.localizedDescription)
+            }
+        }
+    }
+}
+
+/// Hosts the Compose UI of the Kotlin framework.
+struct ComposeView: UIViewControllerRepresentable {
+    let sender: IosSender
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        MainViewControllerKt.MainViewController(sender: sender)
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+/// Shown instead of the app when the sender cannot be made, so the user sees why rather than a crash.
+struct StartFailureView: View {
+    let message: String
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("MediaSync could not start")
+                .font(.headline)
+            Text(message)
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(16)
+    }
+}

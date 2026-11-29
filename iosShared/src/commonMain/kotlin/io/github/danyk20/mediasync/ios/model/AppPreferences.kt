@@ -4,6 +4,7 @@
  */
 package io.github.danyk20.mediasync.ios.model
 
+import io.github.danyk20.mediasync.platform.ios.IosDeviceName
 import io.github.danyk20.mediasync.platform.ios.KeyValueStore
 
 /**
@@ -30,7 +31,7 @@ class AppPreferences(private val store: KeyValueStore) {
 
     private companion object {
         const val LOCAL_NETWORK_ASKED = "localNetworkAsked"
-        const val DEVICE_NAME = "deviceName"
+        const val DEVICE_NAME = IosDeviceName.OVERRIDE_KEY
         const val SYNC_ON_OPEN = "syncOnOpen"
         const val ON = 1L
         const val OFF = 0L
