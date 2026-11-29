@@ -38,6 +38,7 @@ object Strings {
     const val PAIRING_UNREACHABLE =
         "The receiving device was not found. Check that both devices are on the same Wi-Fi and MediaSync is open there."
     const val PAIRING_CONNECTION_LOST = "The connection dropped while pairing."
+    const val NO_MEDIA_ACCESS_BODY = "No access to photos. Allow MediaSync to read them in Settings, then sync again."
     const val PAIRING_INCOMPATIBLE = "The receiving device runs a MediaSync version that does not match this app."
 
     const val NAV_HOME = "Home"

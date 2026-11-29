@@ -83,6 +83,7 @@ import io.github.danyk20.mediasync.feature.producer.generated.resources.producer
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_failure_connection_lost
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_failure_incompatible
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_failure_incompatible_computer
+import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_failure_no_media_access
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_failure_not_allowed
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_failure_not_allowed_computer
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_failure_turbo_not_set_up
@@ -1142,6 +1143,8 @@ private fun failureMessage(reason: SyncFailure, consumer: String, internetSync: 
     )
 
     SyncFailure.CONNECTION_LOST -> stringResource(Res.string.producer_failure_connection_lost, consumer)
+
+    SyncFailure.NO_MEDIA_ACCESS -> stringResource(Res.string.producer_failure_no_media_access)
 
     SyncFailure.NOT_ALLOWED -> stringResource(
         deviceText(Res.string.producer_failure_not_allowed, Res.string.producer_failure_not_allowed_computer),

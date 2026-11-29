@@ -38,6 +38,7 @@
     <string name="producer_failure_unreachable">Couldn't find %1$s. Check that both phones are on the same Wi-Fi and MediaSync is open on it.</string>
     <string name="producer_failure_unreachable_internet">Couldn't reach %1$s, over Wi-Fi or the internet. Open MediaSync on it, or wait for its scheduled sync.</string>
     <string name="producer_failure_connection_lost">The connection to %1$s dropped. Nothing is lost: the next sync continues where this one stopped.</string>
+    <string name="producer_failure_no_media_access">No access to photos. Allow MediaSync to read them in Settings, then sync again.</string>
     <string name="producer_failure_not_allowed">%1$s no longer recognises this phone: it was removed there. Unpair it here, then pair them again.</string>
     <string name="producer_receiving_phone_title">Receiving phone</string>
     <string name="producer_unpair">Unpair</string>

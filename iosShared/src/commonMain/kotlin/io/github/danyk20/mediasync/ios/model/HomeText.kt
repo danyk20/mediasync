@@ -75,6 +75,7 @@ private fun failureText(reason: SyncFailure): String = when (reason) {
     SyncFailure.INCOMPATIBLE -> Strings.PAIRING_INCOMPATIBLE
     SyncFailure.TURBO_UNREACHABLE -> Strings.TURBO_UNREACHABLE_BODY
     SyncFailure.TURBO_NOT_SET_UP -> Strings.TURBO_NOT_SET_UP_BODY
+    SyncFailure.NO_MEDIA_ACCESS -> Strings.NO_MEDIA_ACCESS_BODY
 }
 
 private fun problemText(problem: SyncProblem): String = when (problem) {

@@ -9,6 +9,7 @@ import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.core.model.SyncSchedule
 import okio.ByteString
 import okio.Closeable
+import okio.IOException
 import okio.Source
 
 // Interfaces the engine needs from the platform. Android implements them with MediaStore and Room;
@@ -30,6 +31,9 @@ interface MediaSource {
     /** The user chose not to send [item]: a source lets go of what it kept only to send it, as for [confirmed]. */
     fun withdrawn(item: SourceItem) = Unit
 }
+
+/** The photos and videos may not be read: the user hasn't allowed the app to read them (or revoked it). */
+open class MediaAccessDenied(message: String, cause: Throwable? = null) : IOException(message, cause)
 
 /** Reads parts of one file; close it when done. */
 interface RangeReader :

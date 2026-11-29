@@ -161,6 +161,7 @@ class PairingModel(
         SyncFailure.UNREACHABLE,
         SyncFailure.TURBO_UNREACHABLE,
         SyncFailure.TURBO_NOT_SET_UP,
+        SyncFailure.NO_MEDIA_ACCESS, // Pairing reads no photos, so this never comes from it.
         -> PairingProblem.UNREACHABLE
     }
 }
