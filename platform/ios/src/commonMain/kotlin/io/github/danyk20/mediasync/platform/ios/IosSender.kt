@@ -30,8 +30,10 @@ import okio.Path.Companion.toPath
 class IosSender(
     paths: IosPaths,
     private val database: MediaSyncDatabase,
-    settings: SettingsRepository,
-    gateway: PhotoGateway,
+    /** The iPhone's settings, for the UI to show and change. */
+    val settings: SettingsRepository,
+    /** The photo library, for the UI to ask for access. */
+    val gateway: PhotoGateway,
     lan: LanLinks,
     discovery: ServiceDiscovery,
     conditions: DeviceConditions,

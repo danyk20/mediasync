@@ -20,6 +20,7 @@ kotlin {
             implementation(projects.sync.engine)
             implementation(projects.core.model)
             implementation(projects.core.datastore)
+            implementation(projects.core.util)
         }
     }
 }

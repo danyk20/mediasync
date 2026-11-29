@@ -72,7 +72,7 @@ class PhotoKitGateway : PhotoGateway {
         PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelReadWrite).toPhotoAccess()
 
     /** Asks the user once and returns the access they give. The UI calls it before the first sync. */
-    suspend fun requestAccess(): PhotoAccess = suspendCancellableCoroutine { continuation ->
+    override suspend fun requestAccess(): PhotoAccess = suspendCancellableCoroutine { continuation ->
         PHPhotoLibrary.requestAuthorizationForAccessLevel(PHAccessLevelReadWrite) { status ->
             continuation.resume(status.toPhotoAccess())
         }
