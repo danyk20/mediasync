@@ -146,6 +146,8 @@ object Strings {
     const val DEVICE_NAME_HINT = "Leave it empty to use the default name."
     const val SYNC_ON_OPEN = "Sync when the app opens"
     const val SYNC_ON_OPEN_BODY = "Start a sync each time MediaSync opens, if photos are waiting."
+    const val BACKGROUND_CHARGING = "Only while charging"
+    const val BACKGROUND_CHARGING_BODY = "Send in the background only when the iPhone is plugged in."
     const val ABOUT_SECTION = "About"
     const val VERSION_ROW = "Version"
     const val DIAGNOSTICS_SECTION = "Diagnostics"

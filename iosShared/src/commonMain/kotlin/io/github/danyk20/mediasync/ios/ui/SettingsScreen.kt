@@ -54,6 +54,7 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
     val receiver by model.receiver.collectAsState()
     val name by model.deviceName.collectAsState()
     val syncOn by model.syncOnOpen.collectAsState()
+    val chargingOnly by model.backgroundOnlyWhileCharging.collectAsState()
     var copied by remember { mutableStateOf(false) }
     var confirmForget by remember { mutableStateOf(false) }
     ScreenScaffold(title = Strings.SETTINGS_TITLE, onBack = null, bottomBar = bottomBar) {
@@ -65,7 +66,18 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
             PhotoDetailsSection(selected = details, onSelect = model::setPhotoDetails)
             SendingOrderSection(selected = order, onSelect = model::setSendingOrder)
             DeviceNameSection(name = name, onRename = model::renameDevice)
-            SyncOnOpenRow(on = syncOn, onChange = model::setSyncOnOpen)
+            SwitchRow(
+                label = Strings.SYNC_ON_OPEN,
+                body = Strings.SYNC_ON_OPEN_BODY,
+                on = syncOn,
+                onChange = model::setSyncOnOpen,
+            )
+            SwitchRow(
+                label = Strings.BACKGROUND_CHARGING,
+                body = Strings.BACKGROUND_CHARGING_BODY,
+                on = chargingOnly,
+                onChange = model::setBackgroundOnlyWhileCharging,
+            )
             Section(Strings.ABOUT_SECTION) { LabeledRow(Strings.VERSION_ROW, model.appVersion) }
             DiagnosticsSection(
                 copied = copied,
@@ -158,14 +170,15 @@ private fun DeviceNameSection(name: String, onRename: (String) -> Unit) = Sectio
     Button(onClick = { onRename(text) }, modifier = Modifier.fillMaxWidth()) { Text(Strings.DEVICE_NAME_SAVE) }
 }
 
+/** One on/off choice: its [label] and what it does, with a switch. */
 @Composable
-private fun SyncOnOpenRow(on: Boolean, onChange: (Boolean) -> Unit) = Row(
+private fun SwitchRow(label: String, body: String, on: Boolean, onChange: (Boolean) -> Unit) = Row(
     modifier = Modifier.fillMaxWidth().toggleable(value = on, role = Role.Switch, onValueChange = onChange),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Column(Modifier.weight(1f)) {
-        Text(Strings.SYNC_ON_OPEN, style = MaterialTheme.typography.bodyLarge)
-        Text(Strings.SYNC_ON_OPEN_BODY, style = MaterialTheme.typography.bodyMedium)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+        Text(body, style = MaterialTheme.typography.bodyMedium)
     }
     Switch(checked = on, onCheckedChange = null)
 }

@@ -135,6 +135,16 @@ class SettingsModelTest {
     }
 
     @Test
+    fun backgroundSendingWaitsForTheChargerUntilTurnedOff() = runTest {
+        val store = FakeStore()
+        val model = settings(store = store)
+        assertTrue(model.backgroundOnlyWhileCharging.value)
+        model.setBackgroundOnlyWhileCharging(false)
+        assertFalse(model.backgroundOnlyWhileCharging.value)
+        assertFalse(settings(store = store).backgroundOnlyWhileCharging.value)
+    }
+
+    @Test
     fun theReceiverNameFollowsThePairing() = runTest {
         val receiver = MutableStateFlow<String?>(null)
         val model = settings(receiver = receiver)
