@@ -186,6 +186,7 @@ mediasync-android-feature = { id = "mediasync.android.feature" }
 mediasync-android-library = { id = "mediasync.android.library" }
 mediasync-desktop-application = { id = "mediasync.desktop.application" }
 mediasync-di = { id = "mediasync.di" }
+mediasync-ios-app = { id = "mediasync.ios.app" }
 mediasync-jvm-library = { id = "mediasync.jvm.library" }
 mediasync-kmp-compose = { id = "mediasync.kmp.compose" }
 mediasync-kmp-feature = { id = "mediasync.kmp.feature" }

@@ -69,6 +69,10 @@ gradlePlugin {
             id = libs.plugins.mediasync.kmp.compose.get().pluginId
             implementationClass = "KmpComposeConventionPlugin"
         }
+        register("iosApp") {
+            id = libs.plugins.mediasync.ios.app.get().pluginId
+            implementationClass = "IosAppConventionPlugin"
+        }
         register("desktopApplication") {
             id = libs.plugins.mediasync.desktop.application.get().pluginId
             implementationClass = "DesktopApplicationConventionPlugin"
