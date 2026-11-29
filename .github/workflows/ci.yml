@@ -43,7 +43,7 @@ jobs:
           desktop=$(git diff --name-only "$BASE"...HEAD | grep -E '^(desktopApp/|platform/desktop/|core/|sync/|transport/|connector/|build-logic/|gradle/|scripts/gradlew-retrying\.sh)|(^|/)[^/]*\.gradle\.kts$|^(version\.txt|LICENSE)$|^\.github/workflows/ci\.yml$' || true)
           if [ -n "$desktop" ]; then echo "desktop=true"; else echo "desktop=false"; fi >> "$GITHUB_OUTPUT"
           # The iOS job builds and tests the modules that have iOS targets, and the build that decides how.
-          ios=$(git diff --name-only "$BASE"...HEAD | grep -E '^(core/model/|core/metadata/|core/metadata-testing/|core/diagnostics/|core/util/|core/database/|core/datastore/|sync/protocol/|sync/engine/|sync/engine-testing/|sync/runtime/|transport/api/|transport/lan/|transport/lan-apple/|transport/lan-testing/|build-logic/|gradle/|scripts/gradlew-retrying\.sh)|(^|/)[^/]*\.gradle\.kts$|^\.github/workflows/ci\.yml$' || true)
+          ios=$(git diff --name-only "$BASE"...HEAD | grep -E '^(core/model/|core/metadata/|core/metadata-testing/|core/diagnostics/|core/util/|core/database/|core/datastore/|platform/ios/|sync/protocol/|sync/engine/|sync/engine-testing/|sync/runtime/|transport/api/|transport/lan/|transport/lan-apple/|transport/lan-testing/|build-logic/|gradle/|scripts/gradlew-retrying\.sh)|(^|/)[^/]*\.gradle\.kts$|^\.github/workflows/ci\.yml$' || true)
           if [ -n "$ios" ]; then echo "ios=true"; else echo "ios=false"; fi >> "$GITHUB_OUTPUT"
           others=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|infra/rendezvous/)|\.md$' || true)
           echo "Changes outside docs and the Worker:"
@@ -271,8 +271,8 @@ jobs:
       - name: Build for iPhones, test on the iOS Simulator
         run: >
           scripts/gradlew-retrying.sh
-          :core:model:compileKotlinIosArm64 :core:metadata:compileKotlinIosArm64 :core:diagnostics:compileKotlinIosArm64 :core:util:compileKotlinIosArm64 :sync:protocol:compileKotlinIosArm64 :sync:engine:compileKotlinIosArm64 :sync:engine-testing:compileKotlinIosArm64 :sync:runtime:compileKotlinIosArm64 :transport:api:compileKotlinIosArm64 :transport:lan-apple:compileKotlinIosArm64 :core:database:compileKotlinIosArm64 :core:datastore:compileKotlinIosArm64
-          :core:model:iosSimulatorArm64Test :core:metadata:iosSimulatorArm64Test :core:diagnostics:iosSimulatorArm64Test :core:util:iosSimulatorArm64Test :sync:protocol:iosSimulatorArm64Test :sync:engine:iosSimulatorArm64Test :sync:engine-testing:iosSimulatorArm64Test :sync:runtime:iosSimulatorArm64Test :transport:api:iosSimulatorArm64Test :transport:lan-apple:iosSimulatorArm64Test :core:database:iosSimulatorArm64Test :core:datastore:iosSimulatorArm64Test
+          :core:model:compileKotlinIosArm64 :core:metadata:compileKotlinIosArm64 :core:diagnostics:compileKotlinIosArm64 :core:util:compileKotlinIosArm64 :sync:protocol:compileKotlinIosArm64 :sync:engine:compileKotlinIosArm64 :sync:engine-testing:compileKotlinIosArm64 :sync:runtime:compileKotlinIosArm64 :transport:api:compileKotlinIosArm64 :transport:lan-apple:compileKotlinIosArm64 :core:database:compileKotlinIosArm64 :core:datastore:compileKotlinIosArm64 :platform:ios:compileKotlinIosArm64
+          :core:model:iosSimulatorArm64Test :core:metadata:iosSimulatorArm64Test :core:diagnostics:iosSimulatorArm64Test :core:util:iosSimulatorArm64Test :sync:protocol:iosSimulatorArm64Test :sync:engine:iosSimulatorArm64Test :sync:engine-testing:iosSimulatorArm64Test :sync:runtime:iosSimulatorArm64Test :transport:api:iosSimulatorArm64Test :transport:lan-apple:iosSimulatorArm64Test :core:database:iosSimulatorArm64Test :core:datastore:iosSimulatorArm64Test :platform:ios:iosSimulatorArm64Test
       # The interop test skips (and leaves no result) when Gradle did not give it the server's directory. That must
       # fail the job, not pass it: every interop case must have passed and none may be skipped.
       - name: The interop test ran against the JVM server
