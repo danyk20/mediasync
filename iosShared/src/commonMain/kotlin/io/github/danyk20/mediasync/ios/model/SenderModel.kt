@@ -8,8 +8,10 @@ import io.github.danyk20.mediasync.core.util.ioDispatcher
 import io.github.danyk20.mediasync.platform.ios.IosSender
 import io.github.danyk20.mediasync.platform.ios.PhotoAccess
 import io.github.danyk20.mediasync.platform.ios.PhotoAccessDenied
+import io.github.danyk20.mediasync.sync.android.PairingResult
 import io.github.danyk20.mediasync.sync.android.Pending
 import io.github.danyk20.mediasync.sync.android.ProducerState
+import io.github.danyk20.mediasync.sync.engine.PairingLink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,6 +80,11 @@ class SenderModel(private val sender: IosSender, private val scope: CoroutineSco
             photoAccess.value = sender.gateway.requestAccess()
             refreshPending()
         }
+    }
+
+    /** Pairs with a receiving phone for the pairing screen. */
+    val pairer: Pairer = object : Pairer {
+        override suspend fun pair(link: PairingLink): PairingResult = sender.producer.pair(link)
     }
 
     /** Starts a sync now, or joins the one running. */
