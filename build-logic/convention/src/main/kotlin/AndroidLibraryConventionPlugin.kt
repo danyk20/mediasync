@@ -26,7 +26,12 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply(libs.pluginId("android-library"))
 
         extensions.configure<LibraryExtension> {
-            compileSdk = libs.version("compileSdk").toInt()
+            compileSdk {
+                version = release(libs.version("compileSdk").toInt()) {
+                    // Compose 1.13 needs compile against 37.1+ (AAR metadata check).
+                    minorApiLevel = libs.version("compileSdkMinor").toInt()
+                }
+            }
             defaultConfig {
                 minSdk = libs.version("minSdk").toInt()
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

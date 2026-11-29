@@ -2,6 +2,8 @@
  * Copyright 2026 The MediaSync Authors
  * SPDX-License-Identifier: Apache-2.0
  */
+@file:Suppress("DEPRECATION")
+
 package io.github.danyk20.mediasync.feature.producer
 
 import androidx.compose.foundation.Image
