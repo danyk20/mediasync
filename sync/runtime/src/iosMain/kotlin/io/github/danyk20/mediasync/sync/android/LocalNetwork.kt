@@ -10,8 +10,8 @@ import io.github.danyk20.mediasync.sync.android.shim.ms_is_local_wifi_ipv4
 import kotlinx.cinterop.ExperimentalForeignApi
 
 /**
- * Whether the IPv4 literal [host] is the address of an up, non-loopback Wi-Fi or Ethernet interface (`en*`) of this
- * phone. IPv6 is not checked yet: it answers false.
+ * Whether the IPv4 literal [host] is on the subnet of an up, non-loopback Wi-Fi or Ethernet interface (`en*`) of this
+ * phone: a receiver on the same Wi-Fi. IPv6 is not checked yet: it answers false.
  */
 internal fun isOnLocalWifi(host: String): Boolean {
     val octets = ipv4Octets(host) ?: return false

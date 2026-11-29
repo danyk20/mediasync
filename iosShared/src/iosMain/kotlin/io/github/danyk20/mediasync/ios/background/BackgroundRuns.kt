@@ -7,6 +7,7 @@
 package io.github.danyk20.mediasync.ios.background
 
 import io.github.danyk20.mediasync.core.diagnostics.Area
+import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
 import io.github.danyk20.mediasync.core.diagnostics.FileDiagnosticLog
 import io.github.danyk20.mediasync.ios.AppHost
 import io.github.danyk20.mediasync.ios.model.AppPreferences
@@ -41,7 +42,8 @@ internal object BackgroundRuns {
     private var target: BackgroundSyncTarget? = null
     private var runner: BackgroundSyncRunner? = null
 
-    private val diagnostics by lazy {
+    /** The app's diagnostic log: the one file log, for the sync's own entries as well as these. */
+    val diagnostics by lazy {
         FileDiagnosticLog(
             FileSystem.SYSTEM,
             IosPaths(applicationSupportPath(), cachesPath()).diagnostics.toPath(),
@@ -52,6 +54,7 @@ internal object BackgroundRuns {
 
     /** Gives the runs the sender's sync. Called once, when the sender is made. */
     fun attach(sender: IosSender) {
+        Diagnostics.install(diagnostics)
         val sync = IosSenderSyncTarget(sender)
         target = sync
         runner = BackgroundSyncRunner(sync, IosDeviceConditions(AppleBatteryProbe()), sender.network)
