@@ -83,11 +83,13 @@ container=$(xcrun simctl get_app_container "$udid" "$bundle" data)
 mkdir -p "$container/Documents/e2e-photos"
 cp scripts/e2e/photo-*.jpg "$container/Documents/e2e-photos/"
 
+echo "ios-e2e: building the receiving computer"
+./gradlew :desktopApp:classes --console=plain -q > "$work/receiver-build.log" 2>&1 || fail "the receiver did not build (see receiver-build.log)"
 echo "ios-e2e: starting the receiving computer"
 ./gradlew :desktopApp:runE2eReceiver -Pe2e.args="$work/receiver $expected 120" --console=plain \
   > "$work/receiver.log" 2>&1 &
 receiver_pid=$!
-await_file "$work/receiver/link.txt" 180 || fail "the receiver did not write its pairing link"
+await_file "$work/receiver/link.txt" 600 || fail "the receiver did not write its pairing link"
 
 echo "ios-e2e: launching the app with the pairing link"
 SIMCTL_CHILD_MEDIASYNC_E2E_LINK="$(cat "$work/receiver/link.txt")" \
