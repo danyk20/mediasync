@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.18.0](https://github.com/danyk20/mediasync/compare/v0.17.0...v0.18.0) (2026-11-30)
+
+
+### Features
+
+* a computer syncs over the internet through the Cloudflare Worker ([#214](https://github.com/danyk20/mediasync/issues/214)) ([be9fbc0](https://github.com/danyk20/mediasync/commit/be9fbc0b4f4dab487998a367f17c2ac71f0ccf40))
+* the iPhone sends over the internet when the receiver is away ([#221](https://github.com/danyk20/mediasync/issues/221)) ([3faacad](https://github.com/danyk20/mediasync/commit/3faacad94ddbddcc1c77f107e55b4410dd16f5e2))
+* the iPhone's internet link in Swift, with WebRTC ([#220](https://github.com/danyk20/mediasync/issues/220)) ([4da9cfc](https://github.com/danyk20/mediasync/commit/4da9cfc6072d7f46a68ea6b8ea1975fd96704b54))
+* the iPhone's internet sync engine, behind a bridge to Swift ([#219](https://github.com/danyk20/mediasync/issues/219)) ([554ee81](https://github.com/danyk20/mediasync/commit/554ee8111de1d3f69146ba239d6effdb0793b4fb))
+* Turbo transfer from a Windows or Linux computer ([#216](https://github.com/danyk20/mediasync/issues/216)) ([736d6c2](https://github.com/danyk20/mediasync/commit/736d6c276d2b6691b7a2bf5aed01bcc1580a5d15))
+
 ## [0.17.0](https://github.com/danyk20/mediasync/compare/v0.16.0...v0.17.0) (2026-11-30)
 
 
