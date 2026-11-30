@@ -2,18 +2,16 @@
  * Copyright 2026 The MediaSync Authors
  * SPDX-License-Identifier: Apache-2.0
  */
-package io.github.danyk20.mediasync.transport.rendezvous
+package io.github.danyk20.mediasync.transport.channel
 
 import io.github.danyk20.mediasync.core.model.DeviceId
+import io.github.danyk20.mediasync.core.util.Lock
+import io.github.danyk20.mediasync.core.util.monotonicNanos
 import io.github.danyk20.mediasync.transport.PeerConnection
-import java.io.IOException
-import java.net.SocketTimeoutException
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
 import okio.Buffer
 import okio.BufferedSink
 import okio.BufferedSource
+import okio.IOException
 import okio.Sink
 import okio.Source
 import okio.Timeout
@@ -37,7 +35,8 @@ interface MessageChannel {
  * It gives up after [timeoutMillis] in which nothing moved either way: nothing arrived, and nothing queued left. A
  * reader that waits for a reply while its own side sends a big file over a slow link keeps waiting, as on TCP.
  *
- * The channel's callbacks feed it: [onMessage], [onBufferedAmountChange] and [onClosed].
+ * The channel's callbacks feed it: [onMessage], [onBufferedAmountChange] and [onClosed]. Its waits block the calling
+ * thread, so the callbacks must come from another thread, as WebRTC's do.
  */
 class ChannelStream(
     private val channel: MessageChannel,
@@ -45,19 +44,18 @@ class ChannelStream(
     private val highWaterBytes: Long = HIGH_WATER_BYTES,
     private val timeoutMillis: Long = TIMEOUT_MILLIS,
 ) {
-    private val lock = ReentrantLock()
-    private val changed = lock.newCondition()
+    private val lock = Lock()
     private val incoming = Buffer()
     private var closed = false
     private var failure: IOException? = null
 
     /** When something last moved either way: a message arrived, or some of what was queued left. */
-    private var lastMoved = System.nanoTime()
+    private var lastMoved = monotonicNanos()
 
     fun onMessage(message: ByteArray) = lock.withLock {
         incoming.write(message)
-        lastMoved = System.nanoTime()
-        changed.signalAll()
+        lastMoved = monotonicNanos()
+        lock.signalAll()
     }
 
     /**
@@ -65,18 +63,23 @@ class ChannelStream(
      * of it, and a waiting writer may go on.
      */
     fun onBufferedAmountChange(previousAmount: Long? = null) = lock.withLock {
-        if (previousAmount == null || channel.bufferedAmount() < previousAmount) lastMoved = System.nanoTime()
-        changed.signalAll()
+        if (previousAmount == null || channel.bufferedAmount() < previousAmount) lastMoved = monotonicNanos()
+        lock.signalAll()
     }
 
     /** Nanoseconds left before giving up: [timeoutMillis] after something last moved. */
-    private fun timeLeft(): Long = lastMoved + TimeUnit.MILLISECONDS.toNanos(timeoutMillis) - System.nanoTime()
+    private fun timeLeft(): Long = lastMoved + timeoutMillis * NANOS_PER_MILLI - monotonicNanos()
+
+    /** Waits up to [nanos] for a callback. [Lock.await] takes whole milliseconds, rounded up so it never spins. */
+    private fun waitFor(nanos: Long) {
+        lock.await(maxOf(1L, (nanos + NANOS_PER_MILLI - 1) / NANOS_PER_MILLI))
+    }
 
     /** The channel closed; with [error] when it failed. Reads end after what arrived before. */
     fun onClosed(error: IOException? = null) = lock.withLock {
         closed = true
         failure = error
-        changed.signalAll()
+        lock.signalAll()
     }
 
     val source: BufferedSource = Incoming().buffer()
@@ -91,10 +94,13 @@ class ChannelStream(
     private inner class Incoming : Source {
         override fun read(sink: Buffer, byteCount: Long): Long = lock.withLock {
             while (incoming.size == 0L) {
-                if (closed) failure?.let { throw it } ?: return -1
+                if (closed) {
+                    failure?.let { throw it }
+                    return@withLock -1L
+                }
                 val left = timeLeft()
-                if (left <= 0) throw SocketTimeoutException("Nothing from the other phone for $timeoutMillis ms")
-                changed.awaitNanos(left)
+                if (left <= 0) throw IOException("Nothing from the other phone for $timeoutMillis ms")
+                waitFor(left)
             }
             incoming.read(sink, minOf(byteCount, incoming.size))
         }
@@ -125,8 +131,8 @@ class ChannelStream(
         private fun awaitRoom() = lock.withLock {
             while (!closed && channel.bufferedAmount() > highWaterBytes) {
                 val left = timeLeft()
-                if (left <= 0) throw SocketTimeoutException("The other phone took nothing for $timeoutMillis ms")
-                changed.awaitNanos(minOf(left, TimeUnit.MILLISECONDS.toNanos(RECHECK_MILLIS)))
+                if (left <= 0) throw IOException("The other phone took nothing for $timeoutMillis ms")
+                waitFor(minOf(left, RECHECK_MILLIS * NANOS_PER_MILLI))
             }
             if (closed) throw failure ?: IOException("The connection closed")
         }
@@ -142,6 +148,7 @@ class ChannelStream(
         const val HIGH_WATER_BYTES = 4L * 1024 * 1024
         const val TIMEOUT_MILLIS = 60_000L
         const val RECHECK_MILLIS = 50L
+        const val NANOS_PER_MILLI = 1_000_000L
     }
 }
 
