@@ -262,7 +262,9 @@ fun ConsumerHomeScreen(
                         ),
                     )
                 },
-                actions = { MoreMenu(onOpenSettings = onOpenMediaSyncSettings, onOpenDiagnostics = onOpenDiagnostics) },
+                actions = {
+                    MoreMenu(onOpenSettings = onOpenMediaSyncSettings, onOpenDiagnostics = onOpenDiagnostics)
+                },
             )
         },
     ) { padding ->

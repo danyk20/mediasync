@@ -107,6 +107,7 @@ dependencies {
     implementation(projects.platform.desktop)
     implementation(projects.sync.runtime)
     implementation(projects.transport.rendezvous)
+    implementation(libs.jetbrains.navigation3.ui) // the sidebar reads the navigation keys (Destination)
 
     implementation(compose.desktop.currentOs)
     implementation(libs.androidx.datastore.preferences.core)

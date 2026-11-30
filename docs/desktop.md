@@ -121,6 +121,16 @@ The first time a phone pairs, MediaSync starts at login, hidden in the menu bar 
 
 A computer that sends doesn't turn *Start at login* on by itself: its syncs run while MediaSync is open. To have them run without you opening the app, turn *Start at login* on in the settings.
 
+## Window, sidebar and menus
+
+The window has a sidebar with the screens of this computer's role: Overview, the items for the backup folder, schedule, internet sync, settings and diagnostics on a receiving computer, and folders, waiting, sending order, settings and diagnostics on a sending computer. Pair device opens the pairing screen on both. The window opens at the size and place where you left it; if that place is no longer on a screen, it opens at the default place.
+
+The menu bar has these shortcuts (Control instead of Command on Windows and Linux):
+
+- Command+, opens Settings
+- Command+R syncs now (sending computer)
+- Command+1 to Command+7 open the sidebar items in order
+
 ## Where the data lives
 
 | System | Folder |

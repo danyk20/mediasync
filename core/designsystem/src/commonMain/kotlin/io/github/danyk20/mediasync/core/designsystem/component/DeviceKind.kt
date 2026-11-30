@@ -11,6 +11,9 @@ import org.jetbrains.compose.resources.StringResource
 /** `true` where the app runs on a computer (the desktop app sets it): screens then say "computer", not "phone". */
 val LocalIsComputer = staticCompositionLocalOf { false }
 
+/** `true` in the desktop app's window with its sidebar: screens then skip the ⋮ menu and their "Done" buttons. */
+val LocalDesktopLayout = staticCompositionLocalOf { false }
+
 /** [computer] on a computer, [phone] everywhere else: the words a screen shows for the device it runs on. */
 @Composable
 fun deviceText(phone: StringResource, computer: StringResource): StringResource =

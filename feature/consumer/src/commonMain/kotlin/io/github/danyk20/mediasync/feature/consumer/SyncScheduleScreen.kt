@@ -49,6 +49,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.formatTime
 import io.github.danyk20.mediasync.core.designsystem.component.rememberDisplayLocale
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
@@ -226,7 +227,13 @@ fun SyncScheduleScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.consumer_schedule_title)) },
-                actions = { TextButton(onClick = onDone) { Text(stringResource(Res.string.consumer_schedule_done)) } },
+                actions = {
+                    if (!LocalDesktopLayout.current) {
+                        TextButton(onClick = onDone) {
+                            Text(stringResource(Res.string.consumer_schedule_done))
+                        }
+                    }
+                },
             )
         },
     ) { padding ->

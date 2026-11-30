@@ -31,9 +31,13 @@ import io.github.danyk20.mediasync.core.designsystem.icon.MediaSyncIcons
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The ⋮ menu of a home screen's top bar: what's used rarely, *Settings* and *Diagnostics*. */
+/**
+ * The ⋮ menu of a home screen's top bar: what's used rarely, *Settings* and *Diagnostics*. Nothing on the desktop
+ * window, whose sidebar has these screens ([LocalDesktopLayout]).
+ */
 @Composable
 fun MoreMenu(onOpenSettings: () -> Unit, onOpenDiagnostics: () -> Unit) {
+    if (LocalDesktopLayout.current) return
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {

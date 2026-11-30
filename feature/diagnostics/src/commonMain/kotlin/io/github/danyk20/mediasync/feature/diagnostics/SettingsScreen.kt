@@ -54,6 +54,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
 import io.github.danyk20.mediasync.core.designsystem.component.ResetDialog
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
@@ -258,7 +259,13 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.settings_title)) },
-                actions = { TextButton(onClick = onDone) { Text(stringResource(Res.string.settings_done)) } },
+                actions = {
+                    if (!LocalDesktopLayout.current) {
+                        TextButton(onClick = onDone) {
+                            Text(stringResource(Res.string.settings_done))
+                        }
+                    }
+                },
             )
         },
     ) { padding ->

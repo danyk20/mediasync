@@ -33,6 +33,9 @@ class AppPaths(val root: Path, val isolated: Boolean = false, val loopback: Bool
     val dropped: Path = root.resolve("dropped-files.txt")
     val logs: Path = root.resolve("logs")
 
+    /** The window's place and size, so it opens where the user left it (see `WindowPlacementStore`). */
+    val windowState: Path = root.resolve("window.properties")
+
     /** The test file waiting to be sent, and the last one checked: a few values (see `PersistentTestFiles`). */
     val testFile: Path = root.resolve("test-file.properties")
 

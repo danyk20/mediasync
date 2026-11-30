@@ -9,6 +9,13 @@ import java.nio.file.Paths
 import org.junit.jupiter.api.Test
 
 class AppPathsTest {
+    @Test
+    fun theWindowPlaceIsKeptInTheDataFolder() {
+        val paths = AppPaths(Paths.get("/data/mediasync"))
+
+        paths.windowState shouldBe Paths.get("/data/mediasync/window.properties")
+    }
+
     private fun resolve(os: String, environment: Map<String, String> = emptyMap(), home: String = "/home/ann") =
         AppPaths.resolve(environment) { name ->
             when (name) {

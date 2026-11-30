@@ -1,0 +1,127 @@
+/*
+ * Copyright 2026 The MediaSync Authors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package io.github.danyk20.mediasync.desktop
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import io.github.danyk20.mediasync.core.model.DeviceRole
+import io.github.danyk20.mediasync.navigation.Destination
+
+private val SIDEBAR_WIDTH = 240.dp
+private val SIDEBAR_PADDING = 12.dp
+private val ICON_SIZE = 32.dp
+private val ICON_GAP = 8.dp
+private val SECTION_GAP = 16.dp
+private val ITEM_GAP = 2.dp
+
+/** One sidebar item: its English [label] and the screen it opens. */
+internal data class SidebarEntry(val label: String, val destination: Destination)
+
+/** The sidebar items for [role], in order; empty for no role (the role choice has no sidebar). */
+internal fun sidebarEntries(role: DeviceRole?): List<SidebarEntry> = when (role) {
+    null -> emptyList()
+
+    DeviceRole.CONSUMER -> listOf(
+        SidebarEntry("Overview", Destination.ConsumerHome),
+        SidebarEntry("Pair device", Destination.ConsumerPairing),
+        SidebarEntry("Backup folder", Destination.ConsumerBackup),
+        SidebarEntry("Schedule", Destination.ConsumerSchedule),
+        SidebarEntry("Internet sync", Destination.ConsumerInternet),
+        SidebarEntry("Settings", Destination.Settings),
+        SidebarEntry("Diagnostics", Destination.Diagnostics),
+    )
+
+    DeviceRole.PRODUCER -> listOf(
+        SidebarEntry("Overview", Destination.ProducerHome),
+        SidebarEntry("Folders", Destination.ProducerFolders),
+        SidebarEntry("Waiting", Destination.ProducerWaiting()),
+        SidebarEntry("Sending order", Destination.ProducerSendingOrder),
+        SidebarEntry("Pair device", Destination.ProducerPairing()),
+        SidebarEntry("Settings", Destination.Settings),
+        SidebarEntry("Diagnostics", Destination.Diagnostics),
+    )
+}
+
+/**
+ * The index of the entry to highlight for [current], or null. Any Waiting or pairing screen highlights its item;
+ * photo details (reached from Overview) highlight Overview.
+ */
+internal fun selectedEntry(entries: List<SidebarEntry>, current: Destination?): Int? {
+    val key = when (current) {
+        is Destination.ProducerWaiting -> Destination.ProducerWaiting()
+        is Destination.ProducerPairing -> Destination.ProducerPairing()
+        Destination.ProducerPhotoDetails -> entries.firstOrNull()?.destination
+        else -> current
+    }
+    return entries.indexOfFirst { it.destination == key }.takeIf { it >= 0 }
+}
+
+/** The app's window: the sidebar beside [content] for a role, or [content] alone without one. */
+@Composable
+internal fun DesktopScaffold(
+    role: DeviceRole?,
+    current: Destination?,
+    navigateTo: (Destination) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val entries = remember(role) { sidebarEntries(role) }
+    if (entries.isEmpty()) {
+        content()
+        return
+    }
+    Row(Modifier.fillMaxSize()) {
+        DesktopSidebar(entries, selectedEntry(entries, current), navigateTo)
+        VerticalDivider()
+        Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+    }
+}
+
+/** The left column: the app's name and one item per entry; [selected] is highlighted. */
+@Composable
+internal fun DesktopSidebar(
+    entries: List<SidebarEntry>,
+    selected: Int?,
+    onSelect: (Destination) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier.width(SIDEBAR_WIDTH).fillMaxHeight(), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(SIDEBAR_PADDING)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(painter = AppIcon, contentDescription = null, modifier = Modifier.size(ICON_SIZE))
+                Spacer(Modifier.width(ICON_GAP))
+                Text("MediaSync", style = MaterialTheme.typography.titleLarge)
+            }
+            Spacer(Modifier.height(SECTION_GAP))
+            entries.forEachIndexed { index, entry ->
+                NavigationDrawerItem(
+                    label = { Text(entry.label) },
+                    selected = index == selected,
+                    onClick = { onSelect(entry.destination) },
+                    modifier = Modifier.padding(vertical = ITEM_GAP).testTag("sidebar-${entry.label}"),
+                )
+            }
+        }
+    }
+}

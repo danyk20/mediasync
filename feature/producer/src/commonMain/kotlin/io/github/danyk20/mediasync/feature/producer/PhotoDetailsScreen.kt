@@ -37,6 +37,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.database.PeerStore
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.core.model.PhotoDetails
@@ -114,7 +115,13 @@ fun PhotoDetailsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.producer_details_title)) },
-                actions = { TextButton(onClick = onDone) { Text(stringResource(Res.string.producer_folders_done)) } },
+                actions = {
+                    if (!LocalDesktopLayout.current) {
+                        TextButton(onClick = onDone) {
+                            Text(stringResource(Res.string.producer_folders_done))
+                        }
+                    }
+                },
             )
         },
     ) { padding ->

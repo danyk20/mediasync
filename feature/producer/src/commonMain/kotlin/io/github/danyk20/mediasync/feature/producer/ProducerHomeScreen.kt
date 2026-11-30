@@ -313,7 +313,9 @@ fun ProducerHomeScreen(
         topBar = {
             TopAppBar(
                 title = { Text(heading) },
-                actions = { MoreMenu(onOpenSettings = onOpenMediaSyncSettings, onOpenDiagnostics = onOpenDiagnostics) },
+                actions = {
+                    MoreMenu(onOpenSettings = onOpenMediaSyncSettings, onOpenDiagnostics = onOpenDiagnostics)
+                },
             )
         },
     ) { padding ->
