@@ -445,6 +445,14 @@ jobs:
           restore-keys: |
             konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-
             konan-${{ runner.os }}-
+      # The Swift packages (the WebRTC framework, about 100-200 MB) are downloaded and built by Xcode: kept per project
+      # file, restored everywhere, written only by main (as the Kotlin/Native entry above).
+      - name: Restore the Swift packages
+        id: spm
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ios/SourcePackages
+          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('iosApp/project.yml') }}
       - name: Xcode, XcodeGen and simulators
         run: |
           xcodebuild -version
@@ -483,19 +491,30 @@ jobs:
       - name: Compile the shared UI for iPhones (main only)
         if: ${{ github.event_name != 'pull_request' }}
         run: scripts/gradlew-retrying.sh :iosShared:compileKotlinIosArm64
-      - name: Build the app for the iOS Simulator
+      # Started after the Gradle steps, so the boot overlaps the Xcode build below instead of the Gradle work. simctl boot
+      # returns at once; the boot goes on in the background. The simulator is used by the tests and the smoke launch.
+      - name: Boot a simulator in the background
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "Simulator: $udid"
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid" || true
+      # Builds the app and its tests once: the tests run below without building again. The destination is the booted
+      # simulator, so the tests and the app are built for the same one.
+      - name: Build the app and its tests for the iOS Simulator
         env:
           MEDIASYNC_PREBUILT_FRAMEWORK: "1"
-        run: scripts/ios-build.sh simulator
+          MEDIASYNC_XCODE_ACTION: build-for-testing
+        run: MEDIASYNC_DESTINATION="platform=iOS Simulator,id=$SIM_UDID" scripts/ios-build.sh simulator
       # The Swift side of internet sync (M11 F4): the Worker protocol's crypto, signing and REST, checked against the golden
       # vectors that the Kotlin tests use (iosApp/MediaSyncTests). On the simulator; no network.
       - name: Unit tests of the app's Swift code on the iOS Simulator
         run: |
           set -euo pipefail
-          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
-          echo "Simulator: $udid"
-          xcodebuild test -project iosApp/MediaSync.xcodeproj -scheme MediaSync -sdk iphonesimulator \
-            -destination "platform=iOS Simulator,id=$udid" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcodebuild test-without-building -project iosApp/MediaSync.xcodeproj -scheme MediaSync -sdk iphonesimulator \
+            -configuration Debug -destination "platform=iOS Simulator,id=$SIM_UDID" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO MEDIASYNC_PREBUILT_FRAMEWORK=1 \
             -derivedDataPath build/ios
       # Diagnostic only (never a gate): shows how many Gradle daemons the job ran.
@@ -508,9 +527,8 @@ jobs:
           set -euo pipefail
           bundle=io.github.danyk20.mediasync.ios
           app=build/ios/Build/Products/Debug-iphonesimulator/MediaSync.app
-          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          udid="$SIM_UDID"
           echo "Simulator: $udid"
-          xcrun simctl boot "$udid" || true
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$app"
           xcrun simctl launch "$udid" "$bundle"
@@ -528,6 +546,12 @@ jobs:
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Keep the Swift packages
+        if: ${{ success() && github.ref == 'refs/heads/main' && steps.spm.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ios/SourcePackages
+          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('iosApp/project.yml') }}
       - name: Stop the simulators
         if: always()
         run: xcrun simctl shutdown all || true
