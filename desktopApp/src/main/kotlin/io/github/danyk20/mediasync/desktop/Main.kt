@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,8 @@ import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
 import io.github.danyk20.mediasync.core.diagnostics.logCrashes
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.feature.diagnostics.LocalResetMediaSync
+import io.github.danyk20.mediasync.feature.producer.DropBanner
+import io.github.danyk20.mediasync.feature.producer.MediaDropTarget
 import io.github.danyk20.mediasync.navigation.MediaSyncNavigation
 import javax.swing.SwingUtilities
 import kotlin.concurrent.thread
@@ -134,12 +137,28 @@ internal fun DesktopRoot(graph: DesktopGraph, waitingForKeychain: Boolean = fals
 
                     // A new role starts a fresh back stack, as on a phone.
                     is RoleState.Known -> key(shown.role) {
-                        MediaSyncNavigation(role = shown.role, openedLink = null, onLinkHandled = {})
+                        // Photos and videos dropped on the window are sent by a sending computer only
+                        // (docs/desktop.md).
+                        val scope = rememberCoroutineScope()
+                        MediaDropTarget(
+                            enabled = shown.role == DeviceRole.PRODUCER,
+                            results = remember(graph) { graph.dropSender.results.map { it.toBanner() } },
+                            onDrop = { paths -> scope.launch { graph.dropSender.drop(paths) } },
+                        ) {
+                            MediaSyncNavigation(role = shown.role, openedLink = null, onLinkHandled = {})
+                        }
                     }
                 }
             }
         }
     }
+}
+
+/** What the window's banner says about a drop. */
+private fun DropResult.toBanner(): DropBanner = when (this) {
+    is DropResult.Queued -> DropBanner.Queued(added + alreadyQueued, ignored)
+    is DropResult.NothingToSend -> DropBanner.NothingToSend
+    DropResult.NotPaired -> DropBanner.NotPaired
 }
 
 internal const val WAITING_TEXT = "Waiting for the keychain\u2026"

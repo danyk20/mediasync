@@ -8,12 +8,16 @@ import java.io.IOException
 import java.nio.file.FileVisitResult
 import java.nio.file.FileVisitor
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 
 /** A file that may be a photo or a video, found by its name. */
 internal class FoundFile(val path: Path, val size: Long, val modifiedAtMillis: Long)
+
+/** What [MediaFiles.expand] found: the photos and videos, and how many dropped regular files were left out. */
+internal class Expansion(val found: List<FoundFile>, val skipped: Int)
 
 /** Finding photos and videos in a computer's folders, and telling by a file's first bytes what it really is. */
 internal object MediaFiles {
@@ -50,6 +54,47 @@ internal object MediaFiles {
             // The folder went away during the walk: what was found stands.
         }
         return found
+    }
+
+    /**
+     * The photos and videos among [dropped], as the user dropped them on the window: a folder with everything below it,
+     * taken as [find] takes it, and a file whose name has a photo or video extension, is not hidden and is not empty.
+     * Symbolic links are left out. [Expansion.skipped] counts the dropped regular files that were left out, not those
+     * inside a dropped folder. Each file is listed once, in the order first seen.
+     */
+    fun expand(dropped: Collection<Path>): Expansion {
+        val found = LinkedHashMap<Path, FoundFile>()
+        var skipped = 0
+        for (path in dropped.map { it.toAbsolutePath().normalize() }.distinct()) {
+            if (Files.isDirectory(path)) {
+                find(path).forEach { found.putIfAbsent(it.path, it) }
+            } else {
+                val file = regularFileAt(path)
+                when {
+                    file == null -> Unit
+
+                    // Gone, or a link: nothing to send.
+                    isPhotoOrVideo(file) -> found.putIfAbsent(file.path, file)
+
+                    else -> skipped++
+                }
+            }
+        }
+        return Expansion(found.values.toList(), skipped)
+    }
+
+    /** The regular file at [path] (not followed through a link), or `null`. */
+    private fun regularFileAt(path: Path): FoundFile? = try {
+        val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+        attributes.takeIf { it.isRegularFile }?.let { FoundFile(path, it.size(), it.lastModifiedTime().toMillis()) }
+    } catch (_: IOException) {
+        null // Gone since it was dropped.
+    }
+
+    /** Whether a dropped [file] is taken: not hidden, not empty, and with a photo or video extension. */
+    private fun isPhotoOrVideo(file: FoundFile): Boolean {
+        val name = file.path.fileName.toString()
+        return !name.startsWith(".") && file.size > 0 && extensionOf(name) in EXTENSIONS
     }
 
     /** [path]'s folder and every folder below it, hidden and package ones left out, for watching. */

@@ -41,6 +41,9 @@ import io.github.danyk20.mediasync.platform.desktop.DesktopInternetLinks
 import io.github.danyk20.mediasync.platform.desktop.DesktopLocalNetwork
 import io.github.danyk20.mediasync.platform.desktop.DesktopMediaSink
 import io.github.danyk20.mediasync.platform.desktop.DesktopServiceDiscovery
+import io.github.danyk20.mediasync.platform.desktop.DropQueue
+import io.github.danyk20.mediasync.platform.desktop.DroppedMediaSource
+import io.github.danyk20.mediasync.platform.desktop.FileDropQueue
 import io.github.danyk20.mediasync.platform.desktop.FileSecretStore
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaLibrary
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaSource
@@ -169,18 +172,51 @@ interface DesktopModule {
             },
         )
 
-        /** What a sending computer sends: the chosen folders and days; fingerprints are kept in the database. */
+        /** The chosen folders of a sending computer, within the days chosen; fingerprints are kept in the database. */
         @Provides
         @SingleIn(AppScope::class)
-        fun provideMediaSource(
+        fun provideFolderMediaSource(
             folders: DesktopFolders,
             settings: SettingsRepository,
             dao: MediaFingerprintDao,
-        ): MediaSource = FolderMediaSource(
+        ): FolderMediaSource = FolderMediaSource(
             folders = folders::chosen,
             range = { runBlocking { settings.sendRange.first() } },
             cache = RoomFingerprintCache(dao),
         )
+
+        /** The photos and videos dropped on the window and not sent yet, kept in the data folder (docs/desktop.md). */
+        @Provides
+        @SingleIn(AppScope::class)
+        fun provideDropQueue(paths: AppPaths): DropQueue = FileDropQueue(paths.dropped)
+
+        @Provides
+        @SingleIn(AppScope::class)
+        fun provideDroppedMediaSource(
+            queue: DropQueue,
+            folders: FolderMediaSource,
+            dao: MediaFingerprintDao,
+        ): DroppedMediaSource =
+            DroppedMediaSource(queue, folders, cache = RoomFingerprintCache(dao), log = ::logStartProblem)
+
+        /** What a sending computer sends: the dropped photos and videos first, then the chosen folders. */
+        @Provides
+        @SingleIn(AppScope::class)
+        fun provideMediaSource(dropped: DroppedMediaSource): MediaSource = dropped
+
+        @Provides
+        @SingleIn(AppScope::class)
+        @Suppress("LongParameterList") // Collaborators, one each, as the constructor takes them.
+        fun provideDropSender(
+            dropped: DroppedMediaSource,
+            queue: DropQueue,
+            settings: SettingsRepository,
+            peers: PeerBook,
+            ledger: SentLedger,
+            sync: ProducerSync,
+            leftOut: LeftOutItems,
+            @ApplicationScope scope: CoroutineScope,
+        ): DropSender = DropSender(dropped, queue, settings, peers, ledger, sync, leftOut, scope, ::logStartProblem)
 
         /** The folder list of the sending computer. */
         @Provides
@@ -207,7 +243,8 @@ interface DesktopModule {
             sync: ProducerSync,
             identity: IdentityProvider,
             scheduler: SenderScheduler,
-        ): SendingPart = SendingPart(sync::cancel, identity, scheduler, ::logStartProblem)
+            drops: DropSender,
+        ): SendingPart = SendingPart(sync::cancel, identity, scheduler, ::logStartProblem, drops::sendQueued)
 
         /** The schedule the paired receiver told this computer; see [SenderScheduler]. */
         @Provides

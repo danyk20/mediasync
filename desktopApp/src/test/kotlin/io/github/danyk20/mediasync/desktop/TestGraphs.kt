@@ -23,4 +23,10 @@ internal class TestGraphs {
         graphs.forEach { AppShutdown(it.shutdownSteps()).run() }
         graphs.clear()
     }
+
+    /** Shuts one graph down now, as the app does on quit, so that a copy of it can start on its data again. */
+    fun shutDown(graph: DesktopGraph) {
+        AppShutdown(graph.shutdownSteps()).run()
+        graphs.remove(graph)
+    }
 }

@@ -49,6 +49,7 @@ interface DesktopGraph : ViewModelGraph {
     val reset: DesktopReset
     val syncRecorder: DesktopSyncRecorder
     val producerSync: ProducerSync
+    val dropSender: DropSender
 
     /** Where the receiver, the sync and the backup copier run; cancelled at shutdown before the database closes. */
     @ApplicationScope

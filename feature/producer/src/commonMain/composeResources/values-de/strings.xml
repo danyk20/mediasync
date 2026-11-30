@@ -213,4 +213,18 @@
     <string name="producer_plane_sending">%1$s wird gesendet</string>
     <string name="producer_plane_test_file">Die Testdatei wird gesendet</string>
     <string name="producer_status_sending_test_file">Zuerst die Testdatei · %1$s von %2$s</string>
+
+    <!-- Dropping photos and videos on the window (MediaDropTarget). -->
+    <string name="drop_hint_title">Zieh Fotos und Videos hierher, um sie jetzt zu senden</string>
+    <string name="drop_hint_body">Ordner werden mit allem darin einmal gesendet.</string>
+    <plurals name="drop_queued">
+        <item quantity="one">Sende %1$d Foto oder Video</item>
+        <item quantity="other">Sende %1$d Fotos und Videos</item>
+    </plurals>
+    <plurals name="drop_skipped">
+        <item quantity="one">%1$d andere Datei wurde übersprungen</item>
+        <item quantity="other">%1$d andere Dateien wurden übersprungen</item>
+    </plurals>
+    <string name="drop_nothing">In dem, was du hierher gezogen hast, sind keine Fotos oder Videos</string>
+    <string name="drop_not_paired">Koppel zuerst einen Empfänger</string>
 </resources>

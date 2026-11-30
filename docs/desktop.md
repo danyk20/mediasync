@@ -84,6 +84,17 @@ A computer can also send its photos and videos to a receiving phone or to anothe
 4. The computer syncs on the schedule the receiving device set, or when you choose **Sync now**. A timed schedule syncs at each due time while the computer is plugged in. A scheduled time the computer missed (asleep, switched off or on battery) is caught up once, as soon as it's on and plugged in again. When the last one is more than an hour overdue, the sending screen shows a missed-sync note. *Whenever charging* syncs when MediaSync starts and again after the folders have been quiet for 30 seconds, while plugged in. *Manual* syncs only when you choose **Sync now**. A computer that isn't paired never syncs by itself.
 5. A photo or video that was sent isn't sent again: a sync after the first one sends nothing new, and renaming a file doesn't send it again.
 
+## Send files once by dropping them
+
+On a computer that sends, drag photos and videos onto the MediaSync window to send them to the paired receiver, once. Nothing is watched afterwards: a file added to a dropped folder later is not sent.
+
+- Drop a folder to send everything in it and below it, or drop single photos and videos.
+- Dropped files are sent whatever the send range and the chosen folders say. The photos and videos the receiver already has are not sent again, and other files in the drop are skipped.
+- The window says how many photos and videos were queued, and how many other files were skipped.
+- Dropped files wait in a queue until they are sent. The queue survives a restart, and a file still unsent after 7 days is taken off it.
+- If the receiver is off, the files stay queued and go out at the next sync: the scheduled one, **Sync now**, or the next drop.
+- A computer that isn't paired says so and queues nothing. While a computer receives, the window refuses drops.
+
 ## Internet sync
 
 Paired phones can reach a receiving computer through the internet, when they share no network. It uses your own free Cloudflare account, as on a phone:
@@ -118,7 +129,7 @@ A computer that sends doesn't turn *Start at login* on by itself: its syncs run 
 | Windows | `%APPDATA%\MediaSync` |
 | Linux | `~/.local/share/mediasync` (or under `$XDG_DATA_HOME`) |
 
-It holds the identity (a certificate), the database, the settings, the folder for received files (`inbox`) and the log (`logs`). The log is the file to attach when you report a problem.
+It holds the identity (a certificate), the database, the settings, the folder for received files (`inbox`), the photos and videos dropped on the window and not sent yet (`dropped-files.txt`) and the log (`logs`). The log is the file to attach when you report a problem.
 
 ## Uninstall
 
