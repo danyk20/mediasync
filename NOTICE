@@ -5,3 +5,6 @@ This product includes software developed by The MediaSync Authors
 (https://github.com/danyk20/mediasync).
 
 Icons are Material Symbols by Google, licensed under the Apache License 2.0.
+
+The iPhone app's internet sync uses WebRTC (https://webrtc.org), licensed under the BSD 3-Clause License, through the
+Swift package https://github.com/stasel/WebRTC (version 158.0.0), which builds it for Apple platforms.
