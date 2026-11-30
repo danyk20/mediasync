@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.0](https://github.com/danyk20/mediasync/compare/v0.18.0...v0.19.0) (2026-11-30)
+
+
+### Features
+
+* send photos and videos once by dropping them on the computer's window ([#227](https://github.com/danyk20/mediasync/issues/227)) ([8bd6450](https://github.com/danyk20/mediasync/commit/8bd6450eb9b27f6c1c1920cdb6e2a7dd5d2161b5))
+
+
+### Bug Fixes
+
+* **ios:** the Worker's HTTP calls stay within the sync's time; credit all WebRTC libraries ([#224](https://github.com/danyk20/mediasync/issues/224)) ([bbd588c](https://github.com/danyk20/mediasync/commit/bbd588c97c3f3168c5ded92693423e7813ee671c))
+
 ## [0.18.0](https://github.com/danyk20/mediasync/compare/v0.17.0...v0.18.0) (2026-11-30)
 
 
