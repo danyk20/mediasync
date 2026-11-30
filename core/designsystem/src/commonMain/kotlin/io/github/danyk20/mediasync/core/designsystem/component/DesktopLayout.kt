@@ -45,6 +45,10 @@ private val OVERVIEW_ITEM_GAP = 16.dp
 fun isDesktopTwoColumn(): Boolean =
     LocalDesktopLayout.current && LocalDesktopWidth.current >= DESKTOP_TWO_COLUMN_MIN_WIDTH
 
+/** Full width on Android; on the desktop the control keeps its own width, so it sits start-aligned. */
+@Composable
+fun Modifier.fillWidthUnlessDesktop(): Modifier = if (LocalDesktopLayout.current) this else fillMaxWidth()
+
 /** On the desktop the pointer shows a hand over this element, which can be clicked; elsewhere nothing changes. */
 @Composable
 fun Modifier.desktopHandCursor(): Modifier =

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
@@ -326,7 +327,8 @@ private fun LogSizeSection(state: SettingsUiState, onChange: (String) -> Unit, o
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (state.canSaveLogSize) onSave() }),
-            modifier = Modifier.fillMaxWidth(),
+            // On the desktop the field is a short box, not the whole pane.
+            modifier = if (LocalDesktopLayout.current) Modifier.widthIn(max = 320.dp) else Modifier.fillMaxWidth(),
         )
         Button(onClick = onSave, enabled = state.canSaveLogSize) {
             Text(stringResource(Res.string.settings_log_size_save))

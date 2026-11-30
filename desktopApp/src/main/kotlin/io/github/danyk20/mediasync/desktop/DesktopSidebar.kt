@@ -5,6 +5,7 @@
 package io.github.danyk20.mediasync.desktop
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -103,7 +104,7 @@ internal fun DesktopScaffold(
         content()
         return
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // The pages read the window's width (two columns in a wide one), before they are centred below.
         CompositionLocalProvider(LocalDesktopWidth provides maxWidth) {
             Row(Modifier.fillMaxSize()) {

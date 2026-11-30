@@ -283,13 +283,13 @@ private fun QrCard(link: String, modifier: Modifier) {
 
 /** The name of the phone that shows the code, and how long the code is valid. */
 @Composable
-private fun PairingDetails(deviceName: String) {
+private fun PairingDetails(deviceName: String, align: TextAlign) {
     Text(text = deviceName, style = MaterialTheme.typography.titleMedium)
     Text(
         text = stringResource(Res.string.pairing_consumer_validity),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
+        textAlign = align,
     )
 }
 
@@ -300,13 +300,12 @@ private fun ShowingCode(
     onAccept: () -> Unit,
     onDecline: () -> Unit,
 ) {
-    Text(
-        text = stringResource(
-            deviceText(Res.string.pairing_consumer_instructions, Res.string.pairing_consumer_instructions_computer),
-        ),
-        style = MaterialTheme.typography.bodyLarge,
-        textAlign = TextAlign.Center,
+    val instructions = stringResource(
+        deviceText(Res.string.pairing_consumer_instructions, Res.string.pairing_consumer_instructions_computer),
     )
+    if (!LocalDesktopLayout.current) {
+        Text(text = instructions, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    }
     if (LocalDesktopLayout.current) {
         // On the desktop the code sits left, and the name and link actions sit right of it.
         Row(
@@ -316,13 +315,14 @@ private fun ShowingCode(
         ) {
             QrCard(state.link, Modifier.widthIn(max = 280.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                PairingDetails(state.deviceName)
+                Text(text = instructions, style = MaterialTheme.typography.bodyLarge)
+                PairingDetails(state.deviceName, TextAlign.Start)
                 ShareLinkButton(state.link, onShareLink)
             }
         }
     } else {
         QrCard(state.link, Modifier)
-        PairingDetails(state.deviceName)
+        PairingDetails(state.deviceName, TextAlign.Center)
         ShareLinkButton(state.link, onShareLink)
     }
 
