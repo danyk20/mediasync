@@ -334,6 +334,7 @@ jobs:
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
             konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-
+            konan-${{ runner.os }}-
       - name: Xcode and simulators
         run: |
           xcodebuild -version
@@ -436,6 +437,7 @@ jobs:
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
             konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-
+            konan-${{ runner.os }}-
       - name: Xcode, XcodeGen and simulators
         run: |
           xcodebuild -version
@@ -535,6 +537,7 @@ jobs:
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
             konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-
+            konan-${{ runner.os }}-
       - name: XcodeGen
         run: command -v xcodegen >/dev/null || brew install xcodegen
       - name: Send three photos from the app on a simulator to a receiving computer

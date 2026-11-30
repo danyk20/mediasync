@@ -308,6 +308,7 @@ jobs:
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
             konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-
+            konan-${{ runner.os }}-
       - name: Xcode and XcodeGen
         run: |
           xcodebuild -version
