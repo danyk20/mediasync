@@ -409,6 +409,10 @@ jobs:
     if: ${{ !cancelled() && needs.changes.outputs.ios_app != 'false' }}
     runs-on: macos-latest
     timeout-minutes: 40
+    # The Gradle daemon stays up for the whole job: the build phase of Xcode (scripts/ios-build.sh) reuses the daemon
+    # of the test steps instead of starting a new JVM that configures the build again.
+    env:
+      GRADLE_OPTS: ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
