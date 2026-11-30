@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.20.0](https://github.com/danyk20/mediasync/compare/v0.19.0...v0.20.0) (2026-11-30)
+
+
+### Features
+
+* **desktop:** a sidebar, a menu bar and a window that remembers its size ([#236](https://github.com/danyk20/mediasync/issues/236)) ([e55be8c](https://github.com/danyk20/mediasync/commit/e55be8c3dc46ffe149a8fd7fcb364f74c16d97dc))
+* **desktop:** desktop pages, tray status and notifications, update check, thumbnails ([#237](https://github.com/danyk20/mediasync/issues/237)) ([26a1351](https://github.com/danyk20/mediasync/commit/26a1351ab6859be5a022cca6c43b6ead1a3d8ae1))
+* **desktop:** sign in to Cloudflare in the browser, and retry dropped files ([#239](https://github.com/danyk20/mediasync/issues/239)) ([7f1d7ea](https://github.com/danyk20/mediasync/commit/7f1d7eae69318e4358a26ff333d9efc871c605c7))
+* **desktop:** terminal commands, mediasync:// links and a headless mode ([#238](https://github.com/danyk20/mediasync/issues/238)) ([9c64a61](https://github.com/danyk20/mediasync/commit/9c64a611c92d7e3e751fab08937c7d3219ed6938))
+* **desktop:** the test file in Diagnostics, and saving or copying the log ([#234](https://github.com/danyk20/mediasync/issues/234)) ([34da847](https://github.com/danyk20/mediasync/commit/34da847a7ca6afada16dff2e7a1fdb5b2585de44))
+
+
+### Bug Fixes
+
+* **desktop:** apply photo details, sending order, relay videos and log size ([#230](https://github.com/danyk20/mediasync/issues/230)) ([ee8d96a](https://github.com/danyk20/mediasync/commit/ee8d96abdb823eefd472cd37f913471784085038))
+* **desktop:** use the app icon for the window and the tray ([#228](https://github.com/danyk20/mediasync/issues/228)) ([d941b1c](https://github.com/danyk20/mediasync/commit/d941b1c0707eddd61984e12b4d98e923c83ad14a))
+* device-neutral wording now that computers and iPhones pair too ([#235](https://github.com/danyk20/mediasync/issues/235)) ([eeac959](https://github.com/danyk20/mediasync/commit/eeac9597e000d331092bede10d2c249d2d97021e))
+
 ## [0.19.0](https://github.com/danyk20/mediasync/compare/v0.18.0...v0.19.0) (2026-11-30)
 
 
