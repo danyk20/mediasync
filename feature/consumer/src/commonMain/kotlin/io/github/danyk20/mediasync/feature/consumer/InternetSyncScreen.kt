@@ -58,6 +58,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.formatBytes
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.Res
@@ -329,7 +330,13 @@ fun InternetSyncScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.consumer_internet_title)) },
-                actions = { TextButton(onClick = onDone) { Text(stringResource(Res.string.consumer_schedule_done)) } },
+                actions = {
+                    if (!LocalDesktopLayout.current) {
+                        TextButton(onClick = onDone) {
+                            Text(stringResource(Res.string.consumer_schedule_done))
+                        }
+                    }
+                },
             )
         },
     ) { padding ->

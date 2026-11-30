@@ -9,6 +9,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -75,7 +77,7 @@ class WindowContentTest {
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText(BACKUP_ROW).fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithText(BACKUP_ROW).performClick()
+            onAllNodesWithText(BACKUP_ROW).onLast().performClick()
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodesWithText(folder).fetchSemanticsNodes().isNotEmpty() }
             onNodeWithText(folder).assertIsDisplayed()
             onNodeWithText("Change folder").assertIsDisplayed()
@@ -92,7 +94,7 @@ class WindowContentTest {
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText(BACKUP_ROW).fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithText(BACKUP_ROW).performClick()
+            onAllNodesWithText(BACKUP_ROW).onLast().performClick()
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText("Choose folder").fetchSemanticsNodes().isNotEmpty()
             }
@@ -319,10 +321,10 @@ class WindowContentTest {
                 onAllNodesWithText("This computer receives").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithText("This computer receives").assertIsDisplayed()
-            onNodeWithText(BACKUP_ROW).assertIsDisplayed()
+            onAllNodesWithText(BACKUP_ROW).onLast().assertIsDisplayed()
             onAllNodesWithText("This phone receives").fetchSemanticsNodes().isEmpty() shouldBe true
             onAllNodesWithText("Simple file names").fetchSemanticsNodes().isEmpty() shouldBe true
-            onNodeWithText("Internet sync").assertIsDisplayed()
+            onAllNodesWithText("Internet sync").onFirst().assertIsDisplayed()
         }
     }
 

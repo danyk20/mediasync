@@ -58,66 +58,87 @@ internal val NavigationConfiguration = SavedStateConfiguration {
     }
 }
 
-/** MediaSync's screens and the way between them, for [role]; [openedLink] is a pairing link to confirm. */
+/**
+ * MediaSync's screens and the way between them, for [role]; [openedLink] is a pairing link to confirm.
+ *
+ * [shell] wraps the screens: it gets the current destination and a way to replace the whole back stack with one
+ * destination (the desktop's sidebar). The default shows the screens alone.
+ */
 @Composable
 fun MediaSyncNavigation(
     role: DeviceRole?,
     openedLink: String?,
     onLinkHandled: () -> Unit,
     modifier: Modifier = Modifier,
+    shell: @Composable (
+        current: Destination?,
+        navigateTo: (Destination) -> Unit,
+        content: @Composable () -> Unit,
+    ) -> Unit = { _, _, content -> content() },
 ) {
     val backStack = rememberNavBackStack(NavigationConfiguration, startDestinationFor(role))
+    fun resetTo(destination: Destination) {
+        backStack.clear()
+        backStack.add(destination)
+    }
+
+    // Never empties the stack: with one screen left (the desktop's sidebar), going back opens the start screen.
+    fun pop() {
+        if (backStack.size > 1) backStack.removeLastOrNull() else resetTo(startDestinationFor(role))
+    }
     LaunchedEffect(role, openedLink) {
         if (openedLink == null || role == null) return@LaunchedEffect
         if (role == DeviceRole.PRODUCER) backStack.add(Destination.ProducerPairing(openedLink))
         onLinkHandled()
     }
-    NavDisplay(
-        backStack = backStack,
-        modifier = modifier,
-        onBack = { backStack.removeLastOrNull() },
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-        ),
-        entryProvider = entryProvider {
-            entry<Destination.RoleChoice> { RoleChoiceRoute() }
-            entry<Destination.ProducerHome> {
-                ProducerHomeRoute(
-                    onPair = { backStack.add(Destination.ProducerPairing()) },
-                    onChooseFolders = { backStack.add(Destination.ProducerFolders) },
-                    onChooseDetails = { backStack.add(Destination.ProducerPhotoDetails) },
-                    onChooseOrder = { backStack.add(Destination.ProducerSendingOrder) },
-                    onOpenMediaSyncSettings = { backStack.add(Destination.Settings) },
-                    onOpenDiagnostics = { backStack.add(Destination.Diagnostics) },
-                    onSeeWaiting = { leftOut -> backStack.add(Destination.ProducerWaiting(leftOut)) },
-                )
-            }
-            entry<Destination.ProducerWaiting> { destination ->
-                WaitingRoute(onDone = { backStack.removeLastOrNull() }, leftOutFirst = destination.leftOut)
-            }
-            entry<Destination.ProducerFolders> { SourceFoldersRoute(onDone = { backStack.removeLastOrNull() }) }
-            entry<Destination.ProducerPhotoDetails> { PhotoDetailsRoute(onDone = { backStack.removeLastOrNull() }) }
-            entry<Destination.ProducerSendingOrder> { SendingOrderRoute(onDone = { backStack.removeLastOrNull() }) }
-            entry<Destination.Settings> { SettingsRoute(onDone = { backStack.removeLastOrNull() }) }
-            entry<Destination.Diagnostics> { DiagnosticsRoute(onDone = { backStack.removeLastOrNull() }) }
-            entry<Destination.ProducerPairing> { destination ->
-                ProducerPairingRoute(onDone = { backStack.removeLastOrNull() }, openedLink = destination.openedLink)
-            }
-            entry<Destination.ConsumerHome> {
-                ConsumerHomeRoute(
-                    onAddProducer = { backStack.add(Destination.ConsumerPairing) },
-                    onChangeSchedule = { backStack.add(Destination.ConsumerSchedule) },
-                    onSetUpInternet = { backStack.add(Destination.ConsumerInternet) },
-                    onOpenBackup = { backStack.add(Destination.ConsumerBackup) },
-                    onOpenMediaSyncSettings = { backStack.add(Destination.Settings) },
-                    onOpenDiagnostics = { backStack.add(Destination.Diagnostics) },
-                )
-            }
-            entry<Destination.ConsumerSchedule> { SyncScheduleRoute(onDone = { backStack.removeLastOrNull() }) }
-            entry<Destination.ConsumerInternet> { InternetSyncRoute(onDone = { backStack.removeLastOrNull() }) }
-            entry<Destination.ConsumerBackup> { BackupRoute(onDone = { backStack.removeLastOrNull() }) }
-            entry<Destination.ConsumerPairing> { ConsumerPairingRoute(onDone = { backStack.removeLastOrNull() }) }
-        },
-    )
+    shell(backStack.lastOrNull() as? Destination, ::resetTo) {
+        NavDisplay(
+            backStack = backStack,
+            modifier = modifier,
+            onBack = { pop() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                entry<Destination.RoleChoice> { RoleChoiceRoute() }
+                entry<Destination.ProducerHome> {
+                    ProducerHomeRoute(
+                        onPair = { backStack.add(Destination.ProducerPairing()) },
+                        onChooseFolders = { backStack.add(Destination.ProducerFolders) },
+                        onChooseDetails = { backStack.add(Destination.ProducerPhotoDetails) },
+                        onChooseOrder = { backStack.add(Destination.ProducerSendingOrder) },
+                        onOpenMediaSyncSettings = { backStack.add(Destination.Settings) },
+                        onOpenDiagnostics = { backStack.add(Destination.Diagnostics) },
+                        onSeeWaiting = { leftOut -> backStack.add(Destination.ProducerWaiting(leftOut)) },
+                    )
+                }
+                entry<Destination.ProducerWaiting> { destination ->
+                    WaitingRoute(onDone = { pop() }, leftOutFirst = destination.leftOut)
+                }
+                entry<Destination.ProducerFolders> { SourceFoldersRoute(onDone = { pop() }) }
+                entry<Destination.ProducerPhotoDetails> { PhotoDetailsRoute(onDone = { pop() }) }
+                entry<Destination.ProducerSendingOrder> { SendingOrderRoute(onDone = { pop() }) }
+                entry<Destination.Settings> { SettingsRoute(onDone = { pop() }) }
+                entry<Destination.Diagnostics> { DiagnosticsRoute(onDone = { pop() }) }
+                entry<Destination.ProducerPairing> { destination ->
+                    ProducerPairingRoute(onDone = { pop() }, openedLink = destination.openedLink)
+                }
+                entry<Destination.ConsumerHome> {
+                    ConsumerHomeRoute(
+                        onAddProducer = { backStack.add(Destination.ConsumerPairing) },
+                        onChangeSchedule = { backStack.add(Destination.ConsumerSchedule) },
+                        onSetUpInternet = { backStack.add(Destination.ConsumerInternet) },
+                        onOpenBackup = { backStack.add(Destination.ConsumerBackup) },
+                        onOpenMediaSyncSettings = { backStack.add(Destination.Settings) },
+                        onOpenDiagnostics = { backStack.add(Destination.Diagnostics) },
+                    )
+                }
+                entry<Destination.ConsumerSchedule> { SyncScheduleRoute(onDone = { pop() }) }
+                entry<Destination.ConsumerInternet> { InternetSyncRoute(onDone = { pop() }) }
+                entry<Destination.ConsumerBackup> { BackupRoute(onDone = { pop() }) }
+                entry<Destination.ConsumerPairing> { ConsumerPairingRoute(onDone = { pop() }) }
+            },
+        )
+    }
 }

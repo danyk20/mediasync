@@ -39,6 +39,7 @@ import io.github.danyk20.mediasync.connector.CleanupShortcut
 import io.github.danyk20.mediasync.connector.ConnectorId
 import io.github.danyk20.mediasync.connector.DeviceAppProfile
 import io.github.danyk20.mediasync.connector.SetupStep
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.feature.backup.generated.resources.Res
@@ -116,7 +117,13 @@ fun BackupScreen(state: BackupUiState?, actions: BackupActions, onDone: () -> Un
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(deviceText(Res.string.backup_title, Res.string.backup_title_computer))) },
-                actions = { TextButton(onClick = onDone) { Text(stringResource(Res.string.backup_done)) } },
+                actions = {
+                    if (!LocalDesktopLayout.current) {
+                        TextButton(onClick = onDone) {
+                            Text(stringResource(Res.string.backup_done))
+                        }
+                    }
+                },
             )
         },
     ) { padding ->

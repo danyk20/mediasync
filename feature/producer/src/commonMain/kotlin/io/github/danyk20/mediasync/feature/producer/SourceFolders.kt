@@ -62,6 +62,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
 import io.github.danyk20.mediasync.core.designsystem.component.formatBytes
 import io.github.danyk20.mediasync.core.designsystem.icon.MediaSyncIcons
@@ -236,7 +237,13 @@ fun SourceFoldersScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.producer_folders_title)) },
-                actions = { TextButton(onClick = onDone) { Text(stringResource(Res.string.producer_folders_done)) } },
+                actions = {
+                    if (!LocalDesktopLayout.current) {
+                        TextButton(onClick = onDone) {
+                            Text(stringResource(Res.string.producer_folders_done))
+                        }
+                    }
+                },
             )
         },
     ) { padding ->

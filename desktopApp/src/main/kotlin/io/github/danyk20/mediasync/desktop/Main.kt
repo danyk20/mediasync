@@ -9,19 +9,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.core.diagnostics.Area
@@ -32,6 +37,7 @@ import io.github.danyk20.mediasync.feature.diagnostics.LocalResetMediaSync
 import io.github.danyk20.mediasync.feature.producer.DropBanner
 import io.github.danyk20.mediasync.feature.producer.MediaDropTarget
 import io.github.danyk20.mediasync.navigation.MediaSyncNavigation
+import java.awt.Dimension
 import javax.swing.SwingUtilities
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
@@ -60,18 +66,13 @@ fun main(arguments: Array<String>) {
     application {
         val trayAvailable = remember { trayAvailable() }
         var visible by remember { mutableStateOf(!startsHidden(arguments, trayAvailable)) }
+        val windowState = rememberWindowPlacement(graph.paths.windowState)
         // Whichever part runs reports whether it waits for the keychain.
         val state by remember {
             combine(graph.receiving.state, graph.sending.state) { receiving, sending -> receiving ?: sending }
         }.collectAsState(initial = null)
         val role by remember { graph.settings.role }.collectAsState(initial = null)
-        val quit: () -> Unit = {
-            visible = false // Gone at once; the shutdown runs behind it, off the UI thread.
-            thread(name = "mediasync-quit") {
-                shutdown.run()
-                SwingUtilities.invokeLater { exitApplication() }
-            }
-        }
+        val quit: () -> Unit = { quitInBackground(shutdown, hide = { visible = false }, exit = { exitApplication() }) }
         if (trayAvailable) {
             MediaSyncTray(
                 tooltip = when {
@@ -93,8 +94,9 @@ fun main(arguments: Array<String>) {
             visible = visible,
             title = WINDOW_TITLE,
             icon = AppIcon,
+            state = windowState,
         ) {
-            DesktopRoot(
+            AppWindowContent(
                 graph,
                 waitingForKeychain = state == StartState.WAITING_FOR_KEYCHAIN,
                 // Forgets the role and the pairings, then closes: the next start asks again (as on a phone).
@@ -104,9 +106,33 @@ fun main(arguments: Array<String>) {
                         SwingUtilities.invokeLater(quit)
                     }
                 },
+                onQuit = quit,
             )
         }
     }
+}
+
+/** Hides the window at once, then runs the [shutdown] off the UI thread and [exit]s the application. */
+private fun quitInBackground(shutdown: AppShutdown, hide: () -> Unit, exit: () -> Unit) {
+    hide()
+    thread(name = "mediasync-quit") {
+        shutdown.run()
+        SwingUtilities.invokeLater(exit)
+    }
+}
+
+/** The window's content: the menu bar and [DesktopRoot], which [onReset] and [onQuit] serve. */
+@Composable
+private fun FrameWindowScope.AppWindowContent(
+    graph: DesktopGraph,
+    waitingForKeychain: Boolean,
+    onReset: () -> Unit,
+    onQuit: () -> Unit,
+) {
+    val menu = remember { DesktopMenuState() }
+    LaunchedEffect(Unit) { window.minimumSize = Dimension(MIN_WIDTH, MIN_HEIGHT) }
+    DesktopMenuBar(menu, onSyncNow = { graph.producerSync.syncNow(turbo = false) }, onQuit = onQuit)
+    DesktopRoot(graph, waitingForKeychain = waitingForKeychain, onReset = onReset, menu = menu)
 }
 
 /** The stored role, or that it is not read yet. */
@@ -121,10 +147,16 @@ private sealed interface RoleState {
  * the keychain. [onReset] is what *Reset MediaSync* does.
  */
 @Composable
-internal fun DesktopRoot(graph: DesktopGraph, waitingForKeychain: Boolean = false, onReset: () -> Unit = {}) {
+internal fun DesktopRoot(
+    graph: DesktopGraph,
+    waitingForKeychain: Boolean = false,
+    onReset: () -> Unit = {},
+    menu: DesktopMenuState = remember { DesktopMenuState() },
+) {
     CompositionLocalProvider(
         LocalMetroViewModelFactory provides graph.viewModelFactory,
         LocalIsComputer provides true,
+        LocalDesktopLayout provides true,
         LocalResetMediaSync provides onReset,
     ) {
         MediaSyncTheme {
@@ -140,6 +172,7 @@ internal fun DesktopRoot(graph: DesktopGraph, waitingForKeychain: Boolean = fals
 
                     // A new role starts a fresh back stack, as on a phone.
                     is RoleState.Known -> key(shown.role) {
+                        SideEffect { menu.role = shown.role }
                         // Photos and videos dropped on the window are sent by a sending computer only
                         // (docs/desktop.md).
                         val scope = rememberCoroutineScope()
@@ -148,10 +181,23 @@ internal fun DesktopRoot(graph: DesktopGraph, waitingForKeychain: Boolean = fals
                             results = remember(graph) { graph.dropSender.results.map { it.toBanner() } },
                             onDrop = { paths -> scope.launch { graph.dropSender.drop(paths) } },
                         ) {
-                            MediaSyncNavigation(role = shown.role, openedLink = null, onLinkHandled = {})
+                            MediaSyncNavigation(
+                                role = shown.role,
+                                openedLink = null,
+                                onLinkHandled = {},
+                                shell = { current, navigateTo, content ->
+                                    // The menu bar's requests (and its shortcuts) open screens through the shell.
+                                    val latestNavigateTo = rememberUpdatedState(navigateTo)
+                                    LaunchedEffect(menu) {
+                                        for (destination in menu.navigation) latestNavigateTo.value(destination)
+                                    }
+                                    DesktopScaffold(shown.role, current, navigateTo, content)
+                                },
+                            )
                         }
                     }
                 }
+                if (menu.showAbout) AboutDialog(onClose = { menu.showAbout = false })
             }
         }
     }
