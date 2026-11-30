@@ -95,6 +95,7 @@
     <string name="consumer_cloudflare_token_shown">Expanded</string>
     <string name="consumer_cloudflare_token_hidden">Collapsed</string>
     <string name="consumer_cloudflare_progress_sign_in">Signing in to Cloudflare…</string>
+    <string name="consumer_cloudflare_cancel_sign_in">Cancel sign-in</string>
     <string name="consumer_cloudflare_sign_in_cancelled">Signing in was cancelled, so nothing was set up. Sign in again when you're ready.</string>
     <string name="consumer_cloudflare_sign_in_mismatch">This sign-in wasn't the one MediaSync started, so it was ignored. Sign in again.</string>
     <string name="consumer_cloudflare_sign_in_refused">Cloudflare didn't finish the sign-in: %1$s. Sign in again, or use an API token.</string>

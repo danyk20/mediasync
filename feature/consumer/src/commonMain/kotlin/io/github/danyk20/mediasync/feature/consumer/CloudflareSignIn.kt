@@ -41,6 +41,9 @@ class CloudflareSignIn internal constructor(private val oauth: CloudflareOAuth?)
     /** Whether this build can sign in with Cloudflare; without it, a pasted token sets up internet sync. */
     val available: Boolean get() = oauth != null
 
+    /** The address the browser comes back to for this build's sign-in; `null` without the OAuth client. */
+    val redirectUri: String? get() = oauth?.redirectUri
+
     /** A new sign-in, to keep until the browser comes back; `null` without the OAuth client. */
     fun begin(): CloudflareOAuth.Pending? = oauth?.begin()
 
