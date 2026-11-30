@@ -271,8 +271,11 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             LogSizeSection(state, onLogSizeChange, onSaveLogSize)
-            HorizontalDivider()
-            SendAnimationSection(state.sendAnimation, onSendAnimation)
+            // The animation plays over a phone's send only: a computer has none to play it over.
+            if (!LocalIsComputer.current) {
+                HorizontalDivider()
+                SendAnimationSection(state.sendAnimation, onSendAnimation)
+            }
             state.startAtLogin?.let {
                 HorizontalDivider()
                 StartAtLoginSection(it, state.sends, onStartAtLogin)

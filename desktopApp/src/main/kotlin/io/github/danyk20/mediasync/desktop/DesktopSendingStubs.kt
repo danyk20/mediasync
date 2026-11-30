@@ -29,8 +29,8 @@ import kotlinx.coroutines.flow.flowOf
  * [ProducerDevice] on a computer that sends: nothing to ask the system for (a computer reads its folders freely, and
  * a photo's location is whatever the file holds), *Sync now* runs [ProducerSync], and folders are added with the
  * folder dialog. Scheduled syncs run in [SenderScheduler], which also tells [missedSync]. Turbo transfer joins a
- * phone's Wi-Fi Direct group where the system allows it (Windows, for now). Not on a computer: mobile data, the test
- * file.
+ * phone's Wi-Fi Direct group where the system allows it (Windows and Linux; macOS has none yet). Not on a computer:
+ * mobile data, the test file.
  */
 @ContributesBinding(AppScope::class)
 @Inject

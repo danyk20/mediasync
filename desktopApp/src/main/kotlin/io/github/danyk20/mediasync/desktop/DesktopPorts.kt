@@ -8,6 +8,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
+import io.github.danyk20.mediasync.core.model.PhotoDetails
+import io.github.danyk20.mediasync.core.model.SendingOrder
 import io.github.danyk20.mediasync.sync.android.DeviceInfo
 import io.github.danyk20.mediasync.sync.android.SyncRecorder
 import io.github.danyk20.mediasync.sync.engine.LocalDevice
@@ -19,7 +21,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okio.Source
 
-/** How the computer introduces itself to phones: its host name, this app's version, and the schedule the user set. */
+/**
+ * How the computer introduces itself to phones: its host name, this app's version, and the schedule the user set. As a
+ * sending computer it also sends the details, the order and the relay choice the user set in Settings, as a phone does.
+ */
 @SingleIn(AppScope::class)
 @Inject
 class DesktopDeviceInfo(private val settings: SettingsRepository) : DeviceInfo {
@@ -28,6 +33,12 @@ class DesktopDeviceInfo(private val settings: SettingsRepository) : DeviceInfo {
     override fun local(): LocalDevice = runBlocking {
         device.copy(schedule = settings.syncSchedule.first(), rendezvousUrl = settings.rendezvousUrl.first())
     }
+
+    override fun photoDetails(): PhotoDetails = runBlocking { settings.photoDetails.first() }
+
+    override fun sendingOrder(): SendingOrder = runBlocking { settings.sendingOrder.first() }
+
+    override fun videosOverRelay(): Boolean = runBlocking { settings.videosOverRelay.first() }
 
     @Suppress("TooGenericExceptionCaught") // Whatever fails to name the host, a generic name does.
     private fun hostName(): String = try {

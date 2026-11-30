@@ -51,6 +51,8 @@ fun main(arguments: Array<String>) {
     Diagnostics.logCrashes(graph.diagnosticLog::flush)
     println("MediaSync ${AppVersion.current}: data in ${graph.paths.root}")
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // Keeps the diagnostic log to the size chosen in Settings, from start-up on (a smaller size drops the oldest).
+    scope.launch { graph.settings.diagnosticsLogBytes.collect(graph.diagnosticLog::limitTo) }
     // Starts the part of the stored role, now or once the user chooses one.
     scope.launch { graph.roles.run(scope) }
     scope.launch(Dispatchers.IO) { runCatching { graph.startAtLogin.refreshEntry() } }

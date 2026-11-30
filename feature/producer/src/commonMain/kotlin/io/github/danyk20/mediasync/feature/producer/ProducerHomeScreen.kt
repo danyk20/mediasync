@@ -752,14 +752,17 @@ private fun SettingRow(
 private fun InternetCard(state: ProducerHomeUiState, consumer: String, actions: InternetActions) {
     if (!state.internetSync) return
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-        SwitchRow(
-            title = stringResource(Res.string.producer_mobile_data_title),
-            body = stringResource(Res.string.producer_mobile_data_body, consumer),
-            icon = MediaSyncIcons.MobileData,
-            checked = state.internetOverMobileData,
-            onChange = actions.mobileData,
-        )
-        if (state.internetOverMobileData) MobileDataCapRow(state, actions.mobileDataCap)
+        // A computer has no mobile data to count: only the phone's own connection is limited.
+        if (!LocalIsComputer.current) {
+            SwitchRow(
+                title = stringResource(Res.string.producer_mobile_data_title),
+                body = stringResource(Res.string.producer_mobile_data_body, consumer),
+                icon = MediaSyncIcons.MobileData,
+                checked = state.internetOverMobileData,
+                onChange = actions.mobileData,
+            )
+            if (state.internetOverMobileData) MobileDataCapRow(state, actions.mobileDataCap)
+        }
         SwitchRow(
             title = stringResource(Res.string.producer_relay_videos_title),
             body = stringResource(Res.string.producer_relay_videos_body),

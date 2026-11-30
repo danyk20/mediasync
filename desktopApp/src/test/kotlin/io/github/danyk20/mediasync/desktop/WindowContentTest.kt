@@ -341,6 +341,30 @@ class WindowContentTest {
     }
 
     @Test
+    fun settingsOnAComputerHasNoPaperAirplaneSwitch() {
+        runComposeUiTest {
+            setContent {
+                CompositionLocalProvider(LocalIsComputer provides true) {
+                    MediaSyncTheme {
+                        SettingsScreen(
+                            state = SettingsUiState("1", "1"),
+                            onLogSizeChange = {},
+                            onSaveLogSize = {},
+                            onReset = {},
+                            onDone = {},
+                            onStartAtLogin = {},
+                        )
+                    }
+                }
+            }
+            waitUntil(timeoutMillis = WAIT_MILLIS) {
+                onAllNodesWithText("Reset MediaSync").fetchSemanticsNodes().isNotEmpty()
+            }
+            onAllNodesWithText("Paper airplanes").fetchSemanticsNodes().isEmpty() shouldBe true
+        }
+    }
+
+    @Test
     fun theDiagnosticsOnAComputerHasNoTestFile() {
         runComposeUiTest {
             setContent {
