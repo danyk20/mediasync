@@ -90,6 +90,7 @@ fun main(arguments: Array<String>) {
             },
             visible = visible,
             title = WINDOW_TITLE,
+            icon = AppIcon,
         ) {
             DesktopRoot(
                 graph,
