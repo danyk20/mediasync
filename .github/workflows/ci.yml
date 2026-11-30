@@ -47,7 +47,7 @@ jobs:
           ios=$(git diff --name-only "$BASE"...HEAD | grep -E '^(core/model/|core/metadata/|core/metadata-testing/|core/diagnostics/|core/util/|core/database/|core/datastore/|platform/ios/|sync/protocol/|sync/engine/|sync/engine-testing/|sync/runtime/|transport/api/|transport/channel/|transport/lan/|transport/lan-apple/|transport/lan-testing/|build-logic/|gradle/|scripts/gradlew-retrying\.sh)|(^|/)[^/]*\.gradle\.kts$|^\.github/workflows/ci\.yml$' || true)
           if [ -n "$ios" ]; then echo "ios=true"; else echo "ios=false"; fi >> "$GITHUB_OUTPUT"
           # The iPhone app job builds the app and tests :iosShared, the shared UI, with what it is made of.
-          ios_app=$(git diff --name-only "$BASE"...HEAD | grep -E '^(iosShared/|iosApp/|platform/ios/|sync/runtime/|sync/engine/|core/model/|core/database/|core/datastore/|transport/lan-apple/|build-logic/|gradle/|scripts/ios-|scripts/gradlew-retrying\.sh)|(^|/)[^/]*\.gradle\.kts$|^\.github/workflows/ci\.yml$' || true)
+          ios_app=$(git diff --name-only "$BASE"...HEAD | grep -E '^(iosShared/|iosApp/|platform/ios/|sync/runtime/|sync/engine/|core/model/|core/database/|core/datastore/|transport/channel/|transport/lan-apple/|build-logic/|gradle/|scripts/ios-|scripts/gradlew-retrying\.sh)|(^|/)[^/]*\.gradle\.kts$|^\.github/workflows/ci\.yml$' || true)
           if [ -n "$ios_app" ]; then echo "ios_app=true"; else echo "ios_app=false"; fi >> "$GITHUB_OUTPUT"
           others=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|infra/rendezvous/)|\.md$' || true)
           echo "Changes outside docs and the Worker:"
