@@ -14,6 +14,8 @@ import java.net.BindException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
@@ -38,30 +40,47 @@ class LoopbackRedirectServer(port: Int = PORT, timeoutMillis: Long = TIMEOUT_MIL
         future.completeOnTimeout(null, timeoutMillis, TimeUnit.MILLISECONDS)
     }
 
+    /** One daemon thread for the answers: they're few, and nothing else runs on it. */
+    private val executor: ExecutorService = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "mediasync-sign-in").apply { isDaemon = true }
+    }
+
     init {
+        server.executor = executor
         server.createContext(PATH) { exchange -> handle(exchange) }
         server.start()
     }
 
     private fun handle(exchange: HttpExchange) {
         try {
+            val query = exchange.requestURI.rawQuery
             when {
-                exchange.requestMethod != "GET" -> respond(exchange, METHOD_NOT_ALLOWED, "Not a MediaSync sign-in.")
+                exchange.requestMethod != "GET" -> respond(exchange, METHOD_NOT_ALLOWED, NOT_SIGN_IN)
 
-                exchange.requestHeaders.getFirst("Host") != "127.0.0.1:$port" ->
-                    respond(exchange, BAD_REQUEST, "Not a MediaSync sign-in.")
+                exchange.requestHeaders.getFirst(
+                    "Host",
+                ) != "127.0.0.1:$port" -> respond(exchange, BAD_REQUEST, NOT_SIGN_IN)
+
+                // The context matches by prefix, so the path must be exactly PATH; an answer has its state and either
+                // a code or an error. Anything else is refused, and the listener keeps waiting.
+                exchange.requestURI.path != PATH || !isAnswer(query) -> respond(exchange, BAD_REQUEST, NOT_SIGN_IN)
 
                 else -> {
-                    // The first answer is the sign-in's; the query is passed on as it came, never echoed back.
-                    val query = exchange.requestURI.rawQuery
-                    respond(exchange, OK, SIGNED_IN)
+                    // The query is passed on as it came, and never echoed back.
+                    respond(exchange, OK, DONE)
                     Diagnostics.log(Area.RECEIVE, "Internet: the browser's sign-in answer came back")
-                    answer.complete(redirectUri + (query?.let { "?$it" } ?: ""))
+                    answer.complete(redirectUri + "?$query")
                 }
             }
         } catch (e: IOException) {
             Diagnostics.log(Area.RECEIVE, "Internet: the sign-in answer couldn't be answered", e)
         }
+    }
+
+    /** Whether [query] has the state and a code or an error, the parameters of an OAuth answer. */
+    private fun isAnswer(query: String?): Boolean {
+        val names = query.orEmpty().split('&').map { it.substringBefore('=') }.toSet()
+        return "state" in names && ("code" in names || "error" in names)
     }
 
     private fun respond(exchange: HttpExchange, status: Int, text: String) {
@@ -78,6 +97,7 @@ class LoopbackRedirectServer(port: Int = PORT, timeoutMillis: Long = TIMEOUT_MIL
     override fun close() {
         answer.cancel(false)
         server.stop(0)
+        executor.shutdownNow()
     }
 
     companion object {
@@ -96,7 +116,8 @@ class LoopbackRedirectServer(port: Int = PORT, timeoutMillis: Long = TIMEOUT_MIL
         private const val OK = 200
         private const val BAD_REQUEST = 400
         private const val METHOD_NOT_ALLOWED = 405
-        private const val SIGNED_IN = "You're signed in. You can close this tab and go back to MediaSync."
+        private const val DONE = "You can close this tab and return to MediaSync."
+        private const val NOT_SIGN_IN = "Not a MediaSync sign-in."
         private const val PAGE =
             "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>MediaSync</title></head>" +
                 "<body><p>%s</p></body></html>"

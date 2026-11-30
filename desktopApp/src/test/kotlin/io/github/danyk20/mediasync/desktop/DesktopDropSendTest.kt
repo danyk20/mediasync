@@ -112,7 +112,11 @@ class DesktopDropSendTest {
 
             sender.dropSender.drop(listOf(directory.resolve("dropped"))) shouldBe
                 DropResult.Queued(added = 2, alreadyQueued = 0, ignored = 0)
-            awaitTrue { receivedCount(receiver) == 2 && queued(sender).isEmpty() }
+            // A round that fails leaves the queue for a later send: each wait starts one again when none is going.
+            awaitTrue {
+                if (!sender.dropSender.isSending()) sender.dropSender.sendQueued()
+                receivedCount(receiver) == 2 && queued(sender).isEmpty()
+            }
             val inbox = inboxFiles(receiver)
             inbox.values.toSet() shouldBe setOf(a.readBytes().toList(), b.readBytes().toList())
 
@@ -161,7 +165,10 @@ class DesktopDropSendTest {
         withTimeout(TIMEOUT_MILLIS) { receiver.receiver.state.first { it.listening } }
 
         restarted.dropSender.sendQueued() // What the sending part does when it starts.
-        awaitTrue { receivedCount(receiver) == 1 && queued(restarted).isEmpty() }
+        awaitTrue {
+            if (!restarted.dropSender.isSending()) restarted.dropSender.sendQueued()
+            receivedCount(receiver) == 1 && queued(restarted).isEmpty()
+        }
         inboxFiles(receiver).values.toSet() shouldBe setOf(kept.readBytes().toList())
     }
 

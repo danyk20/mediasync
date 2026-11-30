@@ -57,6 +57,21 @@ class LoopbackRedirectServerTest {
     }
 
     @Test
+    fun `a path that only starts with the callback path, or a callback without an answer, is refused and waits on`() {
+        LoopbackRedirectServer(port = 0).use { server ->
+            get(server.port, "/callbackX?code=x&state=y").responseCode shouldBe 400
+            get(server.port, "/callback").responseCode shouldBe 400
+            get(server.port, "/callback?code=x").responseCode shouldBe 400 // No state.
+            get(server.port, "/callback?state=y").responseCode shouldBe 400 // Neither code nor error.
+            server.answer.isDone.shouldBeFalse()
+
+            get(server.port, "/callback?state=y&error=access_denied").responseCode shouldBe 200
+            server.answer.get(TIMEOUT_MILLIS.toLong(), TimeUnit.MILLISECONDS) shouldBe
+                "http://127.0.0.1:${server.port}/callback?state=y&error=access_denied"
+        }
+    }
+
+    @Test
     fun `another path is not found and does not answer`() {
         LoopbackRedirectServer(port = 0).use { server ->
             get(server.port, "/elsewhere?code=x").responseCode shouldBe 404
