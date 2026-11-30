@@ -76,7 +76,7 @@ fun headlineOf(state: SenderUiState): Headline {
     val access = state.photoAccess
     val noAccess = access == PhotoAccess.DENIED || access == PhotoAccess.NOT_DETERMINED
     val wifiUsable = network.satisfied && network.onWifi && !network.constrained
-    // A sync over the internet runs on whatever network the phone has (mobile data included), so it is not waiting for Wi-Fi.
+    // A sync over the internet runs on any network the phone has, mobile data included: it is not waiting for Wi-Fi.
     val overInternet = (state.sync as? ProducerState.Syncing)?.internet == true
     return when {
         state.receiverName == null -> Headline.NotPaired

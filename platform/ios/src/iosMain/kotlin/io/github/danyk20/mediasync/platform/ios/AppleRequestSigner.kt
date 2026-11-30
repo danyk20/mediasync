@@ -15,6 +15,8 @@ import okio.IOException
 class AppleRequestSigner(private val identity: AppleIdentity) : IosRequestSigner {
     override fun certificateDer(): ByteArray = identity.certificateDer
 
+    // The original error's text is kept in the message; the error itself is not chained (common IOException).
+    @Suppress("SwallowedException")
     override fun sign(data: ByteArray): ByteArray = try {
         identity.sign(data)
     } catch (error: AppleLanException) {

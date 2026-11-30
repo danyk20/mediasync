@@ -150,7 +150,8 @@ object Strings {
     const val BACKGROUND_CHARGING = "Only while charging"
     const val BACKGROUND_CHARGING_BODY = "Send in the background only when the iPhone is plugged in."
     const val MOBILE_DATA_SYNC = "Use mobile data for internet sync"
-    const val MOBILE_DATA_SYNC_BODY = "Also send over the internet on mobile data. Off at first: mobile data may cost money."
+    const val MOBILE_DATA_SYNC_BODY =
+        "Also send over the internet on mobile data. Off at first: mobile data may cost money."
     const val SENDING_INTERNET_TITLE = "Sending over the internet"
     const val ABOUT_SECTION = "About"
     const val VERSION_ROW = "Version"

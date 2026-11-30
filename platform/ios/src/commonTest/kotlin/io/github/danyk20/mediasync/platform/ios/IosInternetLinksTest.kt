@@ -85,8 +85,12 @@ class IosInternetLinksTest {
     @Test
     fun mobileDataIsUsedOnlyWhenTheSettingAllowsIt() = runTest {
         val cellular = NetworkState(true, onWifi = false, onCellular = true, expensive = true, constrained = false)
-        fun allowed(mobileData: Boolean, state: NetworkState = cellular) = IosInternetLinks(
-            FakeNetworkMonitor(state), FakeInternetBridge(), signer, backgroundScope, mobileDataAllowed = { mobileData },
+        fun allowed(mobileData: Boolean, state: NetworkState = cellular): Boolean = IosInternetLinks(
+            network = FakeNetworkMonitor(state),
+            bridge = FakeInternetBridge(),
+            signer = signer,
+            scope = backgroundScope,
+            mobileDataAllowed = { mobileData },
         ).allowed()
 
         assertFalse(allowed(mobileData = false))
