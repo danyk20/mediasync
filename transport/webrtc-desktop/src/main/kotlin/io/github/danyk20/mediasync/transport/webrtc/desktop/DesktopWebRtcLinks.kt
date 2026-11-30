@@ -51,7 +51,7 @@ import java.util.concurrent.atomic.AtomicReference
  * [IOException] and nothing else in the app is affected.
  */
 class DesktopWebRtcLinks : PeerLinks {
-    private val factory: PeerConnectionFactory by lazy { PeerConnectionFactory() }
+    private val factory: PeerConnectionFactory by lazy { WebRtcNative.newFactory() }
 
     /** As the producer: offers, and returns the connection once its data channel is open. Blocks. */
     override fun connect(
