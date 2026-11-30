@@ -116,6 +116,7 @@ dependencies {
     implementation(libs.metrox.viewmodel.compose)
 
     testImplementation(libs.compose.multiplatform.ui.test)
+    testImplementation(projects.transport.rendezvousTesting) // the Worker that internet sync tests fake
 }
 
 // The receiving side of the iPhone end-to-end test (scripts/ios-e2e.sh; E2eReceiver.kt in the test sources):

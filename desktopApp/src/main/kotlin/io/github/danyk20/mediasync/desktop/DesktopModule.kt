@@ -66,6 +66,7 @@ import io.github.danyk20.mediasync.sync.engine.MediaSource
 import io.github.danyk20.mediasync.sync.engine.ReceivedLedger
 import io.github.danyk20.mediasync.sync.engine.SentLedger
 import io.github.danyk20.mediasync.transport.lan.IdentityProvider
+import java.io.IOException
 import java.nio.file.Paths
 import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
@@ -331,10 +332,18 @@ interface DesktopModule {
         fun provideLocalNetwork(paths: AppPaths): DesktopLocalNetwork =
             DesktopLocalNetwork(allowLoopback = paths.loopback)
 
+        /**
+         * Looking for phones with mDNS. A loopback copy (tests) finds its peers by their addresses only, so that a test
+         * can take the local network away from a link and check the internet one.
+         */
         @Provides
         @SingleIn(AppScope::class)
-        fun provideServiceDiscovery(network: DesktopLocalNetwork): DesktopServiceDiscovery =
-            DesktopServiceDiscovery(network)
+        fun provideServiceDiscovery(network: DesktopLocalNetwork, paths: AppPaths): DesktopServiceDiscovery =
+            if (paths.loopback) {
+                DesktopServiceDiscovery(network, opener = { throw IOException("No mDNS in a loopback copy") })
+            } else {
+                DesktopServiceDiscovery(network)
+            }
 
         @Provides
         fun provideDeviceConditions(): DesktopDeviceConditions = DesktopDeviceConditions()
