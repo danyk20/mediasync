@@ -69,6 +69,7 @@ class MainActivityTest {
         const val PAIRING_CONFIRM_TITLE = "Pair with Test phone?"
         const val ONBOARDING_RECEIVES = "This phone receives"
         const val CONSUMER_READY_TITLE = "Ready to receive"
-        const val SCREEN_TIMEOUT_MILLIS = 10_000L
+        // Slow API 29 emulators on shared runners can take this long for the first DataStore read and first composition of the receiving home.
+        const val SCREEN_TIMEOUT_MILLIS = 30_000L
     }
 }
