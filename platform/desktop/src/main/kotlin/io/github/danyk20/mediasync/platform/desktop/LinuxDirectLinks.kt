@@ -33,10 +33,12 @@ class LinuxDirectLinks(
 
     override fun connect(link: DirectLink): Boolean {
         val wifi = device ?: return false
+        // The passphrase goes on standard input: `--ask` makes nmcli read it there, out of reach of the process list.
         return runner.run(
-            "nmcli", "--wait", CONNECT_WAIT_SECONDS, "device", "wifi", "connect", link.networkName,
-            "password", link.passphrase, "ifname", wifi,
+            "nmcli", "--ask", "--wait", CONNECT_WAIT_SECONDS, "device", "wifi", "connect", link.networkName,
+            "ifname", wifi,
             timeoutMillis = CONNECT_TIMEOUT_MILLIS,
+            stdin = "${link.passphrase}\n",
         ).succeeded
     }
 

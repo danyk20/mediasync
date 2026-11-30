@@ -32,9 +32,11 @@ class LinuxDirectLinksTest {
         private val answer: (List<String>) -> Int = { 0 },
     ) : CommandRunner {
         val calls = mutableListOf<List<String>>()
+        val inputs = mutableListOf<String?>()
 
-        override fun run(vararg args: String, timeoutMillis: Long): CommandResult {
+        override fun run(vararg args: String, timeoutMillis: Long, stdin: String?): CommandResult {
             calls += args.toList()
+            inputs += stdin
             return if (args[1] == "-t") listing else CommandResult(answer(args.toList()))
         }
     }
@@ -75,9 +77,11 @@ class LinuxDirectLinksTest {
 
             probed shouldBe listOf("192.168.49.1")
             runner.calls.last() shouldBe listOf(
-                "nmcli", "--wait", "30", "device", "wifi", "connect", "DIRECT-ab-MediaSync",
-                "password", PASSPHRASE, "ifname", "wlp2s0",
+                "nmcli", "--ask", "--wait", "30", "device", "wifi", "connect", "DIRECT-ab-MediaSync",
+                "ifname", "wlp2s0",
             )
+            runner.calls.flatten().none { it.contains(PASSPHRASE) } shouldBe true
+            runner.inputs.last() shouldBe "$PASSPHRASE\n"
         }
 
     @Test
@@ -88,7 +92,7 @@ class LinuxDirectLinksTest {
         links.join(link, timeoutMillis = 2_000).shouldBeNull()
 
         runner.calls.filterNot { it[1] == "-t" }.map { it.take(3) } shouldBe listOf(
-            listOf("nmcli", "--wait", "30"),
+            listOf("nmcli", "--ask", "--wait"),
             listOf("nmcli", "connection", "delete"),
         )
     }

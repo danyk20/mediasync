@@ -22,7 +22,11 @@ data class CommandResult(val exitCode: Int, val output: String = "") {
  * around it is tested with a fake. Arguments are passed as they are, without a shell.
  */
 interface CommandRunner {
-    fun run(vararg args: String, timeoutMillis: Long = DEFAULT_TIMEOUT_MILLIS): CommandResult
+    /**
+     * [stdin], when given, is written to the command's standard input and then closed. It's how a secret reaches a
+     * command without being in its arguments, where other users of the computer can see it.
+     */
+    fun run(vararg args: String, timeoutMillis: Long = DEFAULT_TIMEOUT_MILLIS, stdin: String? = null): CommandResult
 
     companion object {
         const val DEFAULT_TIMEOUT_MILLIS = 15_000L
@@ -31,12 +35,15 @@ interface CommandRunner {
 
 /** The real thing: a process per command, killed when it runs past its timeout. */
 class ProcessCommandRunner : CommandRunner {
-    override fun run(vararg args: String, timeoutMillis: Long): CommandResult {
+    override fun run(vararg args: String, timeoutMillis: Long, stdin: String?): CommandResult {
         val process = try {
             ProcessBuilder(*args).redirectErrorStream(true).start()
         } catch (_: IOException) {
             return CommandResult(CommandResult.NOT_RUN)
         }
+        // Closed even without input, so a command waiting for its input ends. A command that ends without reading it
+        // is judged by its exit code.
+        runCatching { process.outputStream.use { if (stdin != null) it.write(stdin.toByteArray(Charsets.UTF_8)) } }
         val output = CompletableFuture.supplyAsync { process.inputStream.bufferedReader().use { it.readText() } }
         return try {
             if (process.waitFor(timeoutMillis, TimeUnit.MILLISECONDS)) {

@@ -36,7 +36,7 @@ class WindowsDirectLinksTest {
     private class FakeRunner(private val answer: (List<String>) -> Int = { 0 }) : CommandRunner {
         val calls = mutableListOf<List<String>>()
 
-        override fun run(vararg args: String, timeoutMillis: Long): CommandResult {
+        override fun run(vararg args: String, timeoutMillis: Long, stdin: String?): CommandResult {
             calls += args.toList()
             return CommandResult(answer(args.toList()))
         }
