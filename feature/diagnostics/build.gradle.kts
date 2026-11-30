@@ -14,6 +14,14 @@ kotlin {
             implementation(projects.core.database)
             implementation(projects.core.diagnostics)
         }
+        // The JVM code both the Android app and the desktop app run: the GitHub release check and its parsing.
+        val jvmShared = maybeCreate("jvmMain")
+        jvmShared.dependsOn(getByName("commonMain"))
+        getByName("androidMain").dependsOn(jvmShared)
+        getByName("desktopMain").dependsOn(jvmShared)
+        jvmShared.dependencies {
+            implementation(libs.kotlinx.serialization.json)
+        }
         androidMain.dependencies {
             // The Android side of DiagnosticsDevice: DiagnosticsReport and TestFiles.
             implementation(projects.sync.android)
