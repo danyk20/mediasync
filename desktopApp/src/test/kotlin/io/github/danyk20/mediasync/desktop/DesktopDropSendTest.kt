@@ -173,6 +173,44 @@ class DesktopDropSendTest {
     }
 
     @Test
+    fun `a file that failed to send is sent by the next Sync now, with no new drop or restart`() = runBlocking<Unit> {
+        val sender = graphs.create(directory.resolve("sender"), loopback = true)
+        val receiver = graphs.create(directory.resolve("receiver"), loopback = true)
+        pair(sender, receiver)
+        receiver.receiver.release("test") // Off: the first round fails and the file stays queued.
+        val kept = photo("kept/a.jpg", fill = 7)
+        sender.dropSender.drop(listOf(kept))
+        awaitTrue { !sender.dropSender.isSending() }
+        queued(sender) shouldBe listOf(kept.toAbsolutePath().normalize())
+
+        receiver.receiver.hold("test")
+        withTimeout(TIMEOUT_MILLIS) { receiver.receiver.state.first { it.listening } }
+        // What Sync now does: the sync, then the drop queue is retried.
+        sender.producerSync.syncNow(turbo = false)
+        sender.dropSender.sendQueued()
+        awaitTrue { receivedCount(receiver) == 1 && queued(sender).isEmpty() }
+        inboxFiles(receiver).values.toSet() shouldBe setOf(kept.readBytes().toList())
+    }
+
+    @Test
+    fun `a receiver that stays unreachable ends each run, so retries do not loop`() = runBlocking<Unit> {
+        val sender = graphs.create(directory.resolve("sender"), loopback = true)
+        val receiver = graphs.create(directory.resolve("receiver"), loopback = true)
+        pair(sender, receiver)
+        receiver.receiver.release("test")
+        val kept = photo("kept/a.jpg", fill = 8)
+        sender.dropSender.drop(listOf(kept))
+        awaitTrue { !sender.dropSender.isSending() }
+
+        repeat(3) {
+            sender.dropSender.sendQueued() // Each sync retries it once, and the run ends when the round fails.
+            awaitTrue { !sender.dropSender.isSending() }
+        }
+        queued(sender) shouldBe listOf(kept.toAbsolutePath().normalize())
+        receivedCount(receiver) shouldBe 0
+    }
+
+    @Test
     fun `a receiving computer refuses drops, and nothing is queued`() = runBlocking<Unit> {
         val receiver = graphs.create(directory.resolve("receiver"))
         receiver.settings.setRole(DeviceRole.CONSUMER)

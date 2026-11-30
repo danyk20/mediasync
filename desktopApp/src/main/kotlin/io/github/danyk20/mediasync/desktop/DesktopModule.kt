@@ -265,6 +265,7 @@ interface DesktopModule {
             recorder: DesktopSyncRecorder,
             conditions: DeviceConditions,
             sync: ProducerSync,
+            drops: DropSender,
             clock: Clock,
         ): SenderScheduler = SenderScheduler(
             consumerSchedule = peers.observeConsumer().map { consumer ->
@@ -275,7 +276,8 @@ interface DesktopModule {
             lastHandledMillis = recorder::handledMillis,
             saveHandledMillis = recorder::markHandled,
             conditions = conditions,
-            sync = { pauseWhen -> sync.syncAndWait(pauseWhen = pauseWhen) },
+            // Every scheduled sync also retries the dropped files that failed to send before.
+            sync = { pauseWhen -> sync.syncAndWait(pauseWhen = pauseWhen).also { drops.sendQueued() } },
             clock = clock,
             log = ::logStartProblem,
         )

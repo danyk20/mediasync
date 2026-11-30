@@ -87,6 +87,7 @@ class DesktopCommandHandler(
             return CliExit.OK
         }
         graph.producerSync.syncNow(turbo = false)
+        graph.dropSender.sendQueued() // Sync now also retries the dropped files that failed to send before.
         output.out("Sync started")
         return CliExit.OK
     }

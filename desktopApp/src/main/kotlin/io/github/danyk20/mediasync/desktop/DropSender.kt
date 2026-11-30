@@ -112,9 +112,15 @@ class DropSender(
 
     /**
      * Sends the queued files in the background, unless a run is already going: that run sends them as far as its
-     * rounds reach. Called at start too, for the files queued before the app closed.
+     * rounds reach. Called at start, on each sync, and on each drop. A call from outside starts over: paths an earlier
+     * run failed to send are tried again, while a run itself never retries a path it already tried.
      */
     fun sendQueued() {
+        attempted.clear()
+        startRun()
+    }
+
+    private fun startRun() {
         if (!running.compareAndSet(false, true)) return
         scope.launch(Dispatchers.IO) {
             try {
@@ -131,7 +137,7 @@ class DropSender(
             val queued = queue.all()
             val fresh = queued.any { it !in attempted }
             attempted.retainAll(queued.toSet()) // A path sent and dropped again later is new.
-            if (fresh) sendQueued()
+            if (fresh) startRun()
         }
     }
 

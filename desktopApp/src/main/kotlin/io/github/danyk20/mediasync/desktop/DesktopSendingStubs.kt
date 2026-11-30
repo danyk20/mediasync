@@ -40,6 +40,7 @@ class DesktopProducerDevice(
     private val folders: DesktopFolders,
     private val picker: FolderPicker,
     private val scheduler: SenderScheduler,
+    private val drops: DropSender,
     recorder: DesktopSyncRecorder,
     private val testFiles: PersistentTestFiles,
 ) : ProducerDevice {
@@ -51,7 +52,10 @@ class DesktopProducerDevice(
 
     override fun batteryRestricted() = false
 
-    override fun syncNow(turbo: Boolean) = sync.syncNow(turbo)
+    override fun syncNow(turbo: Boolean) {
+        sync.syncNow(turbo)
+        drops.sendQueued() // Sync now also retries the dropped files that failed to send before.
+    }
 
     override fun missedSync(schedule: SyncSchedule): ZonedDateTime? = scheduler.missedSync(schedule)
 
