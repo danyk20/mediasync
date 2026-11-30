@@ -10,6 +10,7 @@ import io.github.danyk20.mediasync.core.database.PeerStore
 import io.github.danyk20.mediasync.core.database.RoomSentLedger
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.sync.android.DeviceConditions
+import io.github.danyk20.mediasync.sync.android.InternetLinks
 import io.github.danyk20.mediasync.sync.android.LanLinks
 import io.github.danyk20.mediasync.sync.android.LeftOutItems
 import io.github.danyk20.mediasync.sync.android.ProducerSync
@@ -36,6 +37,7 @@ class IosSender(
     val gateway: PhotoGateway,
     lan: LanLinks,
     discovery: ServiceDiscovery,
+    internet: InternetLinks,
     conditions: DeviceConditions,
     /** The iPhone's sync record, for the UI to show. */
     val history: IosSyncHistory,
@@ -63,7 +65,7 @@ class IosSender(
         source,
         leftOut,
         IosDeviceInfo(deviceName, appVersion, settings, scope),
-        SendLinks(lan, discovery),
+        SendLinks(lan, discovery, internet = internet),
         history,
         conditions,
         scope,

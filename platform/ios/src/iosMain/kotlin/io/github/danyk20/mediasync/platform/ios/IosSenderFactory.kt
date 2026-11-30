@@ -7,6 +7,7 @@ package io.github.danyk20.mediasync.platform.ios
 import io.github.danyk20.mediasync.core.database.iosDatabase
 import io.github.danyk20.mediasync.core.datastore.DataStoreSettingsRepository
 import io.github.danyk20.mediasync.core.datastore.createSettingsDataStore
+import io.github.danyk20.mediasync.sync.android.InternetLinks
 import io.github.danyk20.mediasync.sync.android.LanLinks
 import io.github.danyk20.mediasync.sync.android.NetworkLanLinks
 import io.github.danyk20.mediasync.sync.android.ServiceDiscovery
@@ -22,6 +23,8 @@ import okio.Path.Companion.toPath
  * read at each sync, so a change in settings applies to the next one.
  *
  * [identity], [gateway], [lan] and [discovery] can be replaced (a test does); [paths] points elsewhere for a test.
+ *
+ * [internetBridge] is the Swift side of internet sync (M11 F4); without it, the sender never sends over the internet.
  */
 @Suppress("LongParameterList") // The composition root: one parameter per replaceable piece.
 fun createIosSender(
@@ -31,6 +34,7 @@ fun createIosSender(
     identity: AppleIdentityProvider = AppleIdentityProvider.forThisApp(),
     lan: LanLinks = NetworkLanLinks(identity),
     discovery: ServiceDiscovery = IosServiceDiscovery(NwBonjourBrowser()),
+    internetBridge: IosInternetBridge? = null,
 ): IosSender {
     paths.ensure(FileSystem.SYSTEM)
     val database = iosDatabase(paths.database)
@@ -40,6 +44,7 @@ fun createIosSender(
     val network = NwNetworkMonitor()
     val deviceId = identity.identity().id
     val names = UserDefaultsStore()
+    val internet = internetBridge?.let { IosInternetLinks(network, it, scope) } ?: InternetLinks.None
     return IosSender(
         paths = paths,
         database = database,
@@ -47,6 +52,7 @@ fun createIosSender(
         gateway = gateway,
         lan = lan,
         discovery = discovery,
+        internet = internet,
         conditions = IosDeviceConditions(AppleBatteryProbe()),
         history = IosSyncHistory(names),
         network = network,

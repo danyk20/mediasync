@@ -6,6 +6,7 @@ plugins {
 dependencies {
     api(projects.core.model)
     api(projects.transport.api)
+    api(projects.transport.channel)
     implementation(libs.okio)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)

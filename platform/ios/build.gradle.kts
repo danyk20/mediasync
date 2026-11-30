@@ -15,6 +15,8 @@ kotlin {
             implementation(projects.core.util)
             implementation(projects.core.diagnostics)
             implementation(projects.core.datastore)
+            implementation(projects.transport.api)
+            implementation(projects.transport.channel)
             api(libs.okio)
             api(libs.kotlinx.coroutines.core)
         }

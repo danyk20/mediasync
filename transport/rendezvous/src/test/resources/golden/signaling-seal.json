@@ -1,0 +1,11 @@
+{
+  "description": "SignalingCipher golden vector (ADR 0009 section 4): HKDF-SHA256 key of the pair secret, then AES-256-GCM with a fixed nonce and the pair id as associated data. Sealed layout: version 1 | nonce 12 | ciphertext and tag. Computed independently with Python (hmac, cryptography).",
+  "pairSecretHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "pairId": "0bad1f82c8a4124c9c5e77c7cdf65a8e86b1eed827c484d0385cd6f564c81333",
+  "hkdfSalt": "mediasync-signaling-salt-v1",
+  "hkdfInfo": "mediasync-signaling-v1",
+  "keyHex": "e10dc41d4107700e1981660f393c3c72eda3f6228d2a1dedf1b1ccf121157853",
+  "nonceHex": "000102030405060708090a0b",
+  "plaintextUtf8": "{\"type\":\"offer\",\"session\":\"golden\"}",
+  "sealedHex": "01000102030405060708090a0bf9544f6ea6f6049db4f22bf969de00929f3285155a48ac4376a9a4932c8bfbee89ea4abd0f8eb6a591c2014eee0cd763627eff"
+}
