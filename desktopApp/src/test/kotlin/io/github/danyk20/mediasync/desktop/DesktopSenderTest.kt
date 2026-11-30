@@ -14,6 +14,7 @@ import io.github.danyk20.mediasync.platform.desktop.DesktopIdentityProvider
 import io.github.danyk20.mediasync.platform.desktop.FileSecretStore
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaLibrary
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaSource
+import io.github.danyk20.mediasync.platform.desktop.LinuxDirectLinks
 import io.github.danyk20.mediasync.platform.desktop.WindowsDirectLinks
 import io.github.danyk20.mediasync.sync.android.DirectLinks
 import io.github.danyk20.mediasync.sync.android.ProducerSync
@@ -157,10 +158,10 @@ class DesktopSenderTest {
     }
 
     @Test
-    fun `Turbo's direct links are Wi-Fi Direct on Windows, and none on macOS and Linux for now`() {
+    fun `Turbo's direct links are Wi-Fi Direct on Windows and Linux, and none on macOS for now`() {
         directLinksFor("Windows 11").shouldBeInstanceOf<WindowsDirectLinks>()
+        directLinksFor("Linux").shouldBeInstanceOf<LinuxDirectLinks>()
         directLinksFor("Mac OS X") shouldBe DirectLinks.None
-        directLinksFor("Linux") shouldBe DirectLinks.None
     }
 
     /** A source like the graph's, over the folder of [photo], with the graph's database as the cache. */

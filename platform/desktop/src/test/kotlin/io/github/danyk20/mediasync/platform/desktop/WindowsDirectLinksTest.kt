@@ -114,7 +114,7 @@ class WindowsDirectLinksTest {
 
     @Test
     fun `a link opened by Turbo receive, which names no host, is reached at the gateway of the new network`() =
-        runBlocking {
+        runBlocking<Unit> {
             var nics: List<LocalInterface> = listOf(Nic("192.168.1.20"))
             val runner = FakeRunner { command ->
                 if (command[2] == "connect") nics = listOf(Nic("192.168.49.7"))

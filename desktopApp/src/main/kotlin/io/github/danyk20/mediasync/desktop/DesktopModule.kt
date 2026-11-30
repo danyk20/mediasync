@@ -45,6 +45,7 @@ import io.github.danyk20.mediasync.platform.desktop.FileSecretStore
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaLibrary
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaSource
 import io.github.danyk20.mediasync.platform.desktop.KeyringSecretStore
+import io.github.danyk20.mediasync.platform.desktop.LinuxDirectLinks
 import io.github.danyk20.mediasync.platform.desktop.SecretStore
 import io.github.danyk20.mediasync.platform.desktop.WindowsDirectLinks
 import io.github.danyk20.mediasync.sync.android.AddressProvider
@@ -80,11 +81,15 @@ import okio.Path.Companion.toOkioPath
 
 /**
  * The direct links Turbo transfer can use on the computer's [os] (its `os.name`). Windows joins a phone's Wi-Fi Direct
- * group with `netsh` (docs/PLAN.md §8.3); macOS and Linux have none yet.
+ * group with `netsh`, and Linux with NetworkManager's `nmcli` (docs/PLAN.md §8.3); macOS has none yet.
  */
-internal fun directLinksFor(os: String): DirectLinks = when {
-    os.startsWith("Windows", ignoreCase = true) -> WindowsDirectLinks(log = { println("MediaSync: $it") })
-    else -> DirectLinks.None
+internal fun directLinksFor(os: String): DirectLinks {
+    val log: (String) -> Unit = { println("MediaSync: $it") }
+    return when {
+        os.startsWith("Windows", ignoreCase = true) -> WindowsDirectLinks(log = log)
+        os.startsWith("Linux", ignoreCase = true) -> LinuxDirectLinks(log = log)
+        else -> DirectLinks.None
+    }
 }
 
 /** Lives as long as the app: sync work outlives individual screens. */

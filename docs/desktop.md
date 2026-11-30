@@ -92,13 +92,13 @@ Paired phones can reach a receiving computer through the internet, when they sha
 2. The computer is reached only while MediaSync runs and it's awake. A computer can't be woken over the internet: a sleeping or closed computer waits until it's running again.
 3. Phones sending over the internet use the relay when a direct connection isn't possible, within the monthly allowance shown on the row.
 
-## Turbo transfer (Windows)
+## Turbo transfer (Windows and Linux)
 
-On Windows, a computer that sends can use Turbo transfer (docs/PLAN.md §8.3) for a big backlog, as a phone does. The receiving phone opens a direct Wi-Fi group, and the computer joins it like any Wi-Fi network, then sends over it without the router. The computer never opens such a group itself, so it can't receive over Turbo. macOS and Linux don't have Turbo yet.
+On Windows and Linux, a computer that sends can use Turbo transfer (docs/PLAN.md §8.3) for a big backlog, as a phone does. The receiving phone opens a direct Wi-Fi group, and the computer joins it like any Wi-Fi network, then sends over it without the router. The computer never opens such a group itself, so it can't receive over Turbo. macOS doesn't have Turbo yet.
 
-- **The computer leaves its Wi-Fi during Turbo.** It has one Wi-Fi radio, so while it's joined to the phone's group it's off its usual network. Ethernet is unaffected. When Turbo ends, Windows reconnects to the Wi-Fi it prefers, as usual.
-- **Location services.** On recent Windows 11 versions, Windows may need location services on before it lets a program join a Wi-Fi network. If Turbo can't join the phone's network, turn on location access under **Settings > Privacy & security > Location**. MediaSync doesn't use your location.
-- MediaSync uses only the Windows Wi-Fi tools (`netsh wlan`), so it needs no administrator rights. It adds a Wi-Fi profile for the phone's network while it's joined, and removes it afterwards.
+- **The computer leaves its Wi-Fi during Turbo.** It has one Wi-Fi radio, so while it's joined to the phone's group it's off its usual network. Ethernet is unaffected. When Turbo ends, the computer reconnects to the Wi-Fi it prefers, as usual.
+- **Windows** uses the Wi-Fi tools that come with it (`netsh wlan`), so it needs no administrator rights. While joined, MediaSync adds a Wi-Fi profile for the phone's network, and removes it afterwards. On recent Windows 11 versions, Windows may need location services on before a program can join a Wi-Fi network. If Turbo can't join the phone's network, turn on location access under **Settings > Privacy & security > Location**. MediaSync doesn't use your location.
+- **Linux** uses NetworkManager (`nmcli`), which most desktop distributions have. Without it, Turbo isn't offered.
 
 ## Backup folder
 
