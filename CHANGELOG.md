@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/danyk20/mediasync/compare/v0.16.0...v0.17.0) (2026-11-30)
+
+
+### Features
+
+* the desktop can talk to a phone over the internet with WebRTC ([#212](https://github.com/danyk20/mediasync/issues/212)) ([da89a61](https://github.com/danyk20/mediasync/commit/da89a6115fe093cd23211894e734ae4cc4f36ca2))
+
 ## [0.16.0](https://github.com/danyk20/mediasync/compare/v0.15.0...v0.16.0) (2026-11-29)
 
 
