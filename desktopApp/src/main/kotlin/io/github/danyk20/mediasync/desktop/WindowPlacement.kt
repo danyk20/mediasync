@@ -75,15 +75,16 @@ internal object WindowPlacementStore {
 
 /**
  * [saved] when its title bar lies on one of the [screens] (so it can be dragged back), else null: a window saved on
- * a monitor that is no longer there opens at the platform's default place instead.
+ * a monitor that is no longer there opens at the platform's default place instead. Its size is clamped to that screen.
  */
 internal fun restorable(saved: SavedWindow?, screens: List<Rectangle>): SavedWindow? {
     saved ?: return null
     val titleBar = Rectangle(saved.x, saved.y, saved.width, TITLE_BAR_HEIGHT)
-    val visible = screens.any { screen ->
+    val screen = screens.firstOrNull { screen ->
         screen.intersects(titleBar) && screen.intersection(titleBar).width >= MIN_VISIBLE_WIDTH
-    }
-    return saved.takeIf { visible }
+    } ?: return null
+    // A size larger than the screen it is restored on (a monitor since unplugged, say) is cut down to that screen.
+    return saved.copy(width = minOf(saved.width, screen.width), height = minOf(saved.height, screen.height))
 }
 
 /** The bounds of every screen, in logical pixels. */

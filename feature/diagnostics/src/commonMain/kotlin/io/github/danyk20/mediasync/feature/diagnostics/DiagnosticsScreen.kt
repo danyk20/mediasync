@@ -6,6 +6,7 @@ package io.github.danyk20.mediasync.feature.diagnostics
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,7 +21,6 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,7 +41,9 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.database.PeerStore
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
+import io.github.danyk20.mediasync.core.designsystem.component.MediaSyncTopBar
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
+import io.github.danyk20.mediasync.core.designsystem.component.fillWidthUnlessDesktop
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.core.diagnostics.Area
 import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
@@ -250,7 +252,7 @@ fun DiagnosticsScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            MediaSyncTopBar(
                 title = { Text(stringResource(Res.string.diagnostics_title)) },
                 actions = {
                     if (!LocalDesktopLayout.current) {
@@ -275,11 +277,19 @@ fun DiagnosticsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onShare, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.diagnostics_share))
-            }
-            OutlinedButton(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.diagnostics_save))
+            if (LocalDesktopLayout.current) {
+                // On the desktop the two buttons keep their own widths, side by side.
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(onClick = onShare) { Text(stringResource(Res.string.diagnostics_share)) }
+                    OutlinedButton(onClick = onSave) { Text(stringResource(Res.string.diagnostics_save)) }
+                }
+            } else {
+                Button(onClick = onShare, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.diagnostics_share))
+                }
+                OutlinedButton(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.diagnostics_save))
+                }
             }
             state.linkTest?.let { LinkTestSection(it, onTestLink) }
             state.testFile?.let { TestFileSection(it, testFileActions) }
@@ -310,7 +320,7 @@ private fun LinkTestSection(test: LinkTestUi, onTestLink: () -> Unit) {
             Text(stringResource(Res.string.diagnostics_link_test_running), style = MaterialTheme.typography.bodyMedium)
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         } else {
-            OutlinedButton(onClick = onTestLink, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onTestLink, modifier = Modifier.fillWidthUnlessDesktop()) {
                 Text(stringResource(Res.string.diagnostics_link_test_start))
             }
         }

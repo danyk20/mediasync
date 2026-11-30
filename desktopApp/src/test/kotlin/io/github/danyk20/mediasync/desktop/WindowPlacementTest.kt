@@ -63,6 +63,14 @@ class WindowPlacementTest {
     }
 
     @Test
+    fun aSizeLargerThanTheScreenIsClampedToIt() {
+        val saved = SavedWindow(x = 100, y = 100, width = 3000, height = 2000)
+
+        restorable(saved, listOf(Rectangle(0, 0, 1920, 1080))) shouldBe
+            SavedWindow(x = 100, y = 100, width = 1920, height = 1080)
+    }
+
+    @Test
     fun theShortcutUsesCommandOnAMacAndControlElsewhere() {
         shortcut(Key.R, mac = true) shouldBe KeyShortcut(Key.R, meta = true, ctrl = false)
         shortcut(Key.R, mac = false) shouldBe KeyShortcut(Key.R, meta = false, ctrl = true)

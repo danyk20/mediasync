@@ -40,7 +40,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +69,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
+import io.github.danyk20.mediasync.core.designsystem.component.MediaSyncTopBar
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
 import io.github.danyk20.mediasync.core.designsystem.icon.MediaSyncIcons
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
@@ -348,7 +348,7 @@ private fun TopBar(
     onMove: (WaitingList) -> Unit,
 ) {
     if (chosen == 0) {
-        TopAppBar(
+        MediaSyncTopBar(
             title = { Text(stringResource(Res.string.producer_waiting_title)) },
             actions = {
                 if (!LocalDesktopLayout.current) {
@@ -360,7 +360,7 @@ private fun TopBar(
         )
         return
     }
-    TopAppBar(
+    MediaSyncTopBar(
         navigationIcon = {
             IconButton(onClick = onClearSelection) {
                 Icon(

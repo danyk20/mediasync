@@ -44,7 +44,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -61,7 +64,7 @@ fun main(arguments: Array<String>) {
     scope.launch { graph.settings.diagnosticsLogBytes.collect(graph.diagnosticLog::limitTo) }
     // Starts the part of the stored role, now or once the user chooses one.
     scope.launch { graph.roles.run(scope) }
-    scope.launch(Dispatchers.IO) { runCatching { graph.startAtLogin.refreshEntry() } }
+    startBackgroundWork(graph, scope)
     val shutdown = AppShutdown(graph.shutdownSteps(scope))
     application {
         val trayAvailable = remember { trayAvailable() }
@@ -72,14 +75,17 @@ fun main(arguments: Array<String>) {
             combine(graph.receiving.state, graph.sending.state) { receiving, sending -> receiving ?: sending }
         }.collectAsState(initial = null)
         val role by remember { graph.settings.role }.collectAsState(initial = null)
+        val sends = role == DeviceRole.PRODUCER
+        val status by remember(sends) { graph.trayStatusFlow(sends) }.collectAsState(initial = NOT_SYNCED)
         val quit: () -> Unit = { quitInBackground(shutdown, hide = { visible = false }, exit = { exitApplication() }) }
         if (trayAvailable) {
+            val notices = remember { graph.notifier.notices() }
             MediaSyncTray(
-                tooltip = when {
-                    state == StartState.WAITING_FOR_KEYCHAIN -> TRAY_WAITING_TOOLTIP
-                    role == DeviceRole.PRODUCER -> TRAY_SENDING_TOOLTIP
-                    else -> TRAY_TOOLTIP
-                },
+                tooltip = if (state == StartState.WAITING_FOR_KEYCHAIN) TRAY_WAITING_TOOLTIP else trayTooltip(status),
+                status = status,
+                sends = sends,
+                notices = notices,
+                onSyncNow = { graph.producerSync.syncNow(turbo = false) },
                 onShow = { visible = true },
                 onQuit = quit,
             )
@@ -111,6 +117,41 @@ fun main(arguments: Array<String>) {
         }
     }
 }
+
+/** What runs for the whole life of the app, off the UI thread: the start-at-login entry and the last receive. */
+private fun startBackgroundWork(graph: DesktopGraph, scope: CoroutineScope) {
+    scope.launch(Dispatchers.IO) { runCatching { graph.startAtLogin.refreshEntry() } }
+    scope.launch(Dispatchers.IO) { graph.lastReceive.keep(graph.receiver.state.map { it.lastSession }) }
+}
+
+/** The tray's status line as this computer's syncs change it: sending, or receiving, and the last sync. */
+private fun DesktopGraph.trayStatusFlow(sends: Boolean): Flow<String> = combine(
+    producerSync.state,
+    receiver.state,
+    syncRecorder.record,
+    lastReceive.latest,
+    everyMinute(),
+) { sending, receiving, record, stored, _ ->
+    if (sends) {
+        trayStatus(true, senderActivity(sending), record.lastSyncMillis, senderCount(sending))
+    } else {
+        // This run's last sync, else the one kept from an earlier run.
+        val session = receiving.lastSession
+        val at = session?.atMillis ?: stored?.atMillis
+        val received = session?.received ?: stored?.received
+        trayStatus(false, receiverActivity(receiving), at, received)
+    }
+}
+
+/** Ticks each minute, so the status line reads "yesterday" after midnight without another sync. */
+private fun everyMinute(): Flow<Unit> = flow {
+    while (true) {
+        emit(Unit)
+        delay(MINUTE_MILLIS)
+    }
+}
+
+private const val MINUTE_MILLIS = 60_000L
 
 /** Hides the window at once, then runs the [shutdown] off the UI thread and [exit]s the application. */
 private fun quitInBackground(shutdown: AppShutdown, hide: () -> Unit, exit: () -> Unit) {

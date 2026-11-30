@@ -30,7 +30,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +50,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.datastore.SetupPrompt
 import io.github.danyk20.mediasync.core.designsystem.component.BackgroundSetupNotices
 import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
+import io.github.danyk20.mediasync.core.designsystem.component.MediaSyncTopBar
 import io.github.danyk20.mediasync.core.designsystem.component.MoreMenu
 import io.github.danyk20.mediasync.core.designsystem.component.NoticeCard
 import io.github.danyk20.mediasync.core.designsystem.component.SpeedPoint
@@ -58,6 +58,8 @@ import io.github.danyk20.mediasync.core.designsystem.component.SpeedSheet
 import io.github.danyk20.mediasync.core.designsystem.component.StatusCard
 import io.github.danyk20.mediasync.core.designsystem.component.StatusTone
 import io.github.danyk20.mediasync.core.designsystem.component.TransferRateRow
+import io.github.danyk20.mediasync.core.designsystem.component.TwoColumnOverview
+import io.github.danyk20.mediasync.core.designsystem.component.desktopHandCursor
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
 import io.github.danyk20.mediasync.core.designsystem.component.formatBytes
 import io.github.danyk20.mediasync.core.designsystem.component.scheduleSummary
@@ -254,7 +256,7 @@ fun ConsumerHomeScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            MediaSyncTopBar(
                 title = {
                     Text(
                         stringResource(
@@ -276,50 +278,56 @@ fun ConsumerHomeScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Status(state, onShowSpeeds)
-            if (state.turboReceiving && state.transfer == null) {
-                OutlinedButton(onClick = onStopTurboReceive, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.consumer_turbo_receive_stop))
-                }
-            }
-            Button(onClick = onAddProducer, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(
-                        deviceText(Res.string.consumer_add_producer, Res.string.consumer_add_producer_computer),
-                    ),
-                )
-            }
-            StorageNotice(state, onOpenStorage)
-            TurboNotice(state, onAllowTurbo, onDismissTurbo)
-            TurboScreenNotice(state.askTurboScreen, onAllowTurboScreen) { onDismiss(SetupPrompt.TURBO_SCREEN) }
-            BackgroundSetupNotices(
-                askNotifications = state.askNotifications,
-                askBattery = state.askBattery,
-                onAllowNotifications = onAllowNotifications,
-                onOpenBatterySettings = onOpenSettings,
-                onDismissNotifications = { onDismiss(SetupPrompt.NOTIFICATIONS) },
-                onDismissBattery = { onDismiss(SetupPrompt.BATTERY) },
-            )
-            ScheduleRow(state.schedule, onChangeSchedule)
-            WakeUpNotice(state.wakeUpProblem, onSetUpInternet)
-            InternetRow(state.internetSync, state.relay, onSetUpInternet)
-            state.backup?.let { BackupRow(it, onOpenBackup) }
-            // Not on a computer: the switch is for Google Photos, which a computer doesn't use.
-            if (!LocalIsComputer.current) FileNamesRow(state.simpleFileNames, onSimpleFileNames)
-            TurboReceiveRow(state, onStartTurboReceive)
-            if (state.producers.isNotEmpty()) Producers(state.producers, onRemoveProducer)
-            Text(
-                text = pluralStringResource(
-                    if (LocalIsComputer.current) {
-                        Res.plurals.consumer_received_count_computer
-                    } else {
-                        Res.plurals.consumer_received_count
-                    },
-                    state.receivedCount,
-                    state.receivedCount,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            TwoColumnOverview(
+                left = {
+                    Status(state, onShowSpeeds)
+                    if (state.turboReceiving && state.transfer == null) {
+                        OutlinedButton(onClick = onStopTurboReceive, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(Res.string.consumer_turbo_receive_stop))
+                        }
+                    }
+                    Button(onClick = onAddProducer, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            stringResource(
+                                deviceText(Res.string.consumer_add_producer, Res.string.consumer_add_producer_computer),
+                            ),
+                        )
+                    }
+                    StorageNotice(state, onOpenStorage)
+                    TurboNotice(state, onAllowTurbo, onDismissTurbo)
+                    TurboScreenNotice(state.askTurboScreen, onAllowTurboScreen) { onDismiss(SetupPrompt.TURBO_SCREEN) }
+                    BackgroundSetupNotices(
+                        askNotifications = state.askNotifications,
+                        askBattery = state.askBattery,
+                        onAllowNotifications = onAllowNotifications,
+                        onOpenBatterySettings = onOpenSettings,
+                        onDismissNotifications = { onDismiss(SetupPrompt.NOTIFICATIONS) },
+                        onDismissBattery = { onDismiss(SetupPrompt.BATTERY) },
+                    )
+                },
+                right = {
+                    ScheduleRow(state.schedule, onChangeSchedule)
+                    WakeUpNotice(state.wakeUpProblem, onSetUpInternet)
+                    InternetRow(state.internetSync, state.relay, onSetUpInternet)
+                    state.backup?.let { BackupRow(it, onOpenBackup) }
+                    // Not on a computer: the switch is for Google Photos, which a computer doesn't use.
+                    if (!LocalIsComputer.current) FileNamesRow(state.simpleFileNames, onSimpleFileNames)
+                    TurboReceiveRow(state, onStartTurboReceive)
+                    if (state.producers.isNotEmpty()) Producers(state.producers, onRemoveProducer)
+                    Text(
+                        text = pluralStringResource(
+                            if (LocalIsComputer.current) {
+                                Res.plurals.consumer_received_count_computer
+                            } else {
+                                Res.plurals.consumer_received_count
+                            },
+                            state.receivedCount,
+                            state.receivedCount,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
             )
         }
     }
@@ -375,7 +383,7 @@ private fun TurboReceiveRow(state: ConsumerHomeUiState, onStart: () -> Unit) {
     // The row, not the card, takes the tap: the list item groups its text, so the card had none to read out.
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         ListItem(
-            modifier = Modifier.clickable(onClick = onStart),
+            modifier = Modifier.desktopHandCursor().clickable(onClick = onStart),
             headlineContent = { Text(stringResource(Res.string.consumer_turbo_receive_title)) },
             supportingContent = {
                 Text(
@@ -541,7 +549,7 @@ private fun ScheduleRow(schedule: SyncSchedule, onChangeSchedule: () -> Unit) {
     // The row, not the card, takes the tap: the list item groups its text, so the card had none to read out.
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         ListItem(
-            modifier = Modifier.clickable(onClick = onChangeSchedule),
+            modifier = Modifier.desktopHandCursor().clickable(onClick = onChangeSchedule),
             headlineContent = { Text(stringResource(Res.string.consumer_schedule_row_title)) },
             supportingContent = { Text(scheduleSummary(schedule)) },
             trailingContent = {
@@ -562,7 +570,7 @@ private fun BackupRow(backup: BackupLine, onOpen: () -> Unit) {
     // The row, not the card, takes the tap: the list item groups its text, so the card had none to read out.
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         ListItem(
-            modifier = Modifier.clickable(onClick = onOpen),
+            modifier = Modifier.desktopHandCursor().clickable(onClick = onOpen),
             headlineContent = {
                 Text(
                     stringResource(
@@ -635,7 +643,7 @@ private fun InternetRow(on: Boolean, relay: RelayUsage?, onSetUp: () -> Unit) {
     // The row, not the card, takes the tap: the list item groups its text, so the card had none to read out.
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         ListItem(
-            modifier = Modifier.clickable(onClick = onSetUp),
+            modifier = Modifier.desktopHandCursor().clickable(onClick = onSetUp),
             headlineContent = { Text(stringResource(Res.string.consumer_internet_row_title)) },
             supportingContent = {
                 Column {

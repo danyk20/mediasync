@@ -36,7 +36,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +54,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.datastore.SetupPrompt
 import io.github.danyk20.mediasync.core.designsystem.component.BackgroundSetupNotices
 import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
+import io.github.danyk20.mediasync.core.designsystem.component.MediaSyncTopBar
 import io.github.danyk20.mediasync.core.designsystem.component.MoreMenu
 import io.github.danyk20.mediasync.core.designsystem.component.NoticeCard
 import io.github.danyk20.mediasync.core.designsystem.component.SpeedPoint
@@ -62,6 +62,8 @@ import io.github.danyk20.mediasync.core.designsystem.component.SpeedSheet
 import io.github.danyk20.mediasync.core.designsystem.component.StatusCard
 import io.github.danyk20.mediasync.core.designsystem.component.StatusTone
 import io.github.danyk20.mediasync.core.designsystem.component.TransferRateRow
+import io.github.danyk20.mediasync.core.designsystem.component.TwoColumnOverview
+import io.github.danyk20.mediasync.core.designsystem.component.desktopHandCursor
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
 import io.github.danyk20.mediasync.core.designsystem.component.formatBytes
 import io.github.danyk20.mediasync.core.designsystem.component.formatMegabytes
@@ -281,6 +283,7 @@ private fun SpeedHistorySheet(history: StateFlow<List<SpeedPoint>>, onDismiss: (
 
 /** Home screen of a phone that sends. */
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongMethod") // The parts of the home screen, in order: one function reads best.
 @Composable
 fun ProducerHomeScreen(
     state: ProducerHomeUiState,
@@ -311,7 +314,7 @@ fun ProducerHomeScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            MediaSyncTopBar(
                 title = { Text(heading) },
                 actions = {
                     MoreMenu(onOpenSettings = onOpenMediaSyncSettings, onOpenDiagnostics = onOpenDiagnostics)
@@ -333,36 +336,40 @@ fun ProducerHomeScreen(
 
                 !state.canReadLibrary -> NeedsAccess(consumer, onGrantAccess, onOpenSettings)
 
-                else -> {
-                    Paired(
-                        consumer,
-                        state,
-                        PairedActions(onSyncNow, onStop, onUnpair, onShowSpeeds) {
-                            onSeeWaiting(false)
-                        },
-                    )
-                    TestFileNotice(state, consumer, onRemoveTestFile)
-                    Notices(state, consumer, onOpenSettings)
-                    BackgroundSetupNotices(
-                        askNotifications = state.askNotifications,
-                        askBattery = state.askBattery,
-                        onAllowNotifications = onAllowNotifications,
-                        onOpenBatterySettings = onOpenSettings,
-                        onDismissNotifications = { onDismiss(SetupPrompt.NOTIFICATIONS) },
-                        onDismissBattery = { onDismiss(SetupPrompt.BATTERY) },
-                    )
-                    WithheldNotice(state, onChooseDetails)
-                    HeldBackNotice(state)
-                    TurboCard(state, consumer, onStartTurbo, onOpenSettings, onOpenLocationSettings)
-                    WhatIsSent(state, onChooseFolders, onChooseDetails, onChooseOrder) { onSeeWaiting(true) }
-                    InternetCard(
-                        state,
-                        consumer,
-                        InternetActions(onInternetOverMobileData, onVideosOverRelay, onMobileDataCap),
-                    )
-                    Hints(state, consumer, onGrantAccess)
-                    ReceivingPhoneRow(consumer, onUnpair)
-                }
+                else -> TwoColumnOverview(
+                    left = {
+                        Paired(
+                            consumer,
+                            state,
+                            PairedActions(onSyncNow, onStop, onUnpair, onShowSpeeds) {
+                                onSeeWaiting(false)
+                            },
+                        )
+                        TestFileNotice(state, consumer, onRemoveTestFile)
+                        Notices(state, consumer, onOpenSettings)
+                        BackgroundSetupNotices(
+                            askNotifications = state.askNotifications,
+                            askBattery = state.askBattery,
+                            onAllowNotifications = onAllowNotifications,
+                            onOpenBatterySettings = onOpenSettings,
+                            onDismissNotifications = { onDismiss(SetupPrompt.NOTIFICATIONS) },
+                            onDismissBattery = { onDismiss(SetupPrompt.BATTERY) },
+                        )
+                        WithheldNotice(state, onChooseDetails)
+                        HeldBackNotice(state)
+                        TurboCard(state, consumer, onStartTurbo, onOpenSettings, onOpenLocationSettings)
+                    },
+                    right = {
+                        WhatIsSent(state, onChooseFolders, onChooseDetails, onChooseOrder) { onSeeWaiting(true) }
+                        InternetCard(
+                            state,
+                            consumer,
+                            InternetActions(onInternetOverMobileData, onVideosOverRelay, onMobileDataCap),
+                        )
+                        Hints(state, consumer, onGrantAccess)
+                        ReceivingPhoneRow(consumer, onUnpair)
+                    },
+                )
             }
         }
     }
@@ -728,7 +735,7 @@ private fun SettingRow(
     // The row, not the card, takes the tap: the list item groups its text, so the card had none to read out.
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         ListItem(
-            modifier = Modifier.clickable(onClick = onClick),
+            modifier = Modifier.desktopHandCursor().clickable(onClick = onClick),
             headlineContent = { Text(title) },
             supportingContent = { Text(summary) },
             leadingContent = { Icon(painterResource(icon), contentDescription = null) },
@@ -817,7 +824,7 @@ private fun MobileDataCapRow(state: ProducerHomeUiState, onChange: (Long?) -> Un
             )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable { choosing = true },
+        modifier = Modifier.desktopHandCursor().clickable { choosing = true },
     )
     if (choosing) {
         MobileDataCapDialog(

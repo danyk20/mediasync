@@ -5,7 +5,9 @@
 package io.github.danyk20.mediasync.desktop
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,21 +17,32 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopWidth
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.navigation.Destination
 
 private val SIDEBAR_WIDTH = 240.dp
+
+/** The widest a page's content gets on the desktop; a wider window centres it. */
+private val MAX_CONTENT_WIDTH = 880.dp
+
+/** The test tag of the centred content pane. */
+internal const val CONTENT_TAG = "desktop-content"
 private val SIDEBAR_PADDING = 12.dp
 private val ICON_SIZE = 32.dp
 private val ICON_GAP = 8.dp
@@ -91,10 +104,20 @@ internal fun DesktopScaffold(
         content()
         return
     }
-    Row(Modifier.fillMaxSize()) {
-        DesktopSidebar(entries, selectedEntry(entries, current), navigateTo)
-        VerticalDivider()
-        Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // The pages read the window's width (two columns in a wide one), before they are centred below.
+        CompositionLocalProvider(LocalDesktopWidth provides maxWidth) {
+            Row(Modifier.fillMaxSize()) {
+                DesktopSidebar(entries, selectedEntry(entries, current), navigateTo)
+                VerticalDivider()
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    // The pages are centred, and never wider than MAX_CONTENT_WIDTH.
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxSize().testTag(CONTENT_TAG)) { content() }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -119,7 +142,10 @@ internal fun DesktopSidebar(
                     label = { Text(entry.label) },
                     selected = index == selected,
                     onClick = { onSelect(entry.destination) },
-                    modifier = Modifier.padding(vertical = ITEM_GAP).testTag("sidebar-${entry.label}"),
+                    modifier = Modifier
+                        .padding(vertical = ITEM_GAP)
+                        .testTag("sidebar-${entry.label}")
+                        .pointerHoverIcon(PointerIcon.Hand),
                 )
             }
         }

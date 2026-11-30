@@ -21,10 +21,14 @@ import io.github.danyk20.mediasync.feature.consumer.ConsumerDevice
 import io.github.danyk20.mediasync.feature.diagnostics.DiagnosticsDevice
 import io.github.danyk20.mediasync.feature.diagnostics.Release
 import io.github.danyk20.mediasync.feature.diagnostics.Releases
+import io.github.danyk20.mediasync.feature.diagnostics.fetchLatestRelease
+import io.github.danyk20.mediasync.feature.diagnostics.httpGetText
+import io.github.danyk20.mediasync.feature.diagnostics.pickInstaller
 import io.github.danyk20.mediasync.sync.android.Fact
 import io.github.danyk20.mediasync.sync.android.PersistentTestFiles
 import io.github.danyk20.mediasync.sync.android.TestFileState
 import io.github.danyk20.mediasync.sync.android.WakeUpStatus
+import java.io.File
 import java.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -120,7 +124,7 @@ class DesktopDiagnosticsDevice(
     override fun removeTestFile() = testFiles.remove()
 }
 
-/** [Releases] on a computer: this copy's version; looking for newer ones comes with the installers. */
+/** [Releases] on a computer: this copy's version, and the latest release with the installer for this computer. */
 @ContributesBinding(AppScope::class)
 @Inject
 class DesktopReleases : Releases {
@@ -128,5 +132,24 @@ class DesktopReleases : Releases {
 
     override fun installed(): String = AppVersion.current
 
-    override suspend fun latest(): Release? = null
+    override suspend fun latest(): Release? = withContext(Dispatchers.IO) {
+        latestForComputer(
+            get = ::httpGetText,
+            osName = System.getProperty("os.name").orEmpty(),
+            osArch = System.getProperty("os.arch").orEmpty(),
+            hasDpkg = File(DPKG_PATH).exists(),
+        )
+    }
 }
+
+/**
+ * The latest release, its URL set to the installer for this computer (the release page where there is none); `null`
+ * if GitHub can't be reached. [get] fetches a URL's text, blocking.
+ */
+internal fun latestForComputer(get: (String) -> String?, osName: String, osArch: String, hasDpkg: Boolean): Release? {
+    val release = fetchLatestRelease(get) ?: return null
+    return release.copy(url = pickInstaller(release.assets, osName, osArch, hasDpkg) ?: release.url)
+}
+
+/** Debian and Ubuntu have dpkg; the .deb installer needs it. */
+private const val DPKG_PATH = "/usr/bin/dpkg"

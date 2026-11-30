@@ -4,8 +4,14 @@
  */
 package io.github.danyk20.mediasync.feature.diagnostics
 
-/** A published MediaSync release: its version, such as `0.5.0`, and its page. */
-data class Release(val version: String, val url: String)
+/**
+ * A published MediaSync release: its version, such as `0.5.0`, and its page. [assets] are the files it attaches (the
+ * desktop installers); empty where the release doesn't list them.
+ */
+data class Release(val version: String, val url: String, val assets: List<ReleaseAsset> = emptyList())
+
+/** A file attached to a release, such as `MediaSync-0.5.0-macos-arm64.dmg`, and where to download it. */
+data class ReleaseAsset(val name: String, val url: String)
 
 /**
  * Updates for a MediaSync installed from GitHub (docs/PLAN.md §14.4). Installed from Google Play, Play updates it, and
