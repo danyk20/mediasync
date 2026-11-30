@@ -14,8 +14,8 @@
         <item quantity="other">Кожні %1$d дня о %2$s</item>
     </plurals>
     <string name="schedule_weekly">Щотижня, %1$s о %2$s</string>
-    <string name="schedule_while_charging">Коли телефон заряджається</string>
-    <string name="schedule_manual">Лише коли ви натиснете «Синхронізувати зараз»</string>
+    <string name="schedule_while_charging">Щоразу, коли заряджається або підключений</string>
+    <string name="schedule_manual">Лише коли ви запустите «Синхронізувати зараз»</string>
 
     <string name="moment_today">сьогодні о %1$s</string>
     <string name="moment_tomorrow">завтра о %1$s</string>
@@ -28,7 +28,7 @@
     <string name="menu_diagnostics">Діагностика</string>
     <string name="reset_mediasync">Скинути MediaSync</string>
     <string name="reset_title">Скинути MediaSync?</string>
-    <string name="reset_body">Цей телефон забуде свою роль, сполучені телефони, налаштування та історію, і MediaSync почне роботу спочатку, ніби щойно встановлений. Фото й відео залишаться на місці. Налаштований вами Worker у Cloudflare залишиться у вашому обліковому записі Cloudflare.</string>
+    <string name="reset_body">Цей телефон забуде свою роль, спарені пристрої, налаштування та історію, і MediaSync почне роботу спочатку, ніби щойно встановлений. Фото й відео залишаться на місці. Налаштований вами Worker у Cloudflare залишиться у вашому обліковому записі Cloudflare.</string>
     <string name="reset_confirm">Скинути</string>
     <string name="reset_cancel">Скасувати</string>
 
@@ -51,7 +51,7 @@
     <string name="speed_chart_now">Зараз</string>
     <string name="speed_chart_average">Середня</string>
     <string name="speed_chart_peak">Пік</string>
-    <string name="speed_chart_hint">Проводьте вбік, щоб побачити попередні дані. Торкніться лінії, щоб побачити швидкість у цей момент.</string>
+    <string name="speed_chart_hint">Проводьте вбік, щоб побачити попередні дані. Торкніться або клацніть лінію, щоб побачити швидкість у цей момент.</string>
     <string name="speed_chart_waiting">Графік з'явиться через кілька секунд передачі.</string>
     <string name="speed_chart_summary">Швидкість передачі за %1$s: зараз %2$s, середня %3$s, пік %4$s.</string>
     <string name="speed_chart_minutes">%1$d хв</string>

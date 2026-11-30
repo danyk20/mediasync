@@ -97,7 +97,6 @@ import io.github.danyk20.mediasync.feature.producer.generated.resources.producer
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_home_title_computer
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_internet_sending_title
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_keep_open_hint
-import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_keep_open_hint_computer
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_last_sync
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_left_out_row_summary
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_left_out_row_title
@@ -1020,7 +1019,7 @@ private fun Hints(state: ProducerHomeUiState, consumer: String, onGrantAccess: (
     }
     Text(
         text = stringResource(
-            deviceText(Res.string.producer_keep_open_hint, Res.string.producer_keep_open_hint_computer),
+            Res.string.producer_keep_open_hint,
             consumer,
         ),
         style = MaterialTheme.typography.bodySmall,

@@ -53,7 +53,7 @@ class RelayAlertsTest {
 
         alerts.check(usage(812))
         alerts.check(usage(830))
-        titles() shouldBe listOf("80 % of the relay allowance used")
+        titles() shouldBe listOf("80% of the relay allowance used")
 
         alerts.check(usage(951))
         titles() shouldBe listOf("The relay allowance is used up") // The same notification, updated.
@@ -61,7 +61,7 @@ class RelayAlertsTest {
 
         alerts.check(usage(40, november))
         alerts.check(usage(805, november))
-        titles() shouldBe listOf("80 % of the relay allowance used")
+        titles() shouldBe listOf("80% of the relay allowance used")
     }
 
     @Test

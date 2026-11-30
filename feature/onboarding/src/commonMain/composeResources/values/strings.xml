@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="onboarding_title">Welcome to MediaSync</string>
-    <string name="onboarding_subtitle">Move photos and videos from your phones to one place, quickly and privately.</string>
+    <string name="onboarding_subtitle">Move photos and videos from your phones and computers to one place, quickly and privately.</string>
     <string name="onboarding_question">How will you use this phone?</string>
     <string name="onboarding_role_producer_title">This phone sends</string>
-    <string name="onboarding_role_producer_description">Sends its photos and videos to your receiving phone.</string>
+    <string name="onboarding_role_producer_description">Sends its photos and videos to your receiving device.</string>
     <string name="onboarding_role_consumer_title">This phone receives</string>
-    <string name="onboarding_role_consumer_description">Collects photos and videos from your other phones. Google Photos on it can back them up.</string>
+    <string name="onboarding_role_consumer_description">Collects photos and videos from your other phones and computers. Google Photos on it can back them up.</string>
     <string name="onboarding_how_title">How it works</string>
-    <string name="onboarding_how_receive">Choose one phone to receive. A phone that stays at home on a charger works best, such as an older Pixel.</string>
-    <string name="onboarding_how_pair">Pair each sending phone with it once, by scanning a code.</string>
-    <string name="onboarding_how_sync">New photos and videos go over every night while the phones charge, or right away with Sync now. They go straight from phone to phone, encrypted, with no account.</string>
+    <string name="onboarding_how_receive">Choose one device to receive. A phone that stays at home on a charger, such as an older Pixel, or a computer that stays on, works best.</string>
+    <string name="onboarding_how_pair">Pair each sending device with it once, by scanning a code or pasting a link.</string>
+    <string name="onboarding_how_sync">New photos and videos go over every night while the devices charge or are plugged in, or right away with Sync now. They go straight from device to device, encrypted, with no account.</string>
     <string name="onboarding_change_later">To change this phone's role later, choose Reset MediaSync in the ⋮ menu.</string>
     <string name="onboarding_computer_question">How will you use this computer?</string>
     <string name="onboarding_computer_producer_title">This computer sends</string>
     <string name="onboarding_computer_producer_description">Sends the photos and videos in the folders you choose to your receiving device.</string>
     <string name="onboarding_computer_consumer_title">This computer receives</string>
-    <string name="onboarding_computer_consumer_description">Collects photos and videos from your phones and copies them to a folder you choose.</string>
+    <string name="onboarding_computer_consumer_description">Collects photos and videos from your phones and other computers and copies them to a folder you choose.</string>
     <string name="onboarding_computer_how_receive">Choose one device to receive. A computer or phone that stays on and at home works best.</string>
     <string name="onboarding_computer_how_pair">Pair each sending device with it once, by scanning its code or pasting its link.</string>
     <string name="onboarding_computer_how_sync">New photos and videos go over on a schedule, or right away with Sync now. They go straight from device to device, encrypted, with no account.</string>

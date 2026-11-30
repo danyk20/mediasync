@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -26,21 +27,21 @@ class MainActivityTest {
 
     @Test
     fun firstLaunch_choosingSends_opensProducerHome() {
-        awaitNode(ONBOARDING_SENDS).performClick()
+        awaitNode(ONBOARDING_SENDS).performScrollTo().performClick()
 
         awaitNode(PRODUCER_NOT_PAIRED_TITLE).assertIsDisplayed()
     }
 
     @Test
     fun firstLaunch_choosingReceives_opensConsumerHome() {
-        awaitNode(ONBOARDING_RECEIVES).performClick()
+        awaitNode(ONBOARDING_RECEIVES).performScrollTo().performClick()
 
         awaitNode(CONSUMER_READY_TITLE).assertIsDisplayed()
     }
 
     @Test
     fun sendingPhone_openingAPairingLink_asksBeforePairing() {
-        awaitNode(ONBOARDING_SENDS).performClick()
+        awaitNode(ONBOARDING_SENDS).performScrollTo().performClick()
         awaitNode(PRODUCER_NOT_PAIRED_TITLE)
 
         val link = "mediasync://pair?v=1&id=${"a".repeat(64)}&t=AAAAAAAAAAAAAAAAAAAAAA&a=127.0.0.1%3A9&n=Test+phone"

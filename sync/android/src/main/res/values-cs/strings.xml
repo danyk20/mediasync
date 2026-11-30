@@ -5,9 +5,9 @@
     <string name="relay_high_title" formatted="false">Využito 80 % limitu relé</string>
     <string name="relay_high_text">Synchronizace přes internet využila %1$s GB z %2$s GB, které relé Cloudflare tento měsíc přenese zdarma. Wi-Fi a přímá připojení se nepočítají.</string>
     <string name="relay_nearly_used_up_title">Limit relé je téměř vyčerpán</string>
-    <string name="relay_nearly_used_up_text">Synchronizace přes internet přestane relé tento měsíc používat při %1$s GB, aby zůstalo zdarma. Telefony, které se mohou připojit přímo, a Wi-Fi se synchronizují dál.</string>
+    <string name="relay_nearly_used_up_text">Synchronizace přes internet přestane relé tento měsíc používat při %1$s GB, aby zůstalo zdarma. Zařízení, která se mohou připojit přímo, a Wi-Fi se synchronizují dál.</string>
     <string name="relay_used_up_title">Limit relé je vyčerpán</string>
-    <string name="relay_used_up_text">Do příštího měsíce, kdy se začne znovu, se telefony, které se nemohou připojit přímo, synchronizují jen přes Wi-Fi.</string>
+    <string name="relay_used_up_text">Do příštího měsíce, kdy se začne znovu, se zařízení, která se nemohou připojit přímo, synchronizují jen přes Wi-Fi.</string>
     <string name="sync_notification_sending">Odesílání fotek a videí</string>
     <string name="sync_notification_sending_to">Odesílání na %1$s</string>
     <string name="sync_notification_ready">Připraveno přijímat fotky a videa</string>

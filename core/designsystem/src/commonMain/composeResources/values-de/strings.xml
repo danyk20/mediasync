@@ -10,8 +10,8 @@
         <item quantity="other">Alle %1$d Tage um %2$s</item>
     </plurals>
     <string name="schedule_weekly">Jeden %1$s um %2$s</string>
-    <string name="schedule_while_charging">Immer beim Laden</string>
-    <string name="schedule_manual">Nur wenn du auf „Jetzt synchronisieren“ tippst</string>
+    <string name="schedule_while_charging">Immer beim Laden oder Anstecken</string>
+    <string name="schedule_manual">Nur wenn du „Jetzt synchronisieren“ startest</string>
     <string name="moment_today">heute um %1$s</string>
     <string name="moment_tomorrow">morgen um %1$s</string>
     <string name="moment_yesterday">gestern um %1$s</string>
@@ -22,7 +22,7 @@
     <string name="menu_diagnostics">Diagnose</string>
     <string name="reset_mediasync">MediaSync zurücksetzen</string>
     <string name="reset_title">MediaSync zurücksetzen?</string>
-    <string name="reset_body">Dieses Telefon vergisst seine Rolle, seine gekoppelten Telefone, seine Einstellungen und seinen Verlauf, und MediaSync beginnt neu, als wäre es gerade installiert worden. Fotos und Videos bleiben, wo sie sind. Ein Cloudflare-Worker, den du eingerichtet hast, bleibt in deinem Cloudflare-Konto.</string>
+    <string name="reset_body">Dieses Telefon vergisst seine Rolle, seine gekoppelten Geräte, seine Einstellungen und seinen Verlauf, und MediaSync beginnt neu, als wäre es gerade installiert worden. Fotos und Videos bleiben, wo sie sind. Ein Cloudflare-Worker, den du eingerichtet hast, bleibt in deinem Cloudflare-Konto.</string>
     <string name="reset_confirm">Zurücksetzen</string>
     <string name="reset_cancel">Abbrechen</string>
     <string name="setup_notifications_title">Sehen, wie Synchronisierungen laufen</string>
@@ -44,7 +44,7 @@
     <string name="speed_chart_now">Jetzt</string>
     <string name="speed_chart_average">Durchschnitt</string>
     <string name="speed_chart_peak">Höchstwert</string>
-    <string name="speed_chart_hint">Wisch seitlich, um Früheres zu sehen. Tipp auf die Linie, um die Geschwindigkeit zu diesem Moment zu sehen.</string>
+    <string name="speed_chart_hint">Wisch seitlich, um Früheres zu sehen. Tippe oder klicke auf die Linie, um die Geschwindigkeit zu diesem Moment zu sehen.</string>
     <string name="speed_chart_waiting">Das Diagramm startet nach ein paar Sekunden Übertragung.</string>
     <string name="speed_chart_summary">Übertragungsgeschwindigkeit in den letzten %1$s: jetzt %2$s, Durchschnitt %3$s, Höchstwert %4$s.</string>
     <string name="speed_chart_minutes">%1$d Min.</string>

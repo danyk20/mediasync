@@ -113,7 +113,7 @@ class ProducerHomeScreenTest {
         show(ProducerHomeUiState())
 
         composeRule.onNodeWithText("Not paired yet").assertIsDisplayed()
-        composeRule.onNodeWithText("Pair with receiving phone").performClick()
+        composeRule.onNodeWithText("Pair with receiving device").performClick()
         events shouldBe listOf("pair")
     }
 
@@ -122,7 +122,7 @@ class ProducerHomeScreenTest {
         show(ProducerHomeUiState())
 
         composeRule.onNodeWithText("This phone sends").assertIsDisplayed()
-        composeRule.onNodeWithText("Pair with receiving phone").assertIsDisplayed()
+        composeRule.onNodeWithText("Pair with receiving device").assertIsDisplayed()
         composeRule.onNodeWithText("This computer sends").assertDoesNotExist()
     }
 
@@ -681,7 +681,7 @@ class ProducerHomeScreenTest {
     @Test
     fun turbo_awayFromTheWifiPointsToTurboReceive() {
         show(paired.copy(sync = ProducerState.Failed(SyncFailure.TURBO_UNREACHABLE)))
-        composeRule.onNodeWithText("tap Turbo receive", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("choose Turbo receive", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -689,7 +689,7 @@ class ProducerHomeScreenTest {
         show(paired.copy(sync = ProducerState.LookingForTurboReceive))
 
         composeRule.onNodeWithText("Looking for Pixel 2 XL nearby…").assertIsDisplayed()
-        composeRule.onNodeWithText("open MediaSync and tap Turbo receive", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("open MediaSync and choose Turbo receive", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Stop").performClick()
         events shouldBe listOf("stop")
     }

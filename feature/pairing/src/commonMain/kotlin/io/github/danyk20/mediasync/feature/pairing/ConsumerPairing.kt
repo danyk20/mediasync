@@ -56,15 +56,14 @@ import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_a
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_consumer_instructions
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_consumer_instructions_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_consumer_title
-import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_consumer_title_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_consumer_validity
-import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_consumer_validity_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_copy_link
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_done
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_link_copied
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_no_network_body
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_no_network_body_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_no_network_title
+import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_no_network_title_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_paired_consumer_body
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_paired_title
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_qr_description
@@ -180,7 +179,7 @@ fun ConsumerPairingScreen(
         topBar = {
             PairingTopBar(
                 stringResource(
-                    deviceText(Res.string.pairing_consumer_title, Res.string.pairing_consumer_title_computer),
+                    Res.string.pairing_consumer_title,
                 ),
                 onDone,
             )
@@ -198,7 +197,12 @@ fun ConsumerPairingScreen(
             when (state) {
                 ConsumerPairingUiState.NoNetwork -> {
                     StatusCard(
-                        title = stringResource(Res.string.pairing_no_network_title),
+                        title = stringResource(
+                            deviceText(
+                                Res.string.pairing_no_network_title,
+                                Res.string.pairing_no_network_title_computer,
+                            ),
+                        ),
                         body = stringResource(
                             deviceText(Res.string.pairing_no_network_body, Res.string.pairing_no_network_body_computer),
                         ),
@@ -288,7 +292,7 @@ private fun ShowingCode(
     Text(text = state.deviceName, style = MaterialTheme.typography.titleMedium)
     Text(
         text = stringResource(
-            deviceText(Res.string.pairing_consumer_validity, Res.string.pairing_consumer_validity_computer),
+            Res.string.pairing_consumer_validity,
         ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

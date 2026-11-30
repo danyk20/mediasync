@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Вимірює, як швидко цей телефон може надсилати дані на %1$s, коли на ньому відкрито MediaSync. Триває близько 10 секунд.</string>
     <string name="diagnostics_link_test_start">Перевірити з’єднання</string>
     <string name="diagnostics_link_test_running">Перевірка…</string>
-    <string name="diagnostics_link_test_failed">Не вдалося зв’язатися з %1$s. Відкрийте на ньому MediaSync, у тій самій мережі Wi-Fi, і спробуйте знову.</string>
+    <string name="diagnostics_link_test_failed">Не вдалося зв’язатися з %1$s. Відкрийте на ньому MediaSync, у тій самій мережі, і спробуйте знову.</string>
     <string name="diagnostics_link_test_one">Одне з’єднання: %1$s МБ/с</string>
     <string name="diagnostics_link_test_four">Чотири з’єднання: %1$s МБ/с</string>
     <string name="settings_animation_title">Анімація надсилання</string>
@@ -37,7 +37,7 @@
     <string name="settings_log_size_invalid">Введіть розмір від 0,1 до 1024 МБ, наприклад 0,5 або 20.</string>
     <string name="settings_log_size_save">Зберегти</string>
     <string name="settings_reset_title">Почати спочатку</string>
-    <string name="settings_reset_intro">Цей телефон забуде свою роль, сполучені телефони, налаштування та історію. Фото й відео залишаться.</string>
+    <string name="settings_reset_intro">Цей телефон забуде свою роль, спарені пристрої, налаштування та історію. Фото й відео залишаться.</string>
     <string name="diagnostics_test_file">Тестовий файл</string>
     <string name="diagnostics_test_file_intro">Надсилає на %1$s файл вибраного розміру, першим під час наступної синхронізації, щоб перевірити швидкість і з'єднання. %1$s лише перевіряє, що він дійшов точно таким, яким був надісланий, і видаляє його: він ніколи не з'являється в галереї і не потрапляє в резервні копії.</string>
     <string name="diagnostics_test_file_received">Телефон, що надсилає, може надіслати тестовий файл, щоб перевірити швидкість і з'єднання. Цей телефон лише перевіряє, що він дійшов точно таким, яким був надісланий, і видаляє його.</string>

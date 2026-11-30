@@ -74,7 +74,7 @@ class ConsumerHomeScreenTest {
         show(ConsumerHomeUiState(listening = true))
 
         composeRule.onNodeWithText("Ready to receive").assertIsDisplayed()
-        composeRule.onNodeWithText("Add sending phone").performClick()
+        composeRule.onNodeWithText("Add sending device").performClick()
         events shouldBe listOf("add")
     }
 
@@ -182,7 +182,7 @@ class ConsumerHomeScreenTest {
     fun wakeUpsThatDontGetThrough_sayWhyAndLeadToInternetSync() {
         show(ConsumerHomeUiState(listening = true, internetSync = true, wakeUpProblem = PROBLEM))
 
-        composeRule.onNodeWithText("Sending phones can't wake this phone").assertIsDisplayed()
+        composeRule.onNodeWithText("Sending devices can't wake this phone").assertIsDisplayed()
         composeRule.onNodeWithText(PROBLEM, substring = true).assertIsDisplayed()
         // The notice's button comes before the row of the same name.
         composeRule.onAllNodes(hasText("Internet sync") and hasClickAction())[0].performClick()
@@ -275,7 +275,7 @@ class ConsumerHomeScreenTest {
     fun aTurboRequest_asksForPermission() {
         show(ConsumerHomeUiState(listening = true, askTurbo = true, turbo = TurboAvailability.NOT_ALLOWED))
 
-        composeRule.onNodeWithText("A sending phone asked for Turbo transfer").assertIsDisplayed()
+        composeRule.onNodeWithText("A sending device asked for Turbo transfer").assertIsDisplayed()
         composeRule.onNodeWithText("Allow").performClick()
         events shouldBe listOf("allow turbo")
     }
@@ -333,7 +333,7 @@ class ConsumerHomeScreenTest {
             ),
         )
 
-        composeRule.onNodeWithText("Waiting for a sending phone").assertIsDisplayed()
+        composeRule.onNodeWithText("Waiting for a sending device").assertIsDisplayed()
         composeRule.onNodeWithText("Stop Turbo receive").performClick()
         events shouldBe listOf("stop turbo receive")
     }

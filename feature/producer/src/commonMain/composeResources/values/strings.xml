@@ -2,8 +2,8 @@
 <resources>
     <string name="producer_home_title">This phone sends</string>
     <string name="producer_status_not_paired_title">Not paired yet</string>
-    <string name="producer_status_not_paired_body">On your receiving phone, open MediaSync and tap Add sending phone. Then scan the code it shows.</string>
-    <string name="producer_pair">Pair with receiving phone</string>
+    <string name="producer_status_not_paired_body">On your receiving device, open MediaSync and choose Add sending device. Then scan the code it shows.</string>
+    <string name="producer_pair">Pair with receiving device</string>
 
     <string name="producer_access_title">Allow access to photos</string>
     <string name="producer_access_body">MediaSync sends your photos and videos to %1$s. It needs access to all of them, and to the places they were taken so locations stay in your backup.</string>
@@ -23,30 +23,30 @@
         <item quantity="other">%1$d new photos and videos</item>
     </plurals>
     <plurals name="producer_status_pending_body">
-        <item quantity="one">Tap Sync now to send it to %1$s.</item>
-        <item quantity="other">Tap Sync now to send them to %1$s.</item>
+        <item quantity="one">Choose Sync now to send it to %1$s.</item>
+        <item quantity="other">Choose Sync now to send them to %1$s.</item>
     </plurals>
     <!-- On the card above: shows the new photos and videos, to choose some not to sync. -->
     <string name="producer_status_pending_see">See them</string>
     <string name="producer_status_connecting_title">Looking for %1$s…</string>
-    <string name="producer_status_connecting_body">Both phones need to be on the same Wi-Fi, with MediaSync open.</string>
+    <string name="producer_status_connecting_body">Both devices need to be on the same network, with MediaSync open.</string>
     <string name="producer_status_sending_title">Sending to %1$s</string>
     <string name="producer_status_sending_preparing">Preparing…</string>
     <string name="producer_status_sending_body">%1$d of %2$d · %3$s of %4$s</string>
 
     <string name="producer_status_failed_title">Sync didn't finish</string>
-    <string name="producer_failure_unreachable">Couldn't find %1$s. Check that both phones are on the same Wi-Fi and MediaSync is open on it.</string>
+    <string name="producer_failure_unreachable">Couldn't find %1$s. Check that both devices are on the same network and MediaSync is open on it.</string>
     <string name="producer_failure_unreachable_internet">Couldn't reach %1$s, over Wi-Fi or the internet. Open MediaSync on it, or wait for its scheduled sync.</string>
     <string name="producer_failure_connection_lost">The connection to %1$s dropped. Nothing is lost: the next sync continues where this one stopped.</string>
     <string name="producer_failure_no_media_access">No access to photos. Allow MediaSync to read them in Settings, then sync again.</string>
     <string name="producer_failure_not_allowed">%1$s no longer recognises this phone: it was removed there. Unpair it here, then pair them again.</string>
-    <string name="producer_receiving_phone_title">Receiving phone</string>
+    <string name="producer_receiving_phone_title">Receiving device</string>
     <string name="producer_unpair">Unpair</string>
     <string name="producer_unpair_title">Unpair %1$s?</string>
-    <string name="producer_unpair_body">This phone stops sending to %1$s. You can then pair it with another receiving phone, or with this one again. Photos and videos already sent stay on %1$s.</string>
+    <string name="producer_unpair_body">This phone stops sending to %1$s. You can then pair it with another receiving device, or with this one again. Photos and videos already sent stay on %1$s.</string>
     <string name="producer_cancel">Cancel</string>
     <string name="producer_ok">OK</string>
-    <string name="producer_failure_incompatible">%1$s runs a different MediaSync version. Update the app on both phones.</string>
+    <string name="producer_failure_incompatible">%1$s runs a different MediaSync version. Update the app on both devices.</string>
 
     <!-- A scheduled sync that didn't happen. "The sync planned for today at 3:00 AM didn't run" -->
     <string name="producer_missed_title">The sync planned for %1$s didn't run</string>
@@ -65,7 +65,7 @@
 
     <string name="producer_location_missing">Locations won't be included in your photos until you allow MediaSync to read them.</string>
     <string name="producer_location_grant">Keep locations</string>
-    <string name="producer_keep_open_hint">Sync now reaches %1$s while MediaSync is open on it, or during its scheduled sync.</string>
+    <string name="producer_keep_open_hint">Sync now reaches %1$s while MediaSync is open or running on it, or during its scheduled sync.</string>
     <!-- "Next sync tomorrow at 3:00 AM, while charging." -->
     <string name="producer_next_sync">Next sync %1$s, while charging.</string>
     <string name="producer_sync_while_charging">Syncs whenever this phone is charging and has new photos.</string>
@@ -112,8 +112,8 @@
     <string name="producer_order_photos_first">Photos first</string>
     <string name="producer_order_photos_first_description">All photos, then all videos, the newest first in each.</string>
     <string name="producer_order_videos_first">Videos first</string>
-    <string name="producer_order_videos_first_description">All videos, then all photos. If the receiving phone is almost full, fewer items fit.</string>
-    <string name="producer_order_note">Photos and videos you share to MediaSync always go first. The receiving phone and Google Photos sort everything by date anyway.</string>
+    <string name="producer_order_videos_first_description">All videos, then all photos. If the receiving device is almost full, fewer items fit.</string>
+    <string name="producer_order_note">Photos and videos you share to MediaSync always go first. The receiving device sorts everything by date anyway.</string>
     <plurals name="producer_withheld_title">
         <item quantity="one">%1$d photo or video isn't sent</item>
         <item quantity="other">%1$d photos and videos aren't sent</item>
@@ -124,17 +124,17 @@
     <string name="producer_turbo_title">Turbo transfer</string>
     <!-- "4.3 GB waiting: try Turbo transfer" -->
     <string name="producer_turbo_suggestion_title">%1$s waiting: try Turbo transfer</string>
-    <string name="producer_turbo_body">Sends straight to %1$s over a direct Wi-Fi link, without the router. Faster for big backlogs. Keep the two phones close together.</string>
-    <string name="producer_turbo_computer_wifi">Your computer leaves its Wi-Fi during Turbo. Ethernet is unaffected.</string>
+    <string name="producer_turbo_body">Sends straight to %1$s over a direct Wi-Fi link, without the router. Faster for big backlogs. Keep the two devices close together.</string>
+    <string name="producer_turbo_computer_wifi">This computer leaves its Wi-Fi during Turbo. Ethernet is unaffected.</string>
     <string name="producer_turbo_start">Start Turbo</string>
     <string name="producer_turbo_battery_low">The battery is low: plug this phone in, as Turbo uses more power.</string>
     <string name="producer_turbo_location_off">Turn on location first: before Android 13, direct Wi-Fi links need it. MediaSync doesn't use your location.</string>
     <string name="producer_turbo_location_settings">Location settings</string>
     <string name="producer_turbo_declined">Turbo needs permission to connect to nearby devices (location, before Android 13). Allow it in MediaSync's settings.</string>
     <string name="producer_turbo_setting_up_title">Setting up Turbo with %1$s…</string>
-    <string name="producer_turbo_setting_up_body">Linking the two phones directly. This takes a few seconds.</string>
+    <string name="producer_turbo_setting_up_body">Linking the two devices directly. This takes a few seconds.</string>
     <string name="producer_turbo_looking_title">Looking for %1$s nearby…</string>
-    <string name="producer_turbo_looking_body">%1$s isn't on this Wi-Fi. On %1$s, open MediaSync and tap Turbo receive. Keep the two phones close together.</string>
+    <string name="producer_turbo_looking_body">%1$s isn't on this Wi-Fi. On %1$s, open MediaSync and choose Turbo receive. Keep the two devices close together.</string>
     <string name="producer_turbo_sending_title">Sending to %1$s over Turbo</string>
     <string name="producer_internet_sending_title">Sending to %1$s over the internet</string>
     <string name="producer_mobile_data_cap_title">Monthly mobile data limit</string>
@@ -145,7 +145,7 @@
     <string name="producer_mobile_data_cap_option_none">No limit</string>
     <string name="producer_mobile_data_cap_cancel">Cancel</string>
     <string name="producer_relay_videos_title">Send videos through the relay</string>
-    <string name="producer_relay_videos_body">When the phones can't connect directly, Cloudflare's relay carries what's sent. Off: videos wait for Wi-Fi or a direct connection, to spare the free allowance.</string>
+    <string name="producer_relay_videos_body">When the devices can't connect directly, Cloudflare's relay carries what's sent. Off: videos wait for Wi-Fi or a direct connection, to spare the free allowance.</string>
     <plurals name="producer_held_back_title">
         <item quantity="one">%1$d video waits for Wi-Fi</item>
         <item quantity="other">%1$d videos wait for Wi-Fi</item>
@@ -153,17 +153,17 @@
     <string name="producer_held_back_body">Through the relay, only photos went, to spare its free allowance. Videos go over Wi-Fi or a direct connection, or turn on Send videos through the relay.</string>
     <string name="producer_mobile_data_title">Sync over mobile data</string>
     <string name="producer_mobile_data_body">Away from Wi-Fi, photos and videos go to %1$s over the internet. Off: only over Wi-Fi networks, to spare your data plan.</string>
-    <string name="producer_failure_turbo_unreachable">%1$s wasn't found, on this Wi-Fi or directly. On %1$s, open MediaSync and tap Turbo receive, then try again here.</string>
-    <string name="producer_failure_turbo_not_set_up">%1$s isn't on this Wi-Fi. For Turbo away from a shared Wi-Fi, the two phones need to sync once on the same Wi-Fi first.</string>
+    <string name="producer_failure_turbo_unreachable">%1$s wasn't found, on this Wi-Fi or directly. On %1$s, open MediaSync and choose Turbo receive, then try again here.</string>
+    <string name="producer_failure_turbo_not_set_up">%1$s isn't on this Wi-Fi. For Turbo away from a shared Wi-Fi, the two devices need to sync once on the same Wi-Fi first.</string>
     <string name="producer_turbo_problem_title">Turbo wasn't used</string>
     <string name="producer_turbo_problem_unsupported">%1$s can't do Turbo transfer: it has no Wi-Fi Direct. Everything went over Wi-Fi instead.</string>
     <string name="producer_turbo_problem_not_allowed">Turbo needs your OK on %1$s: open MediaSync there and allow it to connect to nearby devices. Then try again. Meanwhile, everything went over Wi-Fi.</string>
-    <string name="producer_turbo_problem_no_link">The direct link to %1$s didn't connect, so everything went over Wi-Fi. Keep the phones close together and try again.</string>
+    <string name="producer_turbo_problem_no_link">The direct link to %1$s didn't connect, so everything went over Wi-Fi. Keep the devices close together and try again.</string>
     <string name="producer_turbo_problem_dropped">The direct link to %1$s dropped, so the rest went over Wi-Fi.</string>
 
     <string name="producer_folders_title">Folders to send</string>
     <string name="producer_folders_done">Done</string>
-    <string name="producer_folders_intro">Photos and videos in these folders are sent to your receiving phone. Turning a folder off doesn't remove what it already received.</string>
+    <string name="producer_folders_intro">Photos and videos in these folders are sent to your receiving device. Turning a folder off doesn't remove what it already received.</string>
     <string name="producer_folders_preset_camera">Camera only</string>
     <string name="producer_folders_preset_camera_screenshots">Camera + screenshots</string>
     <string name="producer_folders_preset_everything">All folders</string>
@@ -181,7 +181,7 @@
     <string name="producer_range_note_from">Sent: photos and videos taken on %1$s or later.</string>
     <string name="producer_range_note_until">Sent: photos and videos taken on %1$s or earlier. Anything taken later isn't sent, new photos included.</string>
     <string name="producer_range_note_between">Sent: photos and videos taken from %1$s through %2$s, both days included. Anything taken later isn't sent, new photos included.</string>
-    <string name="producer_range_backup_note">What's outside these days isn't backed up through MediaSync. What was already sent stays on the receiving phone.</string>
+    <string name="producer_range_backup_note">What's outside these days isn't backed up through MediaSync. What was already sent stays on the receiving device.</string>
     <string name="producer_sources_from">%1$s, from %2$s</string>
     <string name="producer_sources_until">%1$s, until %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>
@@ -202,6 +202,7 @@
     <!-- Switches to the list of what the user chose not to sync; "Left out · 3". -->
     <string name="producer_waiting_left_out">Left out · %1$d</string>
     <string name="producer_waiting_to_sync_hint">The next sync sends these. Touch and hold the ones not to sync.</string>
+    <string name="producer_waiting_to_sync_hint_computer">The next sync sends these. Click and hold the ones not to sync.</string>
     <string name="producer_waiting_left_out_hint">You chose not to sync these: they stay on this phone only. Touch and hold the ones to sync after all.</string>
     <string name="producer_waiting_to_sync_empty">Nothing new to sync.</string>
     <string name="producer_waiting_left_out_empty">Nothing is left out. Photos and videos you choose not to sync show here.</string>
@@ -260,15 +261,14 @@
     <string name="producer_next_sync_computer">Next sync %1$s, while plugged in.</string>
     <string name="producer_sync_while_charging_computer">Syncs whenever this computer is plugged in and has new photos.</string>
     <string name="producer_sync_manual_computer">Syncs only when you choose Sync now.</string>
-    <string name="producer_keep_open_hint_computer">Sync now reaches %1$s while MediaSync is open on it, or during its scheduled sync.</string>
     <string name="producer_details_intro_computer">Photos and videos carry details: where they were taken, which camera took them, captions. Choose what this computer sends to %1$s.</string>
     <string name="producer_details_intro_unpaired_computer">Photos and videos carry details: where they were taken, which camera took them, captions. Choose what this computer sends.</string>
     <string name="producer_details_keep_all_description_computer">Photos and videos arrive exactly as they are on this computer.</string>
     <string name="producer_details_remove_all_description_computer">Location, camera, captions, album and favorite are removed. The date, orientation and colours stay.</string>
     <string name="producer_order_videos_first_description_computer">All videos, then all photos. If the receiving device is almost full, fewer items fit.</string>
-    <string name="producer_order_note_computer">The receiving device and Google Photos sort everything by date anyway.</string>
+    <string name="producer_order_note_computer">The receiving device sorts everything by date anyway.</string>
     <string name="producer_range_backup_note_computer">What's outside these days isn't backed up through MediaSync. What was already sent stays on the receiving device.</string>
-    <string name="producer_waiting_left_out_hint_computer">You chose not to sync these: they stay on this computer only. Touch and hold the ones to sync after all.</string>
+    <string name="producer_waiting_left_out_hint_computer">You chose not to sync these: they stay on this computer only. Click and hold the ones to sync after all.</string>
     <string name="producer_waiting_no_viewer_computer">No program on this computer can open it.</string>
 
     <!-- Dropping photos and videos on the window (MediaDropTarget). -->

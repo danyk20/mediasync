@@ -2,8 +2,8 @@
 <resources>
     <string name="producer_home_title">Tento telefon odesílá</string>
     <string name="producer_status_not_paired_title">Zatím nespárováno</string>
-    <string name="producer_status_not_paired_body">Na přijímajícím telefonu otevřete MediaSync a klepněte na Přidat odesílající telefon. Pak naskenujte kód, který zobrazí.</string>
-    <string name="producer_pair">Spárovat s přijímajícím telefonem</string>
+    <string name="producer_status_not_paired_body">Na přijímajícím zařízení otevřete MediaSync a vyberte Přidat odesílající zařízení. Pak naskenujte kód, který zobrazí.</string>
+    <string name="producer_pair">Spárovat s přijímajícím zařízením</string>
 
     <string name="producer_access_title">Povolte přístup k fotkám</string>
     <string name="producer_access_body">MediaSync odesílá vaše fotky a videa do %1$s. Potřebuje přístup ke všem a k místům, kde byly pořízeny, aby polohy zůstaly v záloze.</string>
@@ -24,29 +24,29 @@
         <item quantity="other">%1$d nových fotek a videí</item>
     </plurals>
     <plurals name="producer_status_pending_body">
-        <item quantity="one">Klepnutím na Synchronizovat teď to odešlete na %1$s.</item>
+        <item quantity="one">Výběrem Synchronizovat teď to odešlete na %1$s.</item>
         <item quantity="few">Klepnutím na Synchronizovat teď je odešlete na %1$s.</item>
         <item quantity="many">Klepnutím na Synchronizovat teď je odešlete na %1$s.</item>
-        <item quantity="other">Klepnutím na Synchronizovat teď je odešlete na %1$s.</item>
+        <item quantity="other">Výběrem Synchronizovat teď je odešlete na %1$s.</item>
     </plurals>
     <string name="producer_status_connecting_title">Hledám %1$s…</string>
-    <string name="producer_status_connecting_body">Oba telefony musí být na stejné Wi-Fi a MediaSync musí být otevřený.</string>
+    <string name="producer_status_connecting_body">Obě zařízení musí být na stejné síti a MediaSync musí být otevřený.</string>
     <string name="producer_status_sending_title">Odesílám na %1$s</string>
     <string name="producer_status_sending_preparing">Připravuji…</string>
     <string name="producer_status_sending_body">%1$d z %2$d · %3$s z %4$s</string>
 
     <string name="producer_status_failed_title">Synchronizace nebyla dokončena</string>
-    <string name="producer_failure_unreachable">Nepodařilo se najít %1$s. Zkontrolujte, zda jsou oba telefony na stejné Wi-Fi a zda je na %1$s otevřený MediaSync.</string>
+    <string name="producer_failure_unreachable">Nepodařilo se najít %1$s. Zkontrolujte, zda jsou obě zařízení na stejné síti a zda je na %1$s otevřený MediaSync.</string>
     <string name="producer_failure_unreachable_internet">Nepodařilo se spojit s %1$s, přes Wi-Fi ani internet. Otevřete na něm MediaSync, nebo počkejte na jeho naplánovanou synchronizaci.</string>
     <string name="producer_failure_connection_lost">Spojení s %1$s se přerušilo. Nic se neztratilo: příští synchronizace naváže tam, kde tato skončila.</string>
     <string name="producer_failure_not_allowed">%1$s tento telefon už nepozná: byl tam odstraněn. Zrušte zde párování a pak je spárujte znovu.</string>
-    <string name="producer_receiving_phone_title">Přijímající telefon</string>
+    <string name="producer_receiving_phone_title">Přijímající zařízení</string>
     <string name="producer_unpair">Zrušit párování</string>
     <string name="producer_unpair_title">Zrušit párování s %1$s?</string>
-    <string name="producer_unpair_body">Tento telefon přestane odesílat na %1$s. Pak ho můžete spárovat s jiným přijímajícím telefonem, nebo znovu s tímto. Fotky a videa, která už byla odeslána, zůstanou na %1$s.</string>
+    <string name="producer_unpair_body">Tento telefon přestane odesílat na %1$s. Pak ho můžete spárovat s jiným přijímajícím zařízením, nebo znovu s tímto. Fotky a videa, která už byla odeslána, zůstanou na %1$s.</string>
     <string name="producer_cancel">Zrušit</string>
     <string name="producer_ok">OK</string>
-    <string name="producer_failure_incompatible">%1$s má jinou verzi MediaSync. Aktualizujte aplikaci na obou telefonech.</string>
+    <string name="producer_failure_incompatible">%1$s má jinou verzi MediaSync. Aktualizujte aplikaci na obou zařízeních.</string>
 
     <string name="producer_missed_title">Synchronizace naplánovaná na %1$s neproběhla</string>
     <string name="producer_missed_no_wifi">Tento telefon nebyl připojen k Wi-Fi. Zkusí to znovu při nabíjení.</string>
@@ -66,7 +66,7 @@
 
     <string name="producer_location_missing">Polohy nebudou součástí vašich fotek, dokud nepovolíte MediaSync je číst.</string>
     <string name="producer_location_grant">Zachovat polohy</string>
-    <string name="producer_keep_open_hint">Synchronizovat teď dosáhne na %1$s, když je na něm otevřený MediaSync, nebo během jeho naplánované synchronizace.</string>
+    <string name="producer_keep_open_hint">Synchronizovat teď dosáhne na %1$s, když je na něm otevřený nebo spuštěný MediaSync, nebo během jeho naplánované synchronizace.</string>
     <string name="producer_next_sync">Příští synchronizace %1$s, při nabíjení.</string>
     <string name="producer_sync_while_charging">Synchronizuje se vždy, když se tento telefon nabíjí a má nové fotky.</string>
     <string name="producer_sync_manual">Synchronizuje se jen po klepnutí na Synchronizovat teď.</string>
@@ -106,8 +106,8 @@
     <string name="producer_order_photos_first">Nejdřív fotky</string>
     <string name="producer_order_photos_first_description">Všechny fotky, pak všechna videa, v každé skupině nejnovější první.</string>
     <string name="producer_order_videos_first">Nejdřív videa</string>
-    <string name="producer_order_videos_first_description">Všechna videa, pak všechny fotky. Pokud je přijímající telefon skoro plný, vejde se méně položek.</string>
-    <string name="producer_order_note">Fotky a videa, které sdílíte do MediaSync, jdou vždy první. Přijímající telefon a Google Fotky stejně všechno řadí podle data.</string>
+    <string name="producer_order_videos_first_description">Všechna videa, pak všechny fotky. Pokud je přijímající zařízení skoro plné, vejde se méně položek.</string>
+    <string name="producer_order_note">Fotky a videa, které sdílíte do MediaSync, jdou vždy první. Přijímající zařízení stejně všechno řadí podle data.</string>
     <plurals name="producer_withheld_title">
         <item quantity="one">%1$d fotka nebo video se neodešle</item>
         <item quantity="few">%1$d fotky nebo videa se neodešlou</item>
@@ -118,16 +118,16 @@
 
     <string name="producer_turbo_title">Přenos Turbo</string>
     <string name="producer_turbo_suggestion_title">%1$s čeká: zkuste přenos Turbo</string>
-    <string name="producer_turbo_body">Odešle přímo na %1$s přes přímé Wi-Fi spojení, bez routeru. Rychlejší pro velké množství. Držte oba telefony blízko u sebe.</string>
+    <string name="producer_turbo_body">Odešle přímo na %1$s přes přímé Wi-Fi spojení, bez routeru. Rychlejší pro velké množství. Držte obě zařízení blízko u sebe.</string>
     <string name="producer_turbo_start">Spustit Turbo</string>
     <string name="producer_turbo_battery_low">Baterie je slabá: připojte tento telefon k nabíječce, protože Turbo spotřebovává víc energie.</string>
     <string name="producer_turbo_location_off">Nejdřív zapněte polohu: před Androidem 13 ji přímé Wi-Fi spojení vyžaduje. MediaSync vaši polohu nepoužívá.</string>
     <string name="producer_turbo_location_settings">Nastavení polohy</string>
     <string name="producer_turbo_declined">Turbo potřebuje povolení připojovat se k okolním zařízením (poloha, před Androidem 13). Povolte to v nastavení MediaSync.</string>
     <string name="producer_turbo_setting_up_title">Nastavuji Turbo s %1$s…</string>
-    <string name="producer_turbo_setting_up_body">Přímo propojujeme oba telefony. Trvá to několik sekund.</string>
+    <string name="producer_turbo_setting_up_body">Přímo propojujeme obě zařízení. Trvá to několik sekund.</string>
     <string name="producer_turbo_looking_title">Hledám %1$s poblíž…</string>
-    <string name="producer_turbo_looking_body">%1$s není na této Wi-Fi. Na %1$s otevřete MediaSync a klepněte na Příjem Turbo. Držte oba telefony blízko u sebe.</string>
+    <string name="producer_turbo_looking_body">%1$s není na této Wi-Fi. Na %1$s otevřete MediaSync a vyberte Příjem Turbo. Držte obě zařízení blízko u sebe.</string>
     <string name="producer_turbo_sending_title">Odesílám na %1$s přes Turbo</string>
     <string name="producer_internet_sending_title">Odesílám na %1$s přes internet</string>
     <string name="producer_mobile_data_cap_title">Měsíční limit mobilních dat</string>
@@ -138,7 +138,7 @@
     <string name="producer_mobile_data_cap_option_none">Bez limitu</string>
     <string name="producer_mobile_data_cap_cancel">Zrušit</string>
     <string name="producer_relay_videos_title">Odesílat videa přes relé</string>
-    <string name="producer_relay_videos_body">Když se telefony nemohou připojit přímo, odesílané přenáší relé Cloudflare. Vypnuto: videa čekají na Wi-Fi nebo přímé spojení, aby se ušetřil bezplatný limit.</string>
+    <string name="producer_relay_videos_body">Když se zařízení nemohou připojit přímo, přenáší relé Cloudflare to, co se odesílá. Vypnuto: videa čekají na Wi-Fi nebo přímé připojení, aby se šetřil bezplatný limit.</string>
     <plurals name="producer_held_back_title">
         <item quantity="one">%1$d video čeká na Wi-Fi</item>
         <item quantity="few">%1$d videa čekají na Wi-Fi</item>
@@ -148,17 +148,17 @@
     <string name="producer_held_back_body">Přes relé šly jen fotky, aby se ušetřil bezplatný limit. Videa jdou přes Wi-Fi nebo přímé spojení, nebo zapněte Odesílat videa přes relé.</string>
     <string name="producer_mobile_data_title">Synchronizace přes mobilní data</string>
     <string name="producer_mobile_data_body">Mimo Wi-Fi jdou fotky a videa na %1$s přes internet. Vypnuto: jen přes Wi-Fi sítě, aby se ušetřil váš datový tarif.</string>
-    <string name="producer_failure_turbo_unreachable">%1$s nebyl nalezen, ani na této Wi-Fi, ani přímo. Na %1$s otevřete MediaSync a klepněte na Příjem Turbo, pak to zkuste znovu zde.</string>
-    <string name="producer_failure_turbo_not_set_up">%1$s není na této Wi-Fi. Aby fungovalo Turbo mimo sdílenou Wi-Fi, musí se oba telefony nejdřív jednou synchronizovat na stejné Wi-Fi.</string>
+    <string name="producer_failure_turbo_unreachable">%1$s nebyl nalezen, ani na této Wi-Fi, ani přímo. Na %1$s otevřete MediaSync a vyberte Příjem Turbo, pak to zkuste znovu zde.</string>
+    <string name="producer_failure_turbo_not_set_up">%1$s není na této Wi-Fi. Aby fungovalo Turbo mimo sdílenou Wi-Fi, musí se obě zařízení nejdřív jednou synchronizovat na stejné Wi-Fi.</string>
     <string name="producer_turbo_problem_title">Turbo se nepoužilo</string>
     <string name="producer_turbo_problem_unsupported">%1$s neumí přenos Turbo: nemá Wi-Fi Direct. Vše místo toho šlo přes Wi-Fi.</string>
     <string name="producer_turbo_problem_not_allowed">Turbo potřebuje váš souhlas na %1$s: otevřete tam MediaSync a povolte mu připojování k okolním zařízením. Pak to zkuste znovu. Mezitím vše šlo přes Wi-Fi.</string>
-    <string name="producer_turbo_problem_no_link">Přímé spojení s %1$s se nepodařilo, takže vše šlo přes Wi-Fi. Držte telefony blízko u sebe a zkuste to znovu.</string>
+    <string name="producer_turbo_problem_no_link">Přímé spojení s %1$s se nepodařilo, takže vše šlo přes Wi-Fi. Držte zařízení blízko u sebe a zkuste to znovu.</string>
     <string name="producer_turbo_problem_dropped">Přímé spojení s %1$s se přerušilo, takže zbytek šel přes Wi-Fi.</string>
 
     <string name="producer_folders_title">Složky k odeslání</string>
     <string name="producer_folders_done">Hotovo</string>
-    <string name="producer_folders_intro">Fotky a videa v těchto složkách se odesílají do vašeho přijímajícího telefonu. Vypnutí složky neodstraní to, co už přijal.</string>
+    <string name="producer_folders_intro">Fotky a videa v těchto složkách se odesílají do vašeho přijímajícího zařízení. Vypnutí složky neodstraní to, co už přijalo.</string>
     <string name="producer_folders_preset_camera">Jen fotoaparát</string>
     <string name="producer_folders_preset_camera_screenshots">Fotoaparát + snímky obrazovky</string>
     <string name="producer_folders_preset_everything">Všechny složky</string>
@@ -176,7 +176,7 @@
     <string name="producer_range_note_from">Odesílají se fotky a videa pořízená %1$s nebo později.</string>
     <string name="producer_range_note_until">Odesílají se fotky a videa pořízená %1$s nebo dříve. Cokoli pořízeného později se neodešle, včetně nových fotek.</string>
     <string name="producer_range_note_between">Odesílají se fotky a videa pořízená od %1$s do %2$s, včetně obou dnů. Cokoli pořízeného později se neodešle, včetně nových fotek.</string>
-    <string name="producer_range_backup_note">Co je mimo tyto dny, se přes MediaSync nezálohuje. Co už bylo odesláno, zůstane na přijímajícím telefonu.</string>
+    <string name="producer_range_backup_note">Co je mimo tyto dny, se přes MediaSync nezálohuje. Co už bylo odesláno, zůstane na přijímajícím zařízení.</string>
     <string name="producer_sources_from">%1$s, od %2$s</string>
     <string name="producer_sources_until">%1$s, do %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>

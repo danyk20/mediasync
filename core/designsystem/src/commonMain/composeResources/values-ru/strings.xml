@@ -14,8 +14,8 @@
         <item quantity="other">Каждые %1$d дня в %2$s</item>
     </plurals>
     <string name="schedule_weekly">Каждый %1$s в %2$s</string>
-    <string name="schedule_while_charging">Когда телефон заряжается</string>
-    <string name="schedule_manual">Только когда вы нажмёте «Синхронизировать сейчас»</string>
+    <string name="schedule_while_charging">Всякий раз, когда заряжается или подключён</string>
+    <string name="schedule_manual">Только когда вы запустите «Синхронизировать сейчас»</string>
 
     <string name="moment_today">сегодня в %1$s</string>
     <string name="moment_tomorrow">завтра в %1$s</string>
@@ -28,7 +28,7 @@
     <string name="menu_diagnostics">Диагностика</string>
     <string name="reset_mediasync">Сбросить MediaSync</string>
     <string name="reset_title">Сбросить MediaSync?</string>
-    <string name="reset_body">Этот телефон забудет свою роль, сопряжённые телефоны, настройки и историю, и MediaSync начнёт работу заново, как после установки. Фото и видео останутся на месте. Настроенный вами Worker в Cloudflare останется в вашем аккаунте Cloudflare.</string>
+    <string name="reset_body">Этот телефон забудет свою роль, сопряжённые устройства, настройки и историю, и MediaSync начнёт работу заново, как после установки. Фото и видео останутся на месте. Настроенный вами Worker в Cloudflare останется в вашем аккаунте Cloudflare.</string>
     <string name="reset_confirm">Сбросить</string>
     <string name="reset_cancel">Отмена</string>
 
@@ -51,7 +51,7 @@
     <string name="speed_chart_now">Сейчас</string>
     <string name="speed_chart_average">Средняя</string>
     <string name="speed_chart_peak">Максимум</string>
-    <string name="speed_chart_hint">Проведите в сторону, чтобы увидеть более ранние данные. Нажмите на линию, чтобы увидеть скорость в этот момент.</string>
+    <string name="speed_chart_hint">Проведите в сторону, чтобы увидеть более ранние данные. Нажмите или щёлкните на линию, чтобы увидеть скорость в этот момент.</string>
     <string name="speed_chart_waiting">График появится через несколько секунд передачи.</string>
     <string name="speed_chart_summary">Скорость передачи за %1$s: сейчас %2$s, средняя %3$s, максимум %4$s.</string>
     <string name="speed_chart_minutes">%1$d мин</string>

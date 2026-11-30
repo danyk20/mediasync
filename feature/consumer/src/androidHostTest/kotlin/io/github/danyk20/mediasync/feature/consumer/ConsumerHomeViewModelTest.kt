@@ -321,7 +321,7 @@ class ConsumerHomeViewModelTest {
             }
         }
         composeRule.onNodeWithText("Anna's Pixel").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Add sending phone").performScrollTo().performClick()
+        composeRule.onNodeWithText("Add sending device").performScrollTo().performClick()
 
         added shouldBe true
     }

@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Измеряет, как быстро этот телефон может отправлять данные на %1$s, при открытом на нём MediaSync. Занимает около 10 секунд.</string>
     <string name="diagnostics_link_test_start">Проверить соединение</string>
     <string name="diagnostics_link_test_running">Проверка…</string>
-    <string name="diagnostics_link_test_failed">Не удалось связаться с %1$s. Откройте на нём MediaSync, в той же сети Wi-Fi, и попробуйте снова.</string>
+    <string name="diagnostics_link_test_failed">Не удалось связаться с %1$s. Откройте на нём MediaSync, в той же сети, и попробуйте снова.</string>
     <string name="diagnostics_link_test_one">Одно соединение: %1$s МБ/с</string>
     <string name="diagnostics_link_test_four">Четыре соединения: %1$s МБ/с</string>
     <string name="settings_animation_title">Анимация отправки</string>
@@ -37,7 +37,7 @@
     <string name="settings_log_size_invalid">Введите размер от 0,1 до 1024 МБ, например 0,5 или 20.</string>
     <string name="settings_log_size_save">Сохранить</string>
     <string name="settings_reset_title">Начать заново</string>
-    <string name="settings_reset_intro">Этот телефон забудет свою роль, сопряжённые телефоны, настройки и историю. Фото и видео останутся.</string>
+    <string name="settings_reset_intro">Этот телефон забудет свою роль, сопряжённые устройства, настройки и историю. Фото и видео останутся.</string>
     <string name="diagnostics_test_file">Тестовый файл</string>
     <string name="diagnostics_test_file_intro">Отправляет на %1$s файл выбранного размера, первым при следующей синхронизации, чтобы проверить скорость и соединение. %1$s только проверяет, что он дошёл в точности таким, каким был отправлен, и удаляет его: он никогда не появляется в галерее и не попадает в резервные копии.</string>
     <string name="diagnostics_test_file_received">Отправляющий телефон может прислать тестовый файл, чтобы проверить скорость и соединение. Этот телефон только проверяет, что он дошёл в точности таким, каким был отправлен, и удаляет его.</string>

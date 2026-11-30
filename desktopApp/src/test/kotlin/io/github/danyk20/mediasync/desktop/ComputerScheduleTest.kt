@@ -57,13 +57,14 @@ class ComputerScheduleTest {
     private companion object {
         const val WAIT_MILLIS = 5_000L
         const val COMPUTER_INTRO =
-            "Your sending phones sync with this computer at these times while they're charging. " +
-                "A phone that isn't charging then syncs as soon as it's plugged in."
-        const val COMPUTER_DESCRIPTION = "Phones sync as soon as they're charging and have new photos. " +
-            "This computer receives whenever MediaSync is running."
+            "Your sending devices sync with this computer at these times while they're charging or plugged in. " +
+                "One that isn't then syncs as soon as it's plugged in."
+        const val COMPUTER_DESCRIPTION =
+            "Sending devices sync as soon as they're charging or plugged in and have new photos. " +
+                "This computer receives whenever MediaSync is running."
         const val PHONE_DESCRIPTION =
-            "Phones sync as soon as they're charging and have new photos. This phone listens " +
+            "Sending devices sync as soon as they're charging or plugged in and have new photos. This phone listens " +
                 "while it's charging."
-        const val OPEN_HINT = "While MediaSync is open, your phones can sync with this computer at any time."
+        const val OPEN_HINT = "While MediaSync is open, your sending devices can sync with this computer at any time."
     }
 }

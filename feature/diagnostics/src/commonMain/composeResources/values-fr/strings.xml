@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Mesure la vitesse à laquelle ce téléphone peut envoyer vers %1$s, MediaSync étant ouvert dessus. Dure environ 10 secondes.</string>
     <string name="diagnostics_link_test_start">Tester la connexion</string>
     <string name="diagnostics_link_test_running">Test en cours…</string>
-    <string name="diagnostics_link_test_failed">Impossible de joindre %1$s. Ouvrez MediaSync dessus, sur le même Wi-Fi, puis réessayez.</string>
+    <string name="diagnostics_link_test_failed">Impossible de joindre %1$s. Ouvrez MediaSync dessus, sur le même réseau, puis réessayez.</string>
     <string name="diagnostics_link_test_one">Une connexion : %1$s Mo/s</string>
     <string name="diagnostics_link_test_four">Quatre connexions : %1$s Mo/s</string>
     <string name="settings_animation_title">Animation d'envoi</string>
@@ -37,7 +37,7 @@
     <string name="settings_log_size_invalid">Saisissez une taille de 0,1 à 1024 Mo, par exemple 0,5 ou 20.</string>
     <string name="settings_log_size_save">Enregistrer</string>
     <string name="settings_reset_title">Repartir de zéro</string>
-    <string name="settings_reset_intro">Ce téléphone oublie son rôle, ses téléphones associés, ses réglages et son historique. Les photos et vidéos restent.</string>
+    <string name="settings_reset_intro">Ce téléphone oublie son rôle, ses appareils associés, ses réglages et son historique. Les photos et vidéos restent.</string>
     <string name="diagnostics_test_file">Fichier de test</string>
     <string name="diagnostics_test_file_intro">Envoie à %1$s un fichier de la taille que vous choisissez, en premier lors de la prochaine synchronisation, pour tester la vitesse et la connexion. %1$s vérifie seulement qu'il est arrivé exactement tel qu'envoyé, puis le supprime : il n'apparaît jamais dans la galerie et n'est jamais sauvegardé.</string>
     <string name="diagnostics_test_file_received">Un téléphone qui envoie peut envoyer un fichier de test pour tester la vitesse et la connexion. Ce téléphone vérifie seulement qu'il est arrivé exactement tel qu'envoyé, puis le supprime.</string>

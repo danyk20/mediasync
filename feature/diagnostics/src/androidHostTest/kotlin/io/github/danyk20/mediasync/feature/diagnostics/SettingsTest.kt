@@ -265,10 +265,10 @@ class SettingsTest {
                 "When it's full, the oldest entries make room for new ones.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText(
-            "MediaSync starts hidden in the tray, so your phones can always send to this computer.",
+            "MediaSync starts hidden in the tray, so your sending devices can always reach this computer.",
         ).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(
-            "This phone forgets its role, paired phones, settings and history. " +
+            "This phone forgets its role, paired devices, settings and history. " +
                 "Photos and videos stay.",
         ).performScrollTo().assertIsDisplayed()
     }

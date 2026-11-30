@@ -113,7 +113,7 @@ class SyncScheduleTest {
         composeRule.onNodeWithText("From 3:00 AM").assertIsDisplayed()
 
         composeRule.onNodeWithText("2 hours").performClick()
-        composeRule.onNodeWithText("Whenever charging").performClick()
+        composeRule.onNodeWithText("Whenever charging or plugged in").performClick()
         composeRule.onNodeWithText("Done").performClick()
 
         events shouldBe listOf("hours 2", "choose WHILE_CHARGING", "done")

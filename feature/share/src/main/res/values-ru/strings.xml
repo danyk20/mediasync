@@ -16,6 +16,6 @@
         <item quantity="other">Не удалось прочитать %1$d, поэтому они не отправлены.</item>
     </plurals>
     <string name="share_nothing">Здесь нечего отправить.</string>
-    <string name="share_receiving_phone">ваш принимающий телефон</string>
+    <string name="share_receiving_phone">ваше принимающее устройство</string>
     <string name="share_ok">OK</string>
 </resources>

@@ -12,8 +12,8 @@
         <item quantity="other">A cada %1$d dias às %2$s</item>
     </plurals>
     <string name="schedule_weekly">A cada %1$s às %2$s</string>
-    <string name="schedule_while_charging">Sempre que estiver carregando</string>
-    <string name="schedule_manual">Só quando você tocar em Sincronizar agora</string>
+    <string name="schedule_while_charging">Sempre que estiver carregando ou conectado</string>
+    <string name="schedule_manual">Só quando você iniciar o Sincronizar agora</string>
 
     <string name="moment_today">hoje às %1$s</string>
     <string name="moment_tomorrow">amanhã às %1$s</string>
@@ -26,7 +26,7 @@
     <string name="menu_diagnostics">Diagnóstico</string>
     <string name="reset_mediasync">Redefinir MediaSync</string>
     <string name="reset_title">Redefinir MediaSync?</string>
-    <string name="reset_body">Este telefone esquece a função dele, os telefones pareados, as configurações e o histórico, e o MediaSync recomeça como se tivesse acabado de ser instalado. As fotos e os vídeos continuam onde estão. Um Worker da Cloudflare que você configurou continua na sua conta da Cloudflare.</string>
+    <string name="reset_body">Este telefone esquece a função dele, os dispositivos pareados, as configurações e o histórico, e o MediaSync recomeça como se tivesse acabado de ser instalado. As fotos e os vídeos continuam onde estão. Um Worker da Cloudflare que você configurou continua na sua conta da Cloudflare.</string>
     <string name="reset_confirm">Redefinir</string>
     <string name="reset_cancel">Cancelar</string>
 
@@ -49,7 +49,7 @@
     <string name="speed_chart_now">Agora</string>
     <string name="speed_chart_average">Média</string>
     <string name="speed_chart_peak">Pico</string>
-    <string name="speed_chart_hint">Arraste para os lados para ver o passado. Toque na linha para ver a velocidade naquele momento.</string>
+    <string name="speed_chart_hint">Arraste para os lados para ver o passado. Toque na linha ou clique nela para ver a velocidade naquele momento.</string>
     <string name="speed_chart_waiting">O gráfico começa depois de alguns segundos de transferência.</string>
     <string name="speed_chart_summary">Velocidade da transferência em %1$s: agora %2$s, média %3$s, pico %4$s.</string>
     <string name="speed_chart_minutes">%1$d min</string>

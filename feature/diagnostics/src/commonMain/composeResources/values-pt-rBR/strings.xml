@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Mede a velocidade com que este telefone consegue enviar para %1$s, com o MediaSync aberto nele. Leva cerca de 10 segundos.</string>
     <string name="diagnostics_link_test_start">Testar a conexão</string>
     <string name="diagnostics_link_test_running">Testando…</string>
-    <string name="diagnostics_link_test_failed">Não foi possível acessar %1$s. Abra o MediaSync nele, na mesma rede Wi-Fi, e tente de novo.</string>
+    <string name="diagnostics_link_test_failed">Não foi possível acessar %1$s. Abra o MediaSync nele, na mesma rede, e tente de novo.</string>
     <string name="diagnostics_link_test_one">Uma conexão: %1$s MB/s</string>
     <string name="diagnostics_link_test_four">Quatro conexões: %1$s MB/s</string>
     <string name="settings_animation_title">Animação de envio</string>
@@ -37,7 +37,7 @@
     <string name="settings_log_size_invalid">Digite um tamanho de 0,1 a 1024 MB, como 0,5 ou 20.</string>
     <string name="settings_log_size_save">Salvar</string>
     <string name="settings_reset_title">Começar de novo</string>
-    <string name="settings_reset_intro">Este telefone esquece a função dele, os telefones pareados, as configurações e o histórico. As fotos e os vídeos continuam.</string>
+    <string name="settings_reset_intro">Este telefone esquece a função dele, os dispositivos pareados, as configurações e o histórico. As fotos e os vídeos continuam.</string>
     <string name="diagnostics_test_file">Arquivo de teste</string>
     <string name="diagnostics_test_file_intro">Envia para %1$s um arquivo do tamanho que você escolher, primeiro na próxima sincronização, para testar a velocidade e a conexão. %1$s só confere se ele chegou exatamente como foi enviado e depois o apaga: ele nunca aparece na galeria e nunca entra em backup.</string>
     <string name="diagnostics_test_file_received">Um celular que envia pode mandar um arquivo de teste para testar a velocidade e a conexão. Este celular só confere se ele chegou exatamente como foi enviado e depois o apaga.</string>

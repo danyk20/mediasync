@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Měří, jak rychle může tento telefon odesílat na %1$s, když je na něm otevřený MediaSync. Trvá asi 10 sekund.</string>
     <string name="diagnostics_link_test_start">Otestovat spojení</string>
     <string name="diagnostics_link_test_running">Testuji…</string>
-    <string name="diagnostics_link_test_failed">Na %1$s nelze dosáhnout. Otevřete na něm MediaSync, na stejné Wi-Fi, a zkuste to znovu.</string>
+    <string name="diagnostics_link_test_failed">Na %1$s nelze dosáhnout. Otevřete na něm MediaSync, na stejné síti, a zkuste to znovu.</string>
     <string name="diagnostics_link_test_one">Jedno spojení: %1$s MB/s</string>
     <string name="diagnostics_link_test_four">Čtyři spojení: %1$s MB/s</string>
     <string name="settings_animation_title">Animace odesílání</string>
@@ -37,7 +37,7 @@
     <string name="settings_log_size_invalid">Zadejte velikost od 0,1 do 1024 MB, například 0,5 nebo 20.</string>
     <string name="settings_log_size_save">Uložit</string>
     <string name="settings_reset_title">Začít znovu</string>
-    <string name="settings_reset_intro">Tento telefon zapomene svou roli, spárované telefony, nastavení a historii. Fotky a videa zůstanou.</string>
+    <string name="settings_reset_intro">Tento telefon zapomene svou roli, spárovaná zařízení, nastavení a historii. Fotky a videa zůstanou.</string>
     <string name="diagnostics_test_file">Testovací soubor</string>
     <string name="diagnostics_test_file_intro">Odešle na %1$s soubor zvolené velikosti, jako první při příští synchronizaci, aby otestoval rychlost a spojení. %1$s jen ověří, že dorazil přesně tak, jak byl odeslán, a pak ho smaže: nikdy se neobjeví v galerii a nikdy se nezálohuje.</string>
     <string name="diagnostics_test_file_received">Odesílající telefon může poslat testovací soubor, aby otestoval rychlost a spojení. Tento telefon jen ověří, že dorazil přesně tak, jak byl odeslán, a pak ho smaže.</string>
