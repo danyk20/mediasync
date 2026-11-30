@@ -13,6 +13,11 @@ struct DeviceIdentity {
     /// The identity's private key, to sign requests with.
     let privateKey: SecKey
 
+    /// This phone's device id: the SHA-256 of [certificate].
+    var deviceId: Data {
+        deviceIdOf(certificate: certificate)
+    }
+
     enum Failure: Error, Equatable {
         /// No identity is saved yet: the app makes one at launch, so this means the launch did not finish.
         case notSaved
