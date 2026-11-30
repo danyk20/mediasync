@@ -150,6 +150,7 @@ class DesktopSenderTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
 
         device.syncNow(turbo = true)

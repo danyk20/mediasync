@@ -63,6 +63,7 @@ import io.github.danyk20.mediasync.sync.android.LeftOutItems
 import io.github.danyk20.mediasync.sync.android.LeftOutList
 import io.github.danyk20.mediasync.sync.android.LinkScreen
 import io.github.danyk20.mediasync.sync.android.PeerBook
+import io.github.danyk20.mediasync.sync.android.PersistentTestFiles
 import io.github.danyk20.mediasync.sync.android.ProducerSync
 import io.github.danyk20.mediasync.sync.android.ServiceDiscovery
 import io.github.danyk20.mediasync.sync.android.SyncRecorder
@@ -445,6 +446,7 @@ interface DesktopModule {
             history: SyncRecorder,
             conditions: DeviceConditions,
             @ApplicationScope scope: CoroutineScope,
+            testFiles: PersistentTestFiles,
         ): ProducerSync = ProducerSync(
             peers,
             ledger,
@@ -456,6 +458,7 @@ interface DesktopModule {
             conditions,
             scope,
             io.github.danyk20.mediasync.sync.android.TurboReceiveSearch(),
+            testFiles,
         )
 
         @Provides
@@ -469,6 +472,7 @@ interface DesktopModule {
             device: DeviceInfo,
             network: Connectivity,
             @ApplicationScope scope: CoroutineScope,
+            testFiles: PersistentTestFiles,
         ): ConsumerReceiver = ConsumerReceiver(
             identity,
             peers,
@@ -478,6 +482,15 @@ interface DesktopModule {
             network,
             scope,
             ConsumerReceiver.PREFERRED_PORT,
+            testFiles = testFiles,
+        )
+
+        /** The test file, kept under the app's data folder; the sending and the receiving side share it. */
+        @Provides
+        @SingleIn(AppScope::class)
+        fun providePersistentTestFiles(paths: AppPaths): PersistentTestFiles = PersistentTestFiles(
+            PropertiesTestFileValues(paths.testFile),
+            paths.testFiles.toFile(),
         )
     }
 }

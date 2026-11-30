@@ -22,12 +22,12 @@ import io.github.danyk20.mediasync.feature.diagnostics.DiagnosticsDevice
 import io.github.danyk20.mediasync.feature.diagnostics.Release
 import io.github.danyk20.mediasync.feature.diagnostics.Releases
 import io.github.danyk20.mediasync.sync.android.Fact
+import io.github.danyk20.mediasync.sync.android.PersistentTestFiles
 import io.github.danyk20.mediasync.sync.android.TestFileState
 import io.github.danyk20.mediasync.sync.android.WakeUpStatus
 import java.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -93,8 +93,12 @@ class DesktopBackupDevice(
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)
 @Inject
-class DesktopDiagnosticsDevice(private val paths: AppPaths, private val log: FileDiagnosticLog) : DiagnosticsDevice {
-    override val testFile: StateFlow<TestFileState> = MutableStateFlow(TestFileState())
+class DesktopDiagnosticsDevice(
+    private val paths: AppPaths,
+    private val log: FileDiagnosticLog,
+    private val testFiles: PersistentTestFiles,
+) : DiagnosticsDevice {
+    override val testFile: StateFlow<TestFileState> = testFiles.state
 
     override suspend fun facts(): List<Fact> = listOf(
         Fact("System", "${System.getProperty("os.name")} ${System.getProperty("os.version")}"),
@@ -111,9 +115,9 @@ class DesktopDiagnosticsDevice(private val paths: AppPaths, private val log: Fil
 
     override suspend fun clear() = withContext(Dispatchers.IO) { log.clear() }
 
-    override fun addTestFile(bytes: Long) = Unit
+    override fun addTestFile(bytes: Long) = testFiles.add(bytes)
 
-    override fun removeTestFile() = Unit
+    override fun removeTestFile() = testFiles.remove()
 }
 
 /** [Releases] on a computer: this copy's version; looking for newer ones comes with the installers. */

@@ -10,6 +10,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.github.danyk20.mediasync.core.model.SyncSchedule
 import io.github.danyk20.mediasync.feature.producer.ProducerDevice
+import io.github.danyk20.mediasync.sync.android.PersistentTestFiles
 import io.github.danyk20.mediasync.sync.android.ProducerSync
 import io.github.danyk20.mediasync.sync.android.SyncRecord
 import io.github.danyk20.mediasync.sync.android.SyncRecorder
@@ -30,7 +31,7 @@ import kotlinx.coroutines.flow.flowOf
  * a photo's location is whatever the file holds), *Sync now* runs [ProducerSync], and folders are added with the
  * folder dialog. Scheduled syncs run in [SenderScheduler], which also tells [missedSync]. Turbo transfer joins a
  * phone's Wi-Fi Direct group where the system allows it (Windows and Linux; macOS has none yet). Not on a computer:
- * mobile data, the test file.
+ * mobile data.
  */
 @ContributesBinding(AppScope::class)
 @Inject
@@ -40,6 +41,7 @@ class DesktopProducerDevice(
     private val picker: FolderPicker,
     private val scheduler: SenderScheduler,
     recorder: DesktopSyncRecorder,
+    private val testFiles: PersistentTestFiles,
 ) : ProducerDevice {
     override fun canReadLibrary() = true
 
@@ -57,9 +59,9 @@ class DesktopProducerDevice(
 
     override val mobileDataSent: Flow<Long> = flowOf(0L)
 
-    override val testFile: Flow<TestFileState> = flowOf(TestFileState())
+    override val testFile: Flow<TestFileState> = testFiles.state
 
-    override fun removeTestFile() = Unit
+    override fun removeTestFile() = testFiles.remove()
 
     override val addsFolders: Boolean = true
 

@@ -40,7 +40,6 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.database.PeerStore
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
-import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.core.diagnostics.Area
@@ -276,8 +275,7 @@ fun DiagnosticsScreen(
                 Text(stringResource(Res.string.diagnostics_save))
             }
             state.linkTest?.let { LinkTestSection(it, onTestLink) }
-            // Not on a computer: the test file goes to a phone, and a computer has nothing to send it to.
-            if (!LocalIsComputer.current) state.testFile?.let { TestFileSection(it, testFileActions) }
+            state.testFile?.let { TestFileSection(it, testFileActions) }
             Facts(state.facts)
             Recent(state.recent)
             TextButton(onClick = onClear) { Text(stringResource(Res.string.diagnostics_clear)) }

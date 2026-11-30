@@ -8,6 +8,8 @@ import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.sync.android.PairingResult
 import io.github.danyk20.mediasync.sync.android.ProducerState
 import io.github.danyk20.mediasync.sync.engine.PairingLink
+import io.github.danyk20.mediasync.sync.engine.TestFileStatus
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -17,6 +19,7 @@ import java.nio.file.attribute.FileTime
 import java.time.Instant
 import kotlin.io.path.readBytes
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -61,24 +64,19 @@ class DesktopSendReceiveTest {
     private suspend fun receivedCount(receiver: DesktopGraph): Int =
         receiver.database.receivedItemDao().observeCount().first()
 
-    @Test
-    fun `a sending computer pairs by the pasted link, sends a folder once, and sends nothing twice`() =
-        runBlocking<Unit> {
-            val sender = graphs.create(directory.resolve("sender"), loopback = true)
-            val receiver = graphs.create(directory.resolve("receiver"), loopback = true)
-            sender.settings.setRole(DeviceRole.PRODUCER)
-            receiver.settings.setRole(DeviceRole.CONSUMER)
-            val a = photo("a.jpg", fill = 1)
-            val b = photo("b.jpg", fill = 2)
-            sender.folders.add(directory.resolve("photos"))
+    /** Sets the roles, and pairs the sender with the receiver by the receiver's pasted link, which its user allows. */
+    private suspend fun pair(sender: DesktopGraph, receiver: DesktopGraph) {
+        sender.settings.setRole(DeviceRole.PRODUCER)
+        receiver.settings.setRole(DeviceRole.CONSUMER)
 
-            // The receiver listens (no mDNS needed) and makes the link its pairing screen's "Copy link" copies.
-            receiver.receiver.hold("test")
-            withTimeout(TIMEOUT_MILLIS) { receiver.receiver.state.first { it.listening } }
-            val text = receiver.receiver.openPairing().shouldNotBeNull().toString()
-            text.startsWith("mediasync://pair?") shouldBe true
+        // The receiver listens (no mDNS needed) and makes the link its pairing screen's "Copy link" copies.
+        receiver.receiver.hold("test")
+        withTimeout(TIMEOUT_MILLIS) { receiver.receiver.state.first { it.listening } }
+        val text = receiver.receiver.openPairing().shouldNotBeNull().toString()
+        text.startsWith("mediasync://pair?") shouldBe true
 
-            // The sender pastes it, as the pairing screen's paste does, and the receiver's user allows the pairing.
+        // The sender pastes it, as the pairing screen's paste does, and the receiver's user allows the pairing.
+        coroutineScope {
             val approval = launch(Dispatchers.IO) {
                 withTimeoutOrNull(TIMEOUT_MILLIS) { receiver.receiver.pendingApproval.first { it != null } }?.accept()
             }
@@ -86,6 +84,18 @@ class DesktopSendReceiveTest {
             val pairing = withTimeout(TIMEOUT_MILLIS) { sender.producerSync.pair(link) }
             pairing.shouldBeInstanceOf<PairingResult.Paired>()
             approval.join()
+        }
+    }
+
+    @Test
+    fun `a sending computer pairs by the pasted link, sends a folder once, and sends nothing twice`() =
+        runBlocking<Unit> {
+            val sender = graphs.create(directory.resolve("sender"), loopback = true)
+            val receiver = graphs.create(directory.resolve("receiver"), loopback = true)
+            val a = photo("a.jpg", fill = 1)
+            val b = photo("b.jpg", fill = 2)
+            sender.folders.add(directory.resolve("photos"))
+            pair(sender, receiver)
 
             val first = withTimeout(TIMEOUT_MILLIS) { sender.producerSync.syncAndWait() }
             val firstResult = first.shouldBeInstanceOf<ProducerState.Idle>().lastResult.shouldNotBeNull()
@@ -119,8 +129,30 @@ class DesktopSendReceiveTest {
             receivedCount(receiver) shouldBe ledger + 1
         }
 
+    @Test
+    fun `a test file queued on a sending computer arrives on the receiving computer and matches`() = runBlocking<Unit> {
+        val sender = graphs.create(directory.resolve("sender"), loopback = true)
+        val receiver = graphs.create(directory.resolve("receiver"), loopback = true)
+        pair(sender, receiver)
+
+        sender.testFiles.add(TEST_FILE_BYTES)
+        sender.testFiles.state.value.waiting.shouldNotBeNull().size shouldBe TEST_FILE_BYTES
+        val sync = withTimeout(TIMEOUT_MILLIS) { sender.producerSync.syncAndWait() }
+        sync.shouldBeInstanceOf<ProducerState.Idle>()
+
+        // The sending computer shows the result; the receiving computer checked the file and deleted it.
+        val sent = sender.testFiles.state.value
+        sent.waiting.shouldBeNull()
+        sent.last.shouldNotBeNull().status shouldBe TestFileStatus.MATCHED
+        sent.last?.size shouldBe TEST_FILE_BYTES
+        receiver.testFiles.state.value.last.shouldNotBeNull().status shouldBe TestFileStatus.MATCHED
+        Files.list(receiver.paths.testFiles).use { it.toList().isEmpty() } shouldBe true
+        inboxFiles(receiver) shouldBe emptyMap()
+    }
+
     private companion object {
         const val TIMEOUT_MILLIS = 60_000L
         const val JPEG_BODY_BYTES = 300
+        const val TEST_FILE_BYTES = 64L * 1024
     }
 }
