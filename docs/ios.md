@@ -87,6 +87,35 @@ no server of ours in between. The app does not show your photos to anyone else.
 - **The app stops opening after a week:** it has expired. Refresh or reinstall it (see *Expiry*).
 - **Photos are not sent:** check Photos access in *Settings > MediaSync* and that the iPhone has Wi-Fi.
 
+## Internet sync
+
+When the iPhone and the receiving device share no Wi-Fi network, the iPhone can still send over the internet, through the
+receiving device's rendezvous Worker (Cloudflare, bring your own account). It works like Android's internet sync:
+
+- **What works:** the iPhone connects out to the receiving device with a WebRTC data channel. The Worker only passes
+  small signed and sealed signals along, and relays the data when a direct path cannot be made. The app shows *Sending
+  over the internet* while it does.
+- **Only when set up:** the receiving device must have set up internet sync (its Worker). The iPhone learns the Worker
+  when it is paired. Until then, sending stays on the local network.
+- **Wi-Fi first:** over Wi-Fi that is not limited, or wired. The same rule as the local network.
+- **Mobile data is off by default.** *Settings > Use mobile data for internet sync* turns it on. Mobile data may cost
+  money, so it is only used after you switch this on.
+- **The iPhone never receives:** it only sends. It needs no push notification and no background connection of its own.
+  A receiving device must be reachable: an Android phone is woken through Google's messaging, and a computer must be
+  running MediaSync.
+- **Overnight sync stays best effort:** the iPhone can keep a connection open only while the app runs or during the
+  short background time iOS gives it (see *Background sending*). A connection is cut when that time ends, and the next
+  run starts over.
+- **Speed and the relay:** a direct path is used when the networks allow it. Through the relay the data takes longer,
+  and the relayed bytes are reported to the receiving device's Worker, as on the other platforms.
+
+**Testing.** The automated coverage is the golden test vectors of the Worker protocol (shared by the Kotlin and Swift
+tests), the Swift unit tests of the app's internet code (in the `MediaSyncTests` target), the Kotlin tests of the
+iPhone's internet link, and the JVM end-to-end test of the same protocol between two desktop-side peers. The
+end-to-end run from the simulator against a locally started `wrangler dev` Worker is **skipped: not automated yet** (too
+heavy for now). Checking the internet path on real devices (an iPhone on mobile data to an Android phone and to a
+computer, through the Cloudflare Worker) is a manual step.
+
 ## Background sending
 
 The app asks iOS for background time to send new photos. iOS decides when that time is given, so this is best effort:
