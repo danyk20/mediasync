@@ -75,7 +75,14 @@ data class ReceiverState(
     val sessions: Int = 0,
     /** Paired phones can also reach this one through its rendezvous Worker (docs/PLAN.md §8.4). */
     val overInternet: Boolean = false,
+    /** The last session that ended with a sync, in this run: what a desktop's notification tells. */
+    val lastSession: ReceivedSession? = null,
+    /** This month's relay usage as last read here (docs/PLAN.md §8.5); `null` until it is read. */
+    val relay: RelayUsage? = null,
 )
+
+/** A session that ended with a sync: [received] photos and videos from [producerName], at [atMillis]. */
+data class ReceivedSession(val id: Long, val producerName: String?, val received: Int, val atMillis: Long)
 
 /**
  * The receiving side: listens for paired phones on the local network, and through its rendezvous Worker once it
@@ -285,7 +292,9 @@ class ConsumerReceiver(
      * This month's relay usage at this phone's Worker (docs/PLAN.md §8.5); `null` without internet sync, before a
      * sending phone could use it, or while the Worker can't be asked. Blocks.
      */
-    fun relayUsage(): RelayUsage? {
+    fun relayUsage(): RelayUsage? = readRelayUsage()?.also { usage -> _state.update { it.copy(relay = usage) } }
+
+    private fun readRelayUsage(): RelayUsage? {
         val worker = device.local().rendezvousUrl ?: return null
         val producer = peers.producers().firstOrNull { it.pairSecret != null } ?: return null
         return try {
@@ -395,13 +404,23 @@ class ConsumerReceiver(
         sessions.remove(id)?.let { (_, last) -> endedBytes.merge(producer, last.bytesMoved, Long::plus) }
         if (sessions.values.none { it.first == producer }) quietSince[producer] = System.nanoTime()
         val transfers = transfers()
+        val synced = result as? ServeResult.Synced
+        val ended = synced?.let {
+            ReceivedSession(
+                id = id,
+                producerName = peers.producers().firstOrNull { it.id == producer }?.name,
+                received = it.received,
+                atMillis = System.currentTimeMillis(),
+            )
+        }
         _state.update { state ->
             state.copy(
                 transfers = transfers,
                 speeds = speeds(transfers),
                 lastPaired = (result as? ServeResult.Paired)?.peer ?: state.lastPaired,
                 lastActivityMillis = activeNow(),
-                waitingForSpace = (result as? ServeResult.Synced)?.waitingForSpace ?: state.waitingForSpace,
+                waitingForSpace = synced?.waitingForSpace ?: state.waitingForSpace,
+                lastSession = ended ?: state.lastSession,
             )
         }
     }

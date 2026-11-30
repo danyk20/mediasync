@@ -84,6 +84,9 @@ import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.setti
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_login_not_installed
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_login_switch
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_login_title
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_intro
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_switch
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_title
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_reset_intro
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_reset_intro_computer
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_reset_title
@@ -119,6 +122,8 @@ data class SettingsUiState(
     val startAtLogin: StartAtLoginState? = null,
     /** This device sends (producer role): the start-at-login text says what it sends. */
     val sends: Boolean = false,
+    /** A computer only: whether it shows notifications. `null` where there is no such setting. */
+    val notifications: Boolean? = null,
 ) {
     /** A valid size that isn't the one kept now. */
     val canSaveLogSize: Boolean get() = !logSizeInvalid && logSize.isNotBlank() && logSize != savedLogSize
@@ -146,6 +151,7 @@ class SettingsViewModel(
     private val settings: SettingsRepository,
     private val releases: Releases,
     private val startup: LoginStartup,
+    private val notificationsSetting: NotificationsSetting,
 ) : ViewModel() {
     private val state = MutableStateFlow(
         SettingsUiState(updates = UpdatesUi(releases.installed()).takeUnless { releases.fromPlay() }),
@@ -168,6 +174,7 @@ class SettingsViewModel(
             settings.sendAnimation.collect { on -> state.update { it.copy(sendAnimation = on) } }
         }
         viewModelScope.launch { state.update { it.copy(startAtLogin = startup.state()) } }
+        viewModelScope.launch { state.update { it.copy(notifications = notificationsSetting.enabled()) } }
         viewModelScope.launch {
             settings.role.collect { role -> state.update { it.copy(sends = role == DeviceRole.PRODUCER) } }
         }
@@ -175,6 +182,10 @@ class SettingsViewModel(
 
     fun onStartAtLoginChange(on: Boolean) {
         viewModelScope.launch { state.update { it.copy(startAtLogin = startup.set(on)) } }
+    }
+
+    fun onNotificationsChange(on: Boolean) {
+        viewModelScope.launch { state.update { it.copy(notifications = notificationsSetting.set(on)) } }
     }
 
     fun onSendAnimationChange(on: Boolean) {
@@ -229,6 +240,7 @@ fun SettingsRoute(onDone: () -> Unit, modifier: Modifier = Modifier, viewModel: 
         onSaveLogSize = viewModel::saveLogSize,
         onSendAnimation = viewModel::onSendAnimationChange,
         onStartAtLogin = viewModel::onStartAtLoginChange,
+        onNotifications = viewModel::onNotificationsChange,
         onCheckUpdates = viewModel::checkForUpdates,
         onOpenRelease = { links.openUri(it) },
         onReset = reset,
@@ -254,6 +266,7 @@ fun SettingsScreen(
     onOpenRelease: (String) -> Unit = {},
     onSendAnimation: (Boolean) -> Unit = {},
     onStartAtLogin: (Boolean) -> Unit = {},
+    onNotifications: (Boolean) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -287,6 +300,10 @@ fun SettingsScreen(
             state.startAtLogin?.let {
                 HorizontalDivider()
                 StartAtLoginSection(it, state.sends, onStartAtLogin)
+            }
+            state.notifications?.let {
+                HorizontalDivider()
+                NotificationsSection(it, onNotifications)
             }
             state.updates?.let {
                 HorizontalDivider()
@@ -382,6 +399,25 @@ private fun StartAtLoginSection(login: StartAtLoginState, sends: Boolean, onChan
                 Text(stringResource(if (login.canChange) intro else why))
             },
             trailingContent = { Switch(checked = login.on, onCheckedChange = null, enabled = login.canChange) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+    }
+}
+
+/** A computer's notifications: on by default; off, MediaSync shows none. */
+@Composable
+private fun NotificationsSection(on: Boolean, onChange: (Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(Res.string.settings_notifications_title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        ListItem(
+            modifier = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+            headlineContent = { Text(stringResource(Res.string.settings_notifications_switch)) },
+            supportingContent = { Text(stringResource(Res.string.settings_notifications_intro)) },
+            trailingContent = { Switch(checked = on, onCheckedChange = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }

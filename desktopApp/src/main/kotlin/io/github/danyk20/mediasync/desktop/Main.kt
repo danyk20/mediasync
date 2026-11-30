@@ -44,6 +44,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -72,14 +73,17 @@ fun main(arguments: Array<String>) {
             combine(graph.receiving.state, graph.sending.state) { receiving, sending -> receiving ?: sending }
         }.collectAsState(initial = null)
         val role by remember { graph.settings.role }.collectAsState(initial = null)
+        val sends = role == DeviceRole.PRODUCER
+        val status by remember(sends) { graph.trayStatusFlow(sends) }.collectAsState(initial = NOT_SYNCED)
         val quit: () -> Unit = { quitInBackground(shutdown, hide = { visible = false }, exit = { exitApplication() }) }
         if (trayAvailable) {
+            val notices = remember { graph.notifier.notices() }
             MediaSyncTray(
-                tooltip = when {
-                    state == StartState.WAITING_FOR_KEYCHAIN -> TRAY_WAITING_TOOLTIP
-                    role == DeviceRole.PRODUCER -> TRAY_SENDING_TOOLTIP
-                    else -> TRAY_TOOLTIP
-                },
+                tooltip = if (state == StartState.WAITING_FOR_KEYCHAIN) TRAY_WAITING_TOOLTIP else trayTooltip(status),
+                status = status,
+                sends = sends,
+                notices = notices,
+                onSyncNow = { graph.producerSync.syncNow(turbo = false) },
                 onShow = { visible = true },
                 onQuit = quit,
             )
@@ -111,6 +115,17 @@ fun main(arguments: Array<String>) {
         }
     }
 }
+
+/** The tray's status line as this computer's syncs change it: sending, or receiving, and the last sync. */
+private fun DesktopGraph.trayStatusFlow(sends: Boolean): Flow<String> =
+    combine(producerSync.state, receiver.state, syncRecorder.record) { sending, receiving, record ->
+        if (sends) {
+            trayStatus(true, senderActivity(sending), record.lastSyncMillis, senderCount(sending))
+        } else {
+            val session = receiving.lastSession
+            trayStatus(false, receiverActivity(receiving), session?.atMillis, session?.received)
+        }
+    }
 
 /** Hides the window at once, then runs the [shutdown] off the UI thread and [exit]s the application. */
 private fun quitInBackground(shutdown: AppShutdown, hide: () -> Unit, exit: () -> Unit) {

@@ -58,7 +58,7 @@ class SettingsTest {
     private val releases = FakeReleases()
     private val events = mutableListOf<String>()
 
-    private fun viewModel() = SettingsViewModel(settings, releases, NoLoginStartup())
+    private fun viewModel() = SettingsViewModel(settings, releases, NoLoginStartup(), NoNotificationsSetting())
 
     @Test
     fun theLogKeepsOneMegabyteUntilTheUserTypesAnotherSize() {

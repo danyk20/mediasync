@@ -485,6 +485,23 @@ interface DesktopModule {
             testFiles = testFiles,
         )
 
+        /** The system notifications of what this computer sends or receives; see [DesktopNotifier]. */
+        @Provides
+        @SingleIn(AppScope::class)
+        fun provideDesktopNotifier(
+            sync: ProducerSync,
+            receiver: ConsumerReceiver,
+            peers: PeerStore,
+            setting: DesktopNotificationsSetting,
+            paths: AppPaths,
+        ): DesktopNotifier = DesktopNotifier(
+            sender = sync.state,
+            receiver = receiver.state,
+            peerName = { peers.consumer()?.name },
+            enabled = setting::isOn,
+            relayMemory = FileRelayAlertMemory(paths.root.resolve(RELAY_TOLD_FILE)),
+        )
+
         /** The test file, kept under the app's data folder; the sending and the receiving side share it. */
         @Provides
         @SingleIn(AppScope::class)
