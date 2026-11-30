@@ -217,7 +217,7 @@ Usage:
                                     start-at-login on|off; photo-details keep-all|remove-location|remove-all;
                                     sending-order <order>
   mediasync config source-folders list|add <path>|remove <path>
-  mediasync pair --show [--yes]     Receiving computer: show the pairing code, wait for a phone
+  mediasync pair --show [--yes]     Receiving computer: show the pairing code, wait for a sending device
   mediasync pair <link> [--yes]     Sending computer: pair with the link of a receiving computer
   mediasync sync-now                Sending computer: start a sync now
   mediasync log [-n N] [--follow]   The last lines of the log (default 50); --follow keeps printing
@@ -229,7 +229,7 @@ Usage:
   mediasync --version               The version
 
 A mediasync:// link opens the same confirmation as "pair <link>", and asks before pairing.
-Without --yes, "pair --show" asks in the terminal before it allows a phone.
+Without --yes, "pair --show" asks in the terminal before it allows a sending device.
 
 Exit codes: 0 done; 1 the command failed or its arguments are wrong; 2 MediaSync is not running;
 3 MediaSync did not answer."""

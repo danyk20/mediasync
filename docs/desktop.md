@@ -143,7 +143,7 @@ mediasync status [--json]         What MediaSync is doing now
 mediasync config show             This computer's settings, in the words `config set` takes
 mediasync config set <key> <value>
 mediasync config source-folders list|add <path>|remove <path>
-mediasync pair --show [--yes]     Receiving computer: show the pairing code and wait for a phone
+mediasync pair --show [--yes]     Receiving computer: show the pairing code and wait for a sending device
 mediasync pair <link> [--yes]     Sending computer: pair with the link from a receiving computer
 mediasync sync-now                Sending computer: start a sync now
 mediasync log [-n N] [--follow]   The last lines of the log (50 by default); --follow keeps printing
@@ -169,7 +169,7 @@ mediasync --version               The version
 
 `config show` prints one `key: value` line per setting of the computer's role, and the folders a sending computer sends from; each line can be given back to `config set`. Settings go through the running copy when there is one. With no copy running, `config` runs by itself and holds the copy's lock while it works, so a copy cannot start in the middle of it.
 
-**Pairing from the terminal.** On a receiving computer, `mediasync pair --show` prints a QR code drawn in characters and the link, and waits for the phone (about five minutes). The phone scans the code (or its user pastes the link), and then the terminal asks `Allow "<phone>" to send photos to this computer? [y/N]`. `--yes` allows without asking; a plain Enter declines. Ctrl-C cancels. The QR code is drawn light on dark, which is what most terminals show clearly. On a sending computer, `mediasync pair <link> --yes` pairs from the terminal; without `--yes` the window asks, as before.
+**Pairing from the terminal.** On a receiving computer, `mediasync pair --show` prints a QR code drawn in characters and the link, and waits for the sending device (about five minutes). The sending device's app scans the code (or its user pastes the link), and then the terminal asks `Allow "<device>" to send photos to this computer? [y/N]`. `--yes` allows without asking; a plain Enter declines. Ctrl-C cancels. The QR code is drawn light on dark, which is what most terminals show clearly. On a sending computer, `mediasync pair <link> --yes` pairs from the terminal; without `--yes` the window asks, as before.
 
 `log --follow` and `test-file` talk to the running copy: they exit with 2 when none runs.
 
@@ -202,7 +202,7 @@ First-time setup, with the copy stopped (the command line runs the settings itse
 mediasync config set role receiver
 mediasync config set backup-folder /srv/photos
 mediasync --headless &        # or let systemd run it, below
-mediasync pair --show         # scan the code with the phone, then answer y
+mediasync pair --show         # scan the code with the sending device, then answer y
 mediasync status
 ```
 

@@ -48,7 +48,7 @@ class PairingCommands(private val graph: DesktopGraph) {
                 return CliExit.FAILED
             }
             waiting = request
-            output.out("A phone asks to pair: ${request.producerName}")
+            output.out("A sending device asks to pair: ${request.producerName}")
             val allowed = approveWithoutAsking ||
                 isYes(output.ask("Allow \"${request.producerName}\" to send photos to this computer? [y/N] "))
             if (!allowed) {
@@ -98,11 +98,11 @@ class PairingCommands(private val graph: DesktopGraph) {
     }
 
     private fun printCode(output: ControlOutput, link: PairingLink) {
-        output.out("Scan this code with the MediaSync app on the sending phone, or paste the link:")
+        output.out("Scan this code with the MediaSync app on the sending device, or paste the link:")
         qrAsText(link.toString()).lines().filter { it.isNotEmpty() }.forEach(output::out)
         output.out(link.toString())
         val minutes = TimeUnit.MILLISECONDS.toMinutes(PairingWindow.DEFAULT_VALIDITY_MILLIS)
-        output.out("Valid for $minutes minutes. Waiting for the phone (press Ctrl-C to cancel)...")
+        output.out("Valid for $minutes minutes. Waiting for the sending device (press Ctrl-C to cancel)...")
     }
 
     private fun isYes(answer: String) = answer.trim().lowercase().let { it == "y" || it == "yes" }

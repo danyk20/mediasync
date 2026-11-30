@@ -229,12 +229,11 @@ class ControlServer(
     }
 
     /** An answer's text, or "" when it is not valid URL encoding (it then counts as no answer). */
-    private fun decodeAnswer(text: String): String =
-        try {
-            URLDecoder.decode(text, UTF_8)
-        } catch (_: IllegalArgumentException) {
-            ""
-        }
+    private fun decodeAnswer(text: String): String = try {
+        URLDecoder.decode(text, UTF_8)
+    } catch (_: IllegalArgumentException) {
+        ""
+    }
 
     private fun sameText(given: String, secret: String): Boolean =
         MessageDigest.isEqual(given.toByteArray(UTF_8), secret.toByteArray(UTF_8))
@@ -275,7 +274,9 @@ class ControlServer(
 
         private fun write(line: String) {
             if (!open) return
-            val guard = WRITE_GUARD.schedule({ runCatching { channel.close() } }, WRITE_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+            val guard = WRITE_GUARD.schedule({
+                runCatching { channel.close() }
+            }, WRITE_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
             try {
                 val buffer = ByteBuffer.wrap(line.toByteArray(UTF_8))
                 while (buffer.hasRemaining()) channel.write(buffer)

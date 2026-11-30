@@ -32,7 +32,7 @@ class StatusReportTest {
             "Role: receiving",
             "Status: Last sync: today 14:02 · 12 received",
             "Listening on port 47420",
-            "Paired phones: 2",
+            "Paired devices: 2",
             "Backup folder: /srv/photos",
         )
     }

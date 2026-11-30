@@ -28,7 +28,7 @@ data class StatusFacts(
         if (waitingForKeychain) add(WAITING_LINE)
         if (role == DeviceRole.CONSUMER) {
             add(if (listening == true && port != null) "Listening on port $port" else "Not listening yet")
-            add("Paired phones: ${partners.size}")
+            add("Paired devices: ${partners.size}")
         }
         if (role == DeviceRole.PRODUCER) {
             add(if (partners.isEmpty()) "Paired with: nobody yet" else "Paired with: ${partners.joinToString()}")
