@@ -212,9 +212,12 @@ jobs:
       # Internet sync needs WebRTC's native library for this computer (transport/webrtc-desktop): without it the app
       # runs but internet sync is off. The build picks the library for the runner's OS and CPU, so this checks that
       # the build bundled one of the webrtc-java native jars.
+      # Only the macOS build leaves the app folder under binaries/; the Windows and Linux installers are made from a
+      # staging folder. createDistributable builds the same app folder from the same inputs (cached, so quick).
       - name: Check the installer carries WebRTC's native library
         shell: bash
         run: |
+          scripts/gradlew-retrying.sh :desktopApp:createDistributable
           if find desktopApp/build/compose/binaries -name 'webrtc-java-*-*.jar' | grep -E 'webrtc-java-[0-9.]+-(windows|macos|linux)-' ; then
             echo "WebRTC's native library is in the build"
           else
