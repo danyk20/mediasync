@@ -1,0 +1,158 @@
+/*
+ * Copyright 2026 The MediaSync Authors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package io.github.danyk20.mediasync.desktop
+
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import io.github.danyk20.mediasync.core.datastore.SettingsRepository
+import io.github.danyk20.mediasync.core.diagnostics.Area
+import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
+import io.github.danyk20.mediasync.feature.consumer.InternetSetup
+import io.github.danyk20.mediasync.sync.android.ConsumerReceiver
+import io.github.danyk20.mediasync.sync.android.SetupFailure
+import io.github.danyk20.mediasync.sync.android.SetupResult
+import io.github.danyk20.mediasync.sync.android.SetupStep
+import io.github.danyk20.mediasync.transport.rendezvous.DeployException
+import io.github.danyk20.mediasync.transport.rendezvous.WorkerDeployer
+import io.github.danyk20.mediasync.transport.rendezvous.WorkerScript
+import java.io.IOException
+import java.net.URLEncoder
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * [InternetSetup] on a computer (M11 F1-B, docs/PLAN.md §8.4): the computer's own free Cloudflare account. It deploys
+ * the Worker this app carries with a token the user made for it, waits for it to answer, and turns internet sync on
+ * with it. The token is used for this and kept nowhere. A port of the phone's `WorkerSetup`, without its wake-up check:
+ * a computer has no wake-ups.
+ */
+@ContributesBinding(AppScope::class)
+class DesktopInternetSetup internal constructor(
+    bundle: () -> WorkerScript?,
+    private val deployer: (String) -> WorkerDeployer,
+    private val settings: SettingsRepository,
+    private val receiver: ConsumerReceiver,
+    private val startTimeoutMillis: Long = START_TIMEOUT_MILLIS,
+    private val pollMillis: Long = POLL_MILLIS,
+) : InternetSetup {
+    @Inject
+    constructor(settings: SettingsRepository, receiver: ConsumerReceiver) : this(
+        bundle = { bundleInResources() },
+        deployer = { token -> WorkerDeployer(token) },
+        settings = settings,
+        receiver = receiver,
+    )
+
+    private val script by lazy(bundle)
+
+    override fun available(): Boolean = script != null
+
+    override val tokenUrl: String = TOKEN_URL
+
+    @Suppress("TooGenericExceptionCaught") // Whatever Cloudflare's answers or the computer throws, setup says so.
+    override suspend fun deploy(token: String, onStep: (SetupStep) -> Unit): SetupResult = withContext(Dispatchers.IO) {
+        val script = script ?: return@withContext SetupResult.Failed(SetupFailure.REFUSED, "No Worker in this build")
+        val key = tokenOf(token) ?: return@withContext SetupResult.Failed(SetupFailure.INVALID_TOKEN)
+        try {
+            deploy(script, deployer(key), onStep)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {
+            // An answer or a fault this app doesn't expect: shown as a failure, never a crash.
+            val error = Diagnostics.describe(e).replace(key, "<token>")
+            Diagnostics.log(Area.RECEIVE, "Internet: setting up the Worker failed unexpectedly: $error")
+            SetupResult.Failed(SetupFailure.REFUSED, e.javaClass.simpleName)
+        }
+    }
+
+    private suspend fun deploy(script: WorkerScript, worker: WorkerDeployer, onStep: (SetupStep) -> Unit): SetupResult {
+        val deployment = try {
+            worker.deploy(script) { onStep(SetupStep.valueOf(it.name)) }
+        } catch (e: DeployException) {
+            Diagnostics.log(Area.RECEIVE, "Internet: setting up the Worker failed", e)
+            return SetupResult.Failed(e.reason(), e.message)
+        } catch (e: IOException) {
+            Diagnostics.log(Area.RECEIVE, "Internet: Cloudflare couldn't be reached", e)
+            return SetupResult.Failed(SetupFailure.OFFLINE)
+        }
+        deployment.relayNote?.let { Diagnostics.log(Area.RECEIVE, "Internet: no relay: $it") }
+        onStep(SetupStep.STARTING)
+        val live = withTimeoutOrNull(startTimeoutMillis) {
+            while (!worker.isLive(deployment.url)) delay(pollMillis)
+        }
+        // Saved either way: a Worker that's slow to start is reached once it has.
+        settings.setRendezvousUrl(deployment.url)
+        receiver.refreshInternet()
+        Diagnostics.log(
+            Area.RECEIVE,
+            "Internet: Worker set up (relay: ${deployment.relay}, answering: ${live != null})",
+        )
+        return if (live == null) {
+            SetupResult.Failed(SetupFailure.NOT_STARTED)
+        } else {
+            SetupResult.Done(deployment.url, deployment.relay)
+        }
+    }
+
+    private fun DeployException.reason(): SetupFailure {
+        val code = code ?: return SetupFailure.REFUSED
+        return when {
+            step == WorkerDeployer.Step.ACCOUNT && code in INVALID_TOKEN_CODES -> SetupFailure.INVALID_TOKEN
+            code in NOT_ALLOWED_CODES -> SetupFailure.NOT_ALLOWED
+            else -> SetupFailure.REFUSED
+        }
+    }
+
+    companion object {
+        /**
+         * Cloudflare's page to create an API token, filled in with what MediaSync needs: editing Workers, and Realtime
+         * for the relay's TURN key. The same page as the phone's (`sync:android` WorkerSetup.TOKEN_URL).
+         */
+        val TOKEN_URL: String = run {
+            val permissions = """[{"key":"workers_scripts","type":"edit"},{"key":"calls","type":"edit"}]"""
+            "https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=" +
+                URLEncoder.encode(permissions, "UTF-8") + "&accountId=*&zoneId=all&name=MediaSync"
+        }
+
+        /**
+         * [pasted] as an API token: without the spaces, line breaks and invisible characters that copying from a web
+         * page can bring along, and without a "Bearer " before it. `null` if what's left can't be a token.
+         */
+        internal fun tokenOf(pasted: String): String? {
+            val token = pasted.replace(BEARER, "").filterNot {
+                it.isWhitespace() || it.isISOControl() || Character.getType(it) == Character.FORMAT.toInt()
+            }
+            return token.takeIf { it.isNotEmpty() && it.all { char -> char in '!'..'~' } }
+        }
+
+        private val BEARER = Regex("""^\s*bearer\s+""", RegexOption.IGNORE_CASE)
+
+        /** Invalid token (1000, 9109), or not allowed to list accounts (10000). */
+        private val INVALID_TOKEN_CODES = setOf(1_000, 9_109, 10_000)
+        private val NOT_ALLOWED_CODES = setOf(10_000, 10_002)
+
+        /** A new workers.dev address can take a few minutes to be found. */
+        private const val START_TIMEOUT_MILLIS = 5 * 60_000L
+        private const val POLL_MILLIS = 5_000L
+        private const val MODULE = "rendezvous/worker.js"
+        private const val MANIFEST = "rendezvous/worker.json"
+
+        /** The Worker the build copies in as resources ([desktopApp]'s build file); `null` without it. */
+        private fun bundleInResources(): WorkerScript? {
+            val loader = DesktopInternetSetup::class.java.classLoader
+            val module = loader.getResourceAsStream(MODULE)?.use { it.readBytes() } ?: return null
+            val manifest = loader.getResourceAsStream(MANIFEST)?.use { it.readBytes().decodeToString() } ?: return null
+            return try {
+                WorkerScript.of(module, manifest)
+            } catch (_: IOException) {
+                null
+            }
+        }
+    }
+}

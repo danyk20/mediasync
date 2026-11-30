@@ -377,7 +377,7 @@ class ConsumerHomeScreenTest {
     }
 
     @Test
-    fun computer_backupCardIsTheBackupFolderAndInternetAndFileNamesAreNotShown() {
+    fun computer_backupCardIsTheBackupFolderAndFileNamesAreNotShown() {
         show(ConsumerHomeUiState(listening = true, backup = BackupLine.Off), computer = true)
 
         composeRule.onNodeWithText("Backup folder").performScrollTo().assertIsDisplayed()
@@ -387,7 +387,6 @@ class ConsumerHomeScreenTest {
         composeRule.onNodeWithText("Choose").performScrollTo().assertIsDisplayed()
         composeRule.onAllNodesWithText("Cloud backup").fetchSemanticsNodes().isEmpty() shouldBe true
         composeRule.onAllNodesWithText("Simple file names").fetchSemanticsNodes().isEmpty() shouldBe true
-        composeRule.onAllNodesWithText("Internet sync").fetchSemanticsNodes().isEmpty() shouldBe true
     }
 
     @Test

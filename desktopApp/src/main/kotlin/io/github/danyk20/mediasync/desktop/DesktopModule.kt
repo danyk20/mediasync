@@ -37,6 +37,7 @@ import io.github.danyk20.mediasync.core.model.SyncSchedule
 import io.github.danyk20.mediasync.feature.consumer.CloudflareOAuthClient
 import io.github.danyk20.mediasync.platform.desktop.DesktopDeviceConditions
 import io.github.danyk20.mediasync.platform.desktop.DesktopIdentityProvider
+import io.github.danyk20.mediasync.platform.desktop.DesktopInternetLinks
 import io.github.danyk20.mediasync.platform.desktop.DesktopLocalNetwork
 import io.github.danyk20.mediasync.platform.desktop.DesktopMediaSink
 import io.github.danyk20.mediasync.platform.desktop.DesktopServiceDiscovery
@@ -65,6 +66,7 @@ import io.github.danyk20.mediasync.sync.engine.MediaSource
 import io.github.danyk20.mediasync.sync.engine.ReceivedLedger
 import io.github.danyk20.mediasync.sync.engine.SentLedger
 import io.github.danyk20.mediasync.transport.lan.IdentityProvider
+import java.io.IOException
 import java.nio.file.Paths
 import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
@@ -330,10 +332,18 @@ interface DesktopModule {
         fun provideLocalNetwork(paths: AppPaths): DesktopLocalNetwork =
             DesktopLocalNetwork(allowLoopback = paths.loopback)
 
+        /**
+         * Looking for phones with mDNS. A loopback copy (tests) finds its peers by their addresses only, so that a test
+         * can take the local network away from a link and check the internet one.
+         */
         @Provides
         @SingleIn(AppScope::class)
-        fun provideServiceDiscovery(network: DesktopLocalNetwork): DesktopServiceDiscovery =
-            DesktopServiceDiscovery(network)
+        fun provideServiceDiscovery(network: DesktopLocalNetwork, paths: AppPaths): DesktopServiceDiscovery =
+            if (paths.loopback) {
+                DesktopServiceDiscovery(network, opener = { throw IOException("No mDNS in a loopback copy") })
+            } else {
+                DesktopServiceDiscovery(network)
+            }
 
         @Provides
         fun provideDeviceConditions(): DesktopDeviceConditions = DesktopDeviceConditions()
@@ -342,13 +352,19 @@ interface DesktopModule {
         @SingleIn(AppScope::class)
         fun provideMediaSink(paths: AppPaths): DesktopMediaSink = DesktopMediaSink(paths.inbox)
 
+        /** Internet sync over WebRTC, as far as this computer's WebRTC library loads (M11 F1). */
+        @Provides
+        @SingleIn(AppScope::class)
+        fun provideInternetLinks(identity: IdentityProvider): InternetLinks = DesktopInternetLinks(identity)
+
         @Provides
         @SingleIn(AppScope::class)
         fun provideConnectivity(
             addresses: AddressProvider,
             sockets: LanSockets,
             discovery: ServiceDiscovery,
-        ): Connectivity = Connectivity(addresses, sockets, discovery, DirectLinks.None, InternetLinks.None)
+            internet: InternetLinks,
+        ): Connectivity = Connectivity(addresses, sockets, discovery, DirectLinks.None, internet)
 
         @Provides
         fun provideLinkScreen(): LinkScreen = LinkScreen.None

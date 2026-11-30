@@ -209,6 +209,18 @@ jobs:
           app=desktopApp/build/compose/binaries/main/app/MediaSync.app
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | grep -q 'Signature=adhoc'
+      # Internet sync needs WebRTC's native library for this computer (transport/webrtc-desktop): without it the app
+      # runs but internet sync is off. The build picks the library for the runner's OS and CPU, so this checks that
+      # the build bundled one of the webrtc-java native jars.
+      - name: Check the installer carries WebRTC's native library
+        shell: bash
+        run: |
+          if find desktopApp/build/compose/binaries -name 'webrtc-java-*-*.jar' | grep -E 'webrtc-java-[0-9.]+-(windows|macos|linux)-' ; then
+            echo "WebRTC's native library is in the build"
+          else
+            echo "::error::No webrtc-java native library in the desktop build"
+            exit 1
+          fi
       # Finder must open the DMG with no prompt: an embedded license agreement makes current macOS call it
       # "corrupted". Mounting it without input (stdin closed) fails if anything asks.
       - name: Check the DMG opens without a prompt

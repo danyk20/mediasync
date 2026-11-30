@@ -35,6 +35,8 @@ compose.desktop {
             // longer show — Finder then calls the disk image "corrupted". Apache-2.0 needs no click-through.
             modules("java.instrument", "java.sql", "jdk.security.auth", "jdk.unsupported")
             modules("java.naming", "jdk.crypto.ec", "java.management")
+            // What `suggestRuntimeModules` finds for the WebRTC library's Java side (M11 F1-B).
+            modules("java.net.http")
 
             macOS {
                 bundleID = "io.github.danyk20.mediasync.desktop"
@@ -77,6 +79,16 @@ compose.desktop {
     }
 }
 
+// The Worker that internet sync deploys (DesktopInternetSetup): the committed bundle the Android app carries, copied in
+// as resources so that it is not kept twice in git.
+val workerResources = layout.buildDirectory.dir("generated/worker-resources")
+val copyWorkerBundle by tasks.registering(Copy::class) {
+    from(rootProject.file("sync/android/src/main/assets/rendezvous")) { include("worker.js", "worker.json") }
+    into(workerResources.map { it.dir("rendezvous") })
+}
+tasks.named("processResources") { dependsOn(copyWorkerBundle) }
+sourceSets.main { resources.srcDir(workerResources) }
+
 dependencies {
     implementation(projects.connector.api)
     implementation(projects.connector.folder)
@@ -94,6 +106,7 @@ dependencies {
     implementation(projects.feature.producer)
     implementation(projects.platform.desktop)
     implementation(projects.sync.runtime)
+    implementation(projects.transport.rendezvous)
 
     implementation(compose.desktop.currentOs)
     implementation(libs.androidx.datastore.preferences.core)
@@ -105,6 +118,7 @@ dependencies {
     implementation(libs.metrox.viewmodel.compose)
 
     testImplementation(libs.compose.multiplatform.ui.test)
+    testImplementation(projects.transport.rendezvousTesting) // the Worker that internet sync tests fake
 }
 
 // The receiving side of the iPhone end-to-end test (scripts/ios-e2e.sh; E2eReceiver.kt in the test sources):
