@@ -53,6 +53,7 @@ interface DesktopGraph : ViewModelGraph {
     val testFiles: PersistentTestFiles
     val dropSender: DropSender
     val notifier: DesktopNotifier
+    val lastReceive: DesktopLastReceive
 
     /** Where the receiver, the sync and the backup copier run; cancelled at shutdown before the database closes. */
     @ApplicationScope

@@ -47,6 +47,19 @@ class DesktopNotifierTest {
     }
 
     @Test
+    fun `a sync the user starts tells the same failure again`() {
+        val notifier = notifier()
+
+        notifier.onSender(ProducerState.Failed(SyncFailure.UNREACHABLE)) shouldBe
+            DesktopNotice.SyncFailed(SyncFailure.UNREACHABLE, "Kitchen Mac")
+        notifier.onSender(ProducerState.Syncing(progress = null, manual = false)) shouldBe null
+        notifier.onSender(ProducerState.Failed(SyncFailure.UNREACHABLE)) shouldBe null
+        notifier.onSender(ProducerState.Syncing(progress = null, manual = true)) shouldBe null
+        notifier.onSender(ProducerState.Failed(SyncFailure.UNREACHABLE)) shouldBe
+            DesktopNotice.SyncFailed(SyncFailure.UNREACHABLE, "Kitchen Mac")
+    }
+
+    @Test
     fun `a receiving session is told once, and only when it received photos`() {
         val notifier = notifier()
 

@@ -44,7 +44,7 @@ fun trayStatus(
     activity: TrayActivity,
     lastSyncMillis: Long?,
     count: Int?,
-    clock: Clock = Clock.systemDefaultZone(),
+    time: TrayTime = TrayTime(Clock.systemDefaultZone()),
 ): String = when {
     activity == TrayActivity.SENDING -> "Sending…"
 
@@ -54,16 +54,21 @@ fun trayStatus(
 
     else -> {
         val counted = count?.let { " · $it ${if (sends) "sent" else "received"}" }.orEmpty()
-        "Last sync: ${syncWhen(Instant.ofEpochMilli(lastSyncMillis), clock)}$counted"
+        "Last sync: ${syncWhen(Instant.ofEpochMilli(lastSyncMillis), time)}$counted"
     }
 }
 
+/** When the tray's times are read: the [clock] (its zone and now), and the [locale] of the clock format. */
+data class TrayTime(val clock: Clock, val locale: Locale = Locale.getDefault())
+
 /** "today 14:02", "yesterday 14:02", or else the medium date and the time, for [moment] as [clock] reads it. */
-internal fun syncWhen(moment: Instant, clock: Clock, locale: Locale = Locale.getDefault()): String {
+internal fun syncWhen(moment: Instant, time: TrayTime): String {
+    val clock = time.clock
+    val locale = time.locale
     val zone = clock.zone
     val local = moment.atZone(zone)
     val today = clock.instant().atZone(zone).toLocalDate()
-    val time = DateTimeFormatter.ofPattern("HH:mm", locale).format(local)
+    val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(local)
     return when (local.toLocalDate()) {
         today -> "today $time"
         today.minusDays(1) -> "yesterday $time"

@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
@@ -164,7 +165,7 @@ class DesktopNotifier(
     fun notices(): Flow<DesktopNotice> = merge(
         sender.map { onSender(it) },
         receiver.map { onReceiver(it) },
-    ).filterNotNull()
+    ).filterNotNull().flowOn(Dispatchers.IO) // Reads the database and the files: off the UI thread.
 
     /** The notice for a sender's new [state], if any. A failure is told once until a sync succeeds. */
     internal fun onSender(state: ProducerState): DesktopNotice? = when (state) {
@@ -173,6 +174,12 @@ class DesktopNotifier(
             state.lastResult
                 ?.takeIf { !it.cancelled && it.sent > 0 }
                 ?.let { shown(DesktopNotice.Sent(it.sent, peerName())) }
+        }
+
+        // A sync the user started tells a failure again, even the same one.
+        is ProducerState.Syncing -> {
+            if (state.manual) lastFailure = null
+            null
         }
 
         is ProducerState.Failed -> if (state.reason == lastFailure) {

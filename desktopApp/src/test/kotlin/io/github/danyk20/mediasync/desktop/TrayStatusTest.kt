@@ -11,6 +11,7 @@ import io.kotest.matchers.shouldBe
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 import org.junit.jupiter.api.Test
 
 class TrayStatusTest {
@@ -22,7 +23,8 @@ class TrayStatusTest {
         activity: TrayActivity = TrayActivity.IDLE,
         last: Long? = todayAt1202,
         count: Int? = 12,
-    ) = trayStatus(sends, activity, last, count, clock)
+        locale: Locale = Locale.UK,
+    ) = trayStatus(sends, activity, last, count, TrayTime(clock, locale))
 
     @Test
     fun `a sending computer shows the sending and receiving states first`() {
@@ -63,6 +65,14 @@ class TrayStatusTest {
         text.startsWith("Last sync: ") shouldBe true
         text.contains("2026") shouldBe true
         text.endsWith("08:05") shouldBe true
+    }
+
+    @Test
+    fun `a US computer reads the time on a 12-hour clock`() {
+        val text = status(locale = Locale.US)
+        text.startsWith("Last sync: today ") shouldBe true
+        text.contains("12:02") shouldBe true
+        text.contains("PM") shouldBe true
     }
 
     @Test
