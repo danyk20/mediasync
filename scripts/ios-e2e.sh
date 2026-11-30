@@ -4,8 +4,9 @@
 #
 # End-to-end test of the iPhone app (docs/ios.md), on this Mac: a Debug build runs on a simulator, which sends the three
 # photos of scripts/e2e to a receiving computer on loopback (:desktopApp:runE2eReceiver). The app then syncs a second
-# time, and that run must send nothing. The simulator is erased first, so the app holds exactly those three photos on
-# every run. Nothing is tapped: the pairing link and the Debug-only hook (MEDIASYNC_E2E_LINK) start the test.
+# time, and that run must send nothing. On a Mac the simulator is erased first, so the app holds exactly those three
+# photos on every run; a CI runner's simulator is new already (CI=true skips the erase). Nothing is tapped: the
+# pairing link and the Debug-only hook (MEDIASYNC_E2E_LINK) start the test.
 #
 # Usage: scripts/ios-e2e.sh
 # Environment: E2E_DEVICE (simulator name, default "iPhone 17"), E2E_WORK (folder for the logs, default build/ios-e2e).
@@ -61,20 +62,28 @@ trap cleanup EXIT
 rm -rf "$work"
 mkdir -p "$work/receiver"
 
-echo "ios-e2e: building the Debug app"
-scripts/ios-build.sh simulator
-app="$root/build/ios/Build/Products/Debug-iphonesimulator/MediaSync.app"
-[ -d "$app" ] || fail "the app was not built at $app"
-
 udid=$(xcrun simctl list devices available -j \
   | jq -r --arg n "$device_name" '[.devices[][] | select(.name == $n)][0].udid // empty')
 [ -n "$udid" ] || fail "no simulator named '$device_name' (set E2E_DEVICE)"
 echo "ios-e2e: simulator $device_name ($udid)"
 
-# Erased, so the Photos library holds only the test photos, then booted and waited for.
+# Booted before the builds, which take minutes: the boot (2-3 minutes) then runs beside them. Erased on a Mac, so the
+# Photos library holds only the test photos.
 xcrun simctl shutdown "$udid" 2>/dev/null || true
-xcrun simctl erase "$udid"
+[ "${CI:-}" = "true" ] || xcrun simctl erase "$udid"
 xcrun simctl boot "$udid"
+
+# One Gradle call for both heavy builds: one configuration, and Kotlin/Native and the JVM compile run in parallel.
+# The Xcode build below then finds the framework up to date.
+echo "ios-e2e: pre-building the framework and the receiving computer"
+./gradlew :iosShared:linkDebugFrameworkIosSimulatorArm64 :desktopApp:classes --console=plain -q \
+  > "$work/prebuild.log" 2>&1 || { tail -n 40 "$work/prebuild.log"; fail "the pre-build failed (see prebuild.log)"; }
+
+echo "ios-e2e: building the Debug app"
+scripts/ios-build.sh simulator
+app="$root/build/ios/Build/Products/Debug-iphonesimulator/MediaSync.app"
+[ -d "$app" ] || fail "the app was not built at $app"
+
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
 # The photos are read from the app's own folder, not PhotoKit: since iOS 26 `simctl privacy grant photos` only gives
@@ -83,8 +92,6 @@ container=$(xcrun simctl get_app_container "$udid" "$bundle" data)
 mkdir -p "$container/Documents/e2e-photos"
 cp scripts/e2e/photo-*.jpg "$container/Documents/e2e-photos/"
 
-echo "ios-e2e: building the receiving computer"
-./gradlew :desktopApp:classes --console=plain -q > "$work/receiver-build.log" 2>&1 || fail "the receiver did not build (see receiver-build.log)"
 echo "ios-e2e: starting the receiving computer"
 ./gradlew :desktopApp:runE2eReceiver -Pe2e.args="$work/receiver $expected 120" --console=plain \
   > "$work/receiver.log" 2>&1 &

@@ -66,4 +66,9 @@ targets:
             export JAVA_HOME="$(/usr/libexec/java_home -v 21 2>/dev/null || true)"
           fi
           cd "$SRCROOT/.."
+          # CI built the framework in its test Gradle call (MEDIASYNC_PREBUILT_FRAMEWORK=1): skip the second Gradle run.
+          if [ "${MEDIASYNC_PREBUILT_FRAMEWORK:-}" = "1" ] && [ -d "iosShared/build/xcode-frameworks/${CONFIGURATION}/${SDK_NAME}/MediaSyncShared.framework" ]; then
+            echo "The Kotlin framework was built by the previous step: skipping Gradle"
+            exit 0
+          fi
           ./gradlew :iosShared:embedAndSignAppleFrameworkForXcode
