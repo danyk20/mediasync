@@ -491,22 +491,24 @@ jobs:
       - name: Compile the shared UI for iPhones (main only)
         if: ${{ github.event_name != 'pull_request' }}
         run: scripts/gradlew-retrying.sh :iosShared:compileKotlinIosArm64
-      # Started after the Gradle steps, so the boot overlaps the Xcode build below instead of the Gradle work. simctl boot
-      # returns at once; the boot goes on in the background. The simulator is used by the tests and the smoke launch.
-      - name: Boot a simulator in the background
+      # Builds the app and its tests once: the tests run below without building again. Built for any simulator, so it
+      # does not wait for one; nothing boots meanwhile (a boot on this 3-core runner slowed XcodeGen and xcodebuild by
+      # about 5 minutes).
+      - name: Build the app and its tests for the iOS Simulator
+        env:
+          MEDIASYNC_PREBUILT_FRAMEWORK: "1"
+          MEDIASYNC_XCODE_ACTION: build-for-testing
+        run: MEDIASYNC_DESTINATION="generic/platform=iOS Simulator" scripts/ios-build.sh simulator
+      # One simulator for the tests and the smoke launch, booted after the builds: a boot next to Gradle or xcodebuild
+      # slows both on this runner.
+      - name: Boot a simulator
         run: |
           set -euo pipefail
           udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           echo "Simulator: $udid"
           echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid" || true
-      # Builds the app and its tests once: the tests run below without building again. The destination is the booted
-      # simulator, so the tests and the app are built for the same one.
-      - name: Build the app and its tests for the iOS Simulator
-        env:
-          MEDIASYNC_PREBUILT_FRAMEWORK: "1"
-          MEDIASYNC_XCODE_ACTION: build-for-testing
-        run: MEDIASYNC_DESTINATION="platform=iOS Simulator,id=$SIM_UDID" scripts/ios-build.sh simulator
+          xcrun simctl bootstatus "$udid" -b
       # The Swift side of internet sync (M11 F4): the Worker protocol's crypto, signing and REST, checked against the golden
       # vectors that the Kotlin tests use (iosApp/MediaSyncTests). On the simulator; no network.
       - name: Unit tests of the app's Swift code on the iOS Simulator
