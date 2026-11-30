@@ -299,8 +299,8 @@ jobs:
             fi
           done
 
-  # Kotlin/Native for iPhones (docs/PLAN.md §15, M10): the modules with iOS targets compile for a device and run
-  # their tests on the iOS Simulator. Apple's compilers only run on a Mac. The first run downloads Kotlin/Native
+  # Kotlin/Native for iPhones (docs/PLAN.md §15, M10): the modules with iOS targets run their tests on the iOS
+  # Simulator; on main they also compile for a device. Apple's compilers only run on a Mac. The first run downloads Kotlin/Native
   # (about 1.6 GB) and is cached per Kotlin version, see the "Kotlin/Native" steps below.
   # Not a required check: a skipped job counts as passed, and branch protection is unchanged by this job.
   # If the default Xcode on macos-latest stops matching Kotlin, pin it with maxim-lobanov/setup-xcode as a step
@@ -338,10 +338,9 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list devices available | head -n 20
-      - name: Build for iPhones, test on the iOS Simulator
+      - name: Test on the iOS Simulator
         run: >
           scripts/gradlew-retrying.sh
-          :core:model:compileKotlinIosArm64 :core:metadata:compileKotlinIosArm64 :core:diagnostics:compileKotlinIosArm64 :core:util:compileKotlinIosArm64 :sync:protocol:compileKotlinIosArm64 :sync:engine:compileKotlinIosArm64 :sync:engine-testing:compileKotlinIosArm64 :sync:runtime:compileKotlinIosArm64 :transport:api:compileKotlinIosArm64 :transport:lan-apple:compileKotlinIosArm64 :core:database:compileKotlinIosArm64 :core:datastore:compileKotlinIosArm64 :platform:ios:compileKotlinIosArm64
           :core:model:iosSimulatorArm64Test :core:metadata:iosSimulatorArm64Test :core:diagnostics:iosSimulatorArm64Test :core:util:iosSimulatorArm64Test :sync:protocol:iosSimulatorArm64Test :sync:engine:iosSimulatorArm64Test :sync:engine-testing:iosSimulatorArm64Test :sync:runtime:iosSimulatorArm64Test :transport:api:iosSimulatorArm64Test :transport:lan-apple:iosSimulatorArm64Test :core:database:iosSimulatorArm64Test :core:datastore:iosSimulatorArm64Test :platform:ios:iosSimulatorArm64Test
       # The interop test skips (and leaves no result) when Gradle did not give it the server's directory. That must
       # fail the job, not pass it: every interop case must have passed and none may be skipped.
@@ -379,6 +378,13 @@ jobs:
             exit 1
           fi
           cat "$runtime_result"
+      # The device (arm64) build uses the sources and compiler of the Simulator build: it is checked on main, not on every
+      # pull request. Releases build it again (ios-ipa). It runs before the cache is saved: it adds the device caches.
+      - name: Compile for iPhones (main only)
+        if: ${{ github.event_name != 'pull_request' }}
+        run: >
+          scripts/gradlew-retrying.sh
+          :core:model:compileKotlinIosArm64 :core:metadata:compileKotlinIosArm64 :core:diagnostics:compileKotlinIosArm64 :core:util:compileKotlinIosArm64 :sync:protocol:compileKotlinIosArm64 :sync:engine:compileKotlinIosArm64 :sync:engine-testing:compileKotlinIosArm64 :sync:runtime:compileKotlinIosArm64 :transport:api:compileKotlinIosArm64 :transport:lan-apple:compileKotlinIosArm64 :core:database:compileKotlinIosArm64 :core:datastore:compileKotlinIosArm64 :platform:ios:compileKotlinIosArm64
       - name: Keep the Kotlin/Native toolchain and caches
         if: ${{ success() && github.ref == 'refs/heads/main' && steps.konan.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -432,8 +438,8 @@ jobs:
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen --version
           xcrun simctl list devices available | head -n 20
-      - name: Compile and test the shared UI for iPhones and the iOS Simulator
-        run: scripts/gradlew-retrying.sh :iosShared:compileKotlinIosArm64 :iosShared:iosSimulatorArm64Test
+      - name: Test the shared UI on the iOS Simulator
+        run: scripts/gradlew-retrying.sh :iosShared:iosSimulatorArm64Test
       # Gradle's result files are the proof: a skipped test (or none at all) fails the job, as it does for the `ios` job.
       - name: The shared UI tests ran, none skipped
         run: |
@@ -447,6 +453,10 @@ jobs:
             echo "::error::A test in :iosShared was skipped"
             exit 1
           fi
+      # As the `ios` job: the device build runs on main only; releases build it again (ios-ipa).
+      - name: Compile the shared UI for iPhones (main only)
+        if: ${{ github.event_name != 'pull_request' }}
+        run: scripts/gradlew-retrying.sh :iosShared:compileKotlinIosArm64
       - name: Build the app for the iOS Simulator
         run: scripts/ios-build.sh simulator
       # The app must start and stay up: install it on a simulator, launch it, and check its process 10 s later.
