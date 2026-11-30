@@ -164,7 +164,22 @@ private fun DropResult.toBanner(): DropBanner = when (this) {
     DropResult.NotPaired -> DropBanner.NotPaired
 }
 
-internal const val WAITING_TEXT = "Waiting for the keychain\u2026"
+/** The text shown while the keychain is locked, named after the OS store of this computer. */
+internal val WAITING_TEXT: String
+    get() = keychainWaitingText(System.getProperty("os.name").orEmpty())
+
+/**
+ * The keychain wording for the OS named [osName] (`os.name`): the macOS Keychain, Windows Credential Manager,
+ * or the Linux keyring.
+ */
+internal fun keychainWaitingText(osName: String): String {
+    val os = osName.lowercase()
+    return when {
+        "mac" in os || "darwin" in os -> "Waiting for the Keychain to unlock\u2026"
+        "windows" in os -> "Waiting for Windows Credential Manager\u2026"
+        else -> "Waiting for the system keyring to unlock\u2026"
+    }
+}
 
 internal fun logStartProblem(message: String) {
     println("MediaSync: $message")

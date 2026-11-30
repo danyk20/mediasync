@@ -51,8 +51,8 @@ targets:
         # The in-app QR scanner (pairing) reads the camera; nothing is recorded or sent.
         NSCameraUsageDescription: "MediaSync uses the camera to scan the QR code on your receiving device when you pair them. Nothing is recorded or sent."
         # Needed from launch: the sender checks the photo library when the first screen shows (a missing key crashes).
-        NSPhotoLibraryUsageDescription: "MediaSync reads your photos and videos to send them to your own backup device. They never leave your network."
-        NSLocalNetworkUsageDescription: "MediaSync finds and talks to your backup device on this Wi-Fi network."
+        NSPhotoLibraryUsageDescription: "MediaSync reads your photos and videos to send them to your own receiving device, encrypted."
+        NSLocalNetworkUsageDescription: "MediaSync finds and talks to your receiving device on this Wi-Fi network."
         NSBonjourServices:
           - _mediasync._tcp
         # Compose Multiplatform on iPhone fails at start without this (its frame-duration check).

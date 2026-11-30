@@ -13,6 +13,6 @@
         <item quantity="other">%1$d couldn\'t be read, so they aren\'t sent.</item>
     </plurals>
     <string name="share_nothing">Nothing here can be sent.</string>
-    <string name="share_receiving_phone">your receiving phone</string>
+    <string name="share_receiving_phone">your receiving device</string>
     <string name="share_ok">OK</string>
 </resources>

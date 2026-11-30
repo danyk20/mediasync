@@ -16,6 +16,6 @@
         <item quantity="other">Nedá sa prečítať: %1$d, preto sa neodošle.</item>
     </plurals>
     <string name="share_nothing">Tu sa nedá nič odoslať.</string>
-    <string name="share_receiving_phone">váš prijímajúci telefón</string>
+    <string name="share_receiving_phone">vaše prijímajúce zariadenie</string>
     <string name="share_ok">OK</string>
 </resources>

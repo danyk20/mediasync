@@ -5,9 +5,9 @@
     <string name="relay_high_title" formatted="false">80% da franquia do relay usada</string>
     <string name="relay_high_text">A sincronização pela internet usou %1$s GB dos %2$s GB que o relay da Cloudflare transporta de graça este mês. Wi-Fi e conexões diretas não contam.</string>
     <string name="relay_nearly_used_up_title">A franquia do relay está quase no fim</string>
-    <string name="relay_nearly_used_up_text">A sincronização pela internet para de usar o relay em %1$s GB este mês, para continuar gratuita. Telefones que conseguem se conectar diretamente, e o Wi-Fi, continuam sincronizando.</string>
+    <string name="relay_nearly_used_up_text">A sincronização pela internet para de usar o relay em %1$s GB este mês, para continuar gratuita. Dispositivos que conseguem se conectar diretamente, e o Wi-Fi, continuam sincronizando.</string>
     <string name="relay_used_up_title">A franquia do relay acabou</string>
-    <string name="relay_used_up_text">Até ela recomeçar no próximo mês, os telefones que não conseguem se conectar diretamente sincronizam somente pelo Wi-Fi.</string>
+    <string name="relay_used_up_text">Até ele recomeçar no próximo mês, os dispositivos que não conseguem se conectar diretamente sincronizam somente pelo Wi-Fi.</string>
     <string name="sync_notification_sending">Enviando fotos e vídeos</string>
     <string name="sync_notification_sending_to">Enviando para %1$s</string>
     <string name="sync_notification_ready">Pronto para receber fotos e vídeos</string>

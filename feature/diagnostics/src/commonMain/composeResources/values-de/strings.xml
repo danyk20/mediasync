@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Misst, wie schnell dieses Telefon an %1$s senden kann, wenn MediaSync darauf geöffnet ist. Dauert etwa 10 Sekunden.</string>
     <string name="diagnostics_link_test_start">Verbindung testen</string>
     <string name="diagnostics_link_test_running">Wird getestet…</string>
-    <string name="diagnostics_link_test_failed">%1$s war nicht erreichbar. Öffne MediaSync darauf, im selben WLAN, und versuche es erneut.</string>
+    <string name="diagnostics_link_test_failed">%1$s war nicht erreichbar. Öffne MediaSync darauf, im selben Netzwerk, und versuche es erneut.</string>
     <string name="diagnostics_link_test_one">Eine Verbindung: %1$s MB/s</string>
     <string name="diagnostics_link_test_four">Vier Verbindungen: %1$s MB/s</string>
     <string name="settings_animation_title">Sendeanimation</string>
@@ -37,7 +37,7 @@
     <string name="settings_log_size_invalid">Gib eine Größe von 0,1 bis 1024 MB ein, zum Beispiel 0,5 oder 20.</string>
     <string name="settings_log_size_save">Speichern</string>
     <string name="settings_reset_title">Neu beginnen</string>
-    <string name="settings_reset_intro">Dieses Telefon vergisst seine Rolle, gekoppelte Telefone, Einstellungen und Verlauf. Fotos und Videos bleiben.</string>
+    <string name="settings_reset_intro">Dieses Telefon vergisst seine Rolle, gekoppelte Geräte, Einstellungen und Verlauf. Fotos und Videos bleiben.</string>
     <string name="diagnostics_test_file">Testdatei</string>
     <string name="diagnostics_test_file_intro">Sendet eine Datei in der gewählten Größe an %1$s, als Erstes bei der nächsten Synchronisierung, um Geschwindigkeit und Verbindung zu testen. %1$s prüft nur, ob sie genau so angekommen ist, wie sie gesendet wurde, und löscht sie dann: Sie erscheint nie in der Galerie und wird nie gesichert.</string>
     <string name="diagnostics_test_file_received">Ein sendendes Telefon kann eine Testdatei senden, um Geschwindigkeit und Verbindung zu testen. Dieses Telefon prüft nur, ob sie genau so angekommen ist, wie sie gesendet wurde, und löscht sie dann.</string>

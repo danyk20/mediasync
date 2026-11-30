@@ -94,6 +94,7 @@ import io.github.danyk20.mediasync.feature.producer.generated.resources.producer
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_waiting_to_sync
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_waiting_to_sync_empty
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_waiting_to_sync_hint
+import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_waiting_to_sync_hint_computer
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_waiting_today
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_waiting_undo
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_waiting_video
@@ -422,7 +423,10 @@ private fun Gallery(
 
                         shown.isEmpty() -> Res.string.producer_waiting_left_out_empty
 
-                        list == WaitingList.TO_SYNC -> Res.string.producer_waiting_to_sync_hint
+                        list == WaitingList.TO_SYNC -> deviceText(
+                            Res.string.producer_waiting_to_sync_hint,
+                            Res.string.producer_waiting_to_sync_hint_computer,
+                        )
 
                         else -> deviceText(
                             Res.string.producer_waiting_left_out_hint,

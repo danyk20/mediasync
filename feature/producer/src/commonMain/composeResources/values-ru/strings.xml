@@ -2,8 +2,8 @@
 <resources>
     <string name="producer_home_title">Этот телефон отправляет</string>
     <string name="producer_status_not_paired_title">Ещё не сопряжён</string>
-    <string name="producer_status_not_paired_body">На принимающем телефоне откройте MediaSync и нажмите «Добавить отправляющий телефон». Затем отсканируйте показанный там код.</string>
-    <string name="producer_pair">Сопряжение с принимающим телефоном</string>
+    <string name="producer_status_not_paired_body">На принимающем устройстве откройте MediaSync и выберите «Добавить отправляющее устройство». Затем отсканируйте показанный там код.</string>
+    <string name="producer_pair">Сопряжение с принимающим устройством</string>
 
     <string name="producer_access_title">Разрешите доступ к фото</string>
     <string name="producer_access_body">MediaSync отправляет ваши фото и видео на %1$s. Ему нужен доступ ко всем ним и к местам съёмки, чтобы местоположение сохранялось в резервной копии.</string>
@@ -24,29 +24,29 @@
         <item quantity="other">%1$d новых фото и видео</item>
     </plurals>
     <plurals name="producer_status_pending_body">
-        <item quantity="one">Нажмите «Синхронизировать сейчас», чтобы отправить его на %1$s.</item>
+        <item quantity="one">Выберите «Синхронизировать сейчас», чтобы отправить его на %1$s.</item>
         <item quantity="few">Нажмите «Синхронизировать сейчас», чтобы отправить их на %1$s.</item>
         <item quantity="many">Нажмите «Синхронизировать сейчас», чтобы отправить их на %1$s.</item>
-        <item quantity="other">Нажмите «Синхронизировать сейчас», чтобы отправить их на %1$s.</item>
+        <item quantity="other">Выберите «Синхронизировать сейчас», чтобы отправить их на %1$s.</item>
     </plurals>
     <string name="producer_status_connecting_title">Поиск %1$s…</string>
-    <string name="producer_status_connecting_body">Оба телефона должны быть в одной сети Wi-Fi, и MediaSync должен быть открыт.</string>
+    <string name="producer_status_connecting_body">Оба устройства должны быть в одной сети, и MediaSync должен быть открыт.</string>
     <string name="producer_status_sending_title">Отправка на %1$s</string>
     <string name="producer_status_sending_preparing">Подготовка…</string>
     <string name="producer_status_sending_body">%1$d из %2$d · %3$s из %4$s</string>
 
     <string name="producer_status_failed_title">Синхронизация не завершена</string>
-    <string name="producer_failure_unreachable">Не удалось найти %1$s. Проверьте, что оба телефона в одной сети Wi-Fi и на %1$s открыт MediaSync.</string>
+    <string name="producer_failure_unreachable">Не удалось найти %1$s. Проверьте, что оба устройства в одной сети и на %1$s открыт MediaSync.</string>
     <string name="producer_failure_unreachable_internet">Не удалось связаться с %1$s по Wi-Fi или через интернет. Откройте на нём MediaSync или дождитесь его запланированной синхронизации.</string>
     <string name="producer_failure_connection_lost">Соединение с %1$s разорвано. Ничего не потеряно: следующая синхронизация продолжит с того места, где эта остановилась.</string>
     <string name="producer_failure_not_allowed">%1$s больше не узнаёт этот телефон: он был удалён там. Отмените сопряжение здесь, затем сопрягите их заново.</string>
-    <string name="producer_receiving_phone_title">Принимающий телефон</string>
+    <string name="producer_receiving_phone_title">Принимающее устройство</string>
     <string name="producer_unpair">Отменить сопряжение</string>
     <string name="producer_unpair_title">Отменить сопряжение с %1$s?</string>
-    <string name="producer_unpair_body">Этот телефон перестанет отправлять на %1$s. Затем его можно сопрячь с другим принимающим телефоном или снова с этим. Уже отправленные фото и видео останутся на %1$s.</string>
+    <string name="producer_unpair_body">Этот телефон перестанет отправлять на %1$s. Затем его можно сопрячь с другим принимающим устройством или снова с этим. Уже отправленные фото и видео останутся на %1$s.</string>
     <string name="producer_cancel">Отмена</string>
     <string name="producer_ok">ОК</string>
-    <string name="producer_failure_incompatible">На %1$s другая версия MediaSync. Обновите приложение на обоих телефонах.</string>
+    <string name="producer_failure_incompatible">На %1$s другая версия MediaSync. Обновите приложение на обоих устройствах.</string>
 
     <string name="producer_missed_title">Запланированная на %1$s синхронизация не выполнилась</string>
     <string name="producer_missed_no_wifi">Телефон не был подключён к Wi-Fi. Он повторит попытку во время зарядки.</string>
@@ -66,7 +66,7 @@
 
     <string name="producer_location_missing">Местоположение не будет включено в фото, пока вы не разрешите MediaSync его читать.</string>
     <string name="producer_location_grant">Сохранять местоположение</string>
-    <string name="producer_keep_open_hint">«Синхронизировать сейчас» достучится до %1$s, если на нём открыт MediaSync, или во время его запланированной синхронизации.</string>
+    <string name="producer_keep_open_hint">«Синхронизировать сейчас» достучится до %1$s, если на нём открыт или работает MediaSync, или во время его запланированной синхронизации.</string>
     <string name="producer_next_sync">Следующая синхронизация: %1$s, во время зарядки.</string>
     <string name="producer_sync_while_charging">Синхронизируется, когда телефон заряжается и есть новые фото.</string>
     <string name="producer_sync_manual">Синхронизируется только по нажатию «Синхронизировать сейчас».</string>
@@ -106,8 +106,8 @@
     <string name="producer_order_photos_first">Сначала фото</string>
     <string name="producer_order_photos_first_description">Все фото, затем все видео; внутри каждой группы сначала новые.</string>
     <string name="producer_order_videos_first">Сначала видео</string>
-    <string name="producer_order_videos_first_description">Все видео, затем все фото. Если на принимающем телефоне почти нет места, поместится меньше.</string>
-    <string name="producer_order_note">Фото и видео, которыми вы делитесь с MediaSync, всегда идут первыми. Принимающий телефон и Google Фото всё равно сортируют всё по дате.</string>
+    <string name="producer_order_videos_first_description">Все видео, затем все фото. Если на принимающем устройстве почти нет места, поместится меньше.</string>
+    <string name="producer_order_note">Фото и видео, которыми вы делитесь с MediaSync, всегда идут первыми. Принимающее устройство всё равно сортирует всё по дате.</string>
     <plurals name="producer_withheld_title">
         <item quantity="one">%1$d фото или видео не отправляется</item>
         <item quantity="few">%1$d фото или видео не отправляются</item>
@@ -118,16 +118,16 @@
 
     <string name="producer_turbo_title">Передача Turbo</string>
     <string name="producer_turbo_suggestion_title">Ждут %1$s: попробуйте передачу Turbo</string>
-    <string name="producer_turbo_body">Отправляет напрямую на %1$s по прямому подключению Wi-Fi, без роутера. Быстрее при большом объёме. Держите два телефона близко друг к другу.</string>
+    <string name="producer_turbo_body">Отправляет напрямую на %1$s по прямому подключению Wi-Fi, без роутера. Быстрее при большом объёме. Держите два устройства близко друг к другу.</string>
     <string name="producer_turbo_start">Запустить Turbo</string>
     <string name="producer_turbo_battery_low">Батарея почти разряжена: подключите телефон к зарядке, так как Turbo расходует больше энергии.</string>
     <string name="producer_turbo_location_off">Сначала включите геолокацию: до Android 13 она нужна для прямых подключений Wi-Fi. MediaSync не использует ваше местоположение.</string>
     <string name="producer_turbo_location_settings">Настройки геолокации</string>
     <string name="producer_turbo_declined">Turbo нужно разрешение на подключение к устройствам поблизости (геолокация, до Android 13). Разрешите его в настройках MediaSync.</string>
     <string name="producer_turbo_setting_up_title">Настройка Turbo с %1$s…</string>
-    <string name="producer_turbo_setting_up_body">Соединяем два телефона напрямую. Это займёт несколько секунд.</string>
+    <string name="producer_turbo_setting_up_body">Соединяем два устройства напрямую. Это займёт несколько секунд.</string>
     <string name="producer_turbo_looking_title">Поиск %1$s поблизости…</string>
-    <string name="producer_turbo_looking_body">%1$s не в этой сети Wi-Fi. На %1$s откройте MediaSync и нажмите «Приём Turbo». Держите два телефона близко друг к другу.</string>
+    <string name="producer_turbo_looking_body">%1$s не в этой сети Wi-Fi. На %1$s откройте MediaSync и выберите «Приём Turbo». Держите два устройства близко друг к другу.</string>
     <string name="producer_turbo_sending_title">Отправка на %1$s через Turbo</string>
     <string name="producer_internet_sending_title">Отправка на %1$s через интернет</string>
     <string name="producer_mobile_data_cap_title">Месячный лимит мобильного интернета</string>
@@ -138,7 +138,7 @@
     <string name="producer_mobile_data_cap_option_none">Без лимита</string>
     <string name="producer_mobile_data_cap_cancel">Отмена</string>
     <string name="producer_relay_videos_title">Отправлять видео через ретрансляцию</string>
-    <string name="producer_relay_videos_body">Если телефоны не могут соединиться напрямую, отправляемое передаёт ретрансляция Cloudflare. Выключено: видео ждут Wi-Fi или прямого подключения, чтобы не тратить бесплатный лимит.</string>
+    <string name="producer_relay_videos_body">Если устройства не могут соединиться напрямую, ретрансляция Cloudflare передаёт отправляемое. Выключено: видео ждут Wi-Fi или прямого подключения, чтобы беречь бесплатный лимит.</string>
     <plurals name="producer_held_back_title">
         <item quantity="one">%1$d видео ждёт Wi-Fi</item>
         <item quantity="few">%1$d видео ждут Wi-Fi</item>
@@ -148,17 +148,17 @@
     <string name="producer_held_back_body">Через ретрансляцию отправлялись только фото, чтобы не тратить бесплатный лимит. Видео идут по Wi-Fi или прямому подключению; либо включите «Отправлять видео через ретрансляцию».</string>
     <string name="producer_mobile_data_title">Синхронизация по мобильной сети</string>
     <string name="producer_mobile_data_body">Вне Wi-Fi фото и видео отправляются на %1$s через интернет. Выключено: только по сетям Wi-Fi, чтобы не тратить мобильный трафик.</string>
-    <string name="producer_failure_turbo_unreachable">%1$s не найден ни в этой сети Wi-Fi, ни напрямую. На %1$s откройте MediaSync и нажмите «Приём Turbo», затем попробуйте снова здесь.</string>
-    <string name="producer_failure_turbo_not_set_up">%1$s нет в этой сети Wi-Fi. Чтобы Turbo работало вне общей сети Wi-Fi, сначала оба телефона должны один раз синхронизироваться в одной сети Wi-Fi.</string>
+    <string name="producer_failure_turbo_unreachable">%1$s не найден ни в этой сети Wi-Fi, ни напрямую. На %1$s откройте MediaSync и выберите «Приём Turbo», затем попробуйте снова здесь.</string>
+    <string name="producer_failure_turbo_not_set_up">%1$s нет в этой сети Wi-Fi. Чтобы Turbo работало вне общей сети Wi-Fi, сначала оба устройства должны один раз синхронизироваться в одной сети Wi-Fi.</string>
     <string name="producer_turbo_problem_title">Turbo не использовалось</string>
     <string name="producer_turbo_problem_unsupported">%1$s не поддерживает передачу Turbo: у него нет Wi-Fi Direct. Всё было отправлено по Wi-Fi.</string>
     <string name="producer_turbo_problem_not_allowed">Turbo нужно ваше разрешение на %1$s: откройте там MediaSync и разрешите подключение к устройствам поблизости. Затем попробуйте снова. Пока всё отправлялось по Wi-Fi.</string>
-    <string name="producer_turbo_problem_no_link">Прямое соединение с %1$s не установилось, поэтому всё было отправлено по Wi-Fi. Держите телефоны рядом и попробуйте снова.</string>
+    <string name="producer_turbo_problem_no_link">Прямое соединение с %1$s не установилось, поэтому всё было отправлено по Wi-Fi. Держите устройства рядом и попробуйте снова.</string>
     <string name="producer_turbo_problem_dropped">Прямое соединение с %1$s разорвано, поэтому остальное было отправлено по Wi-Fi.</string>
 
     <string name="producer_folders_title">Папки для отправки</string>
     <string name="producer_folders_done">Готово</string>
-    <string name="producer_folders_intro">Фото и видео из этих папок отправляются на ваш принимающий телефон. Отключение папки не удаляет то, что уже получено.</string>
+    <string name="producer_folders_intro">Фото и видео из этих папок отправляются на ваше принимающее устройство. Отключение папки не удаляет то, что уже получено.</string>
     <string name="producer_folders_preset_camera">Только камера</string>
     <string name="producer_folders_preset_camera_screenshots">Камера + скриншоты</string>
     <string name="producer_folders_preset_everything">Все папки</string>
@@ -176,7 +176,7 @@
     <string name="producer_range_note_from">Отправляются фото и видео, снятые %1$s или позже.</string>
     <string name="producer_range_note_until">Отправляются фото и видео, снятые %1$s или раньше. Всё, что снято позже, не отправляется, включая новые фото.</string>
     <string name="producer_range_note_between">Отправляются фото и видео, снятые с %1$s по %2$s, включая оба дня. Всё, что снято позже, не отправляется, включая новые фото.</string>
-    <string name="producer_range_backup_note">То, что вне этих дней, не сохраняется через MediaSync. Уже отправленное остаётся на принимающем телефоне.</string>
+    <string name="producer_range_backup_note">То, что вне этих дней, не сохраняется через MediaSync. Уже отправленное остаётся на принимающем устройстве.</string>
     <string name="producer_sources_from">%1$s, с %2$s</string>
     <string name="producer_sources_until">%1$s, по %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>

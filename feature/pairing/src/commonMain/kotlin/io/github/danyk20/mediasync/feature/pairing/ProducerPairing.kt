@@ -67,15 +67,11 @@ import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_p
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_problem_expired
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_problem_expired_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_problem_incompatible
-import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_problem_incompatible_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_problem_no_answer
-import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_problem_no_answer_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_problem_unreachable
-import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_problem_unreachable_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_producer_instructions
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_producer_instructions_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_producer_title
-import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_producer_title_computer
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_try_again
 import io.github.danyk20.mediasync.feature.pairing.generated.resources.pairing_waiting_for_approval
 import io.github.danyk20.mediasync.sync.android.PairingResult
@@ -226,7 +222,7 @@ fun ProducerPairingScreen(
         topBar = {
             PairingTopBar(
                 stringResource(
-                    deviceText(Res.string.pairing_producer_title, Res.string.pairing_producer_title_computer),
+                    Res.string.pairing_producer_title,
                 ),
                 onDone,
             )
@@ -366,17 +362,14 @@ private fun problemMessage(problem: PairingProblem): String = stringResource(
             Res.string.pairing_problem_expired_computer,
         )
 
-        PairingProblem.NO_ANSWER -> deviceText(
-            Res.string.pairing_problem_no_answer,
-            Res.string.pairing_problem_no_answer_computer,
-        )
+        PairingProblem.NO_ANSWER -> Res.string.pairing_problem_no_answer
 
         PairingProblem.UNREACHABLE ->
-            deviceText(Res.string.pairing_problem_unreachable, Res.string.pairing_problem_unreachable_computer)
+            Res.string.pairing_problem_unreachable
 
         PairingProblem.CONNECTION_LOST -> Res.string.pairing_problem_connection_lost
 
         PairingProblem.INCOMPATIBLE ->
-            deviceText(Res.string.pairing_problem_incompatible, Res.string.pairing_problem_incompatible_computer)
+            Res.string.pairing_problem_incompatible
     },
 )

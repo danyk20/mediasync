@@ -13,9 +13,12 @@ import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.isTraySupported
 import javax.imageio.ImageIO
 
-internal const val TRAY_TOOLTIP = "MediaSync"
-internal const val TRAY_SENDING_TOOLTIP = "MediaSync: sends your folders"
-internal const val TRAY_WAITING_TOOLTIP = "MediaSync: waiting for the keychain..."
+internal const val TRAY_TOOLTIP = "MediaSync: receives photos and videos"
+internal const val TRAY_SENDING_TOOLTIP = "MediaSync: sends your photo folders"
+
+/** The tray tooltip while the OS keychain is locked: the keychain wording of this computer's OS. */
+internal val TRAY_WAITING_TOOLTIP: String
+    get() = "MediaSync: " + keychainWaitingText(System.getProperty("os.name").orEmpty())
 
 /** The tray icon with "Show MediaSync" and "Quit"; only call it where a tray exists. Excluded from coverage (UI). */
 @Composable

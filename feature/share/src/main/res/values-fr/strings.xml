@@ -14,6 +14,6 @@
         <item quantity="other">%1$d n\'ont pas pu être lus, donc ils ne sont pas envoyés.</item>
     </plurals>
     <string name="share_nothing">Rien ici ne peut être envoyé.</string>
-    <string name="share_receiving_phone">votre téléphone récepteur</string>
+    <string name="share_receiving_phone">votre appareil récepteur</string>
     <string name="share_ok">OK</string>
 </resources>

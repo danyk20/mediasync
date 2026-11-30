@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Mide lo rápido que este teléfono puede enviar a %1$s, con MediaSync abierta en él. Tarda unos 10 segundos.</string>
     <string name="diagnostics_link_test_start">Probar la conexión</string>
     <string name="diagnostics_link_test_running">Probando…</string>
-    <string name="diagnostics_link_test_failed">No se pudo contactar con %1$s. Abre MediaSync en él, con la misma Wi-Fi, e inténtalo de nuevo.</string>
+    <string name="diagnostics_link_test_failed">No se pudo contactar con %1$s. Abre MediaSync en él, en la misma red, e inténtalo de nuevo.</string>
     <string name="diagnostics_link_test_one">Una conexión: %1$s MB/s</string>
     <string name="diagnostics_link_test_four">Cuatro conexiones: %1$s MB/s</string>
     <string name="settings_animation_title">Animación de envío</string>
@@ -37,7 +37,7 @@
     <string name="settings_log_size_invalid">Escribe un tamaño de 0,1 a 1024 MB, como 0,5 o 20.</string>
     <string name="settings_log_size_save">Guardar</string>
     <string name="settings_reset_title">Empezar de cero</string>
-    <string name="settings_reset_intro">Este teléfono olvida su función, sus teléfonos emparejados, sus ajustes y su historial. Las fotos y los vídeos se quedan.</string>
+    <string name="settings_reset_intro">Este teléfono olvida su función, sus dispositivos emparejados, sus ajustes y su historial. Las fotos y los vídeos se quedan.</string>
     <string name="diagnostics_test_file">Archivo de prueba</string>
     <string name="diagnostics_test_file_intro">Envía a %1$s un archivo del tamaño que elijas, primero en la próxima sincronización, para probar la velocidad y la conexión. %1$s solo comprueba que llegó exactamente como se envió y luego lo borra: nunca aparece en la galería ni se incluye en ninguna copia de seguridad.</string>
     <string name="diagnostics_test_file_received">Un teléfono que envía puede mandar un archivo de prueba para probar la velocidad y la conexión. Este teléfono solo comprueba que llegó exactamente como se envió y luego lo borra.</string>

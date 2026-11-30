@@ -12,8 +12,8 @@
         <item quantity="other">Ogni %1$d giorni alle %2$s</item>
     </plurals>
     <string name="schedule_weekly">Ogni %1$s alle %2$s</string>
-    <string name="schedule_while_charging">Durante la ricarica</string>
-    <string name="schedule_manual">Solo quando tocchi Sincronizza ora</string>
+    <string name="schedule_while_charging">Ogni volta che è in carica o collegato</string>
+    <string name="schedule_manual">Solo quando avvii Sincronizza ora</string>
     <string name="moment_today">oggi alle %1$s</string>
     <string name="moment_tomorrow">domani alle %1$s</string>
     <string name="moment_yesterday">ieri alle %1$s</string>
@@ -24,7 +24,7 @@
     <string name="menu_diagnostics">Diagnostica</string>
     <string name="reset_mediasync">Reimposta MediaSync</string>
     <string name="reset_title">Reimpostare MediaSync?</string>
-    <string name="reset_body">Questo telefono dimentica il suo ruolo, i telefoni abbinati, le impostazioni e la cronologia, e MediaSync ricomincia da zero, come appena installato. Foto e video restano dove sono. Un Worker Cloudflare che hai configurato resta nel tuo account Cloudflare.</string>
+    <string name="reset_body">Questo telefono dimentica il suo ruolo, i dispositivi abbinati, le impostazioni e la cronologia, e MediaSync ricomincia da zero, come appena installato. Foto e video restano dove sono. Un Worker Cloudflare che hai configurato resta nel tuo account Cloudflare.</string>
     <string name="reset_confirm">Reimposta</string>
     <string name="reset_cancel">Annulla</string>
     <string name="setup_notifications_title">Controlla come vanno le sincronizzazioni</string>
@@ -46,7 +46,7 @@
     <string name="speed_chart_now">Ora</string>
     <string name="speed_chart_average">Media</string>
     <string name="speed_chart_peak">Picco</string>
-    <string name="speed_chart_hint">Scorri di lato per vedere il passato. Tocca la linea per la velocità in quel momento.</string>
+    <string name="speed_chart_hint">Scorri di lato per vedere il passato. Tocca o clicca la linea per la velocità in quel momento.</string>
     <string name="speed_chart_waiting">Il grafico parte dopo alcuni secondi di trasferimento.</string>
     <string name="speed_chart_summary">Velocità di trasferimento negli ultimi %1$s: ora %2$s, media %3$s, picco %4$s.</string>
     <string name="speed_chart_minutes">%1$d min</string>

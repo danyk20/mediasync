@@ -12,8 +12,8 @@
     </plurals>
     <!-- "Every Sunday at 8:00 PM" -->
     <string name="schedule_weekly">Every %1$s at %2$s</string>
-    <string name="schedule_while_charging">Whenever charging</string>
-    <string name="schedule_manual">Only when you tap Sync now</string>
+    <string name="schedule_while_charging">Whenever charging or plugged in</string>
+    <string name="schedule_manual">Only when you start Sync now</string>
 
     <string name="moment_today">today at %1$s</string>
     <string name="moment_tomorrow">tomorrow at %1$s</string>
@@ -27,7 +27,7 @@
     <string name="menu_diagnostics">Diagnostics</string>
     <string name="reset_mediasync">Reset MediaSync</string>
     <string name="reset_title">Reset MediaSync?</string>
-    <string name="reset_body">This phone forgets its role, its paired phones, its settings and its history, and MediaSync starts over as if just installed. Photos and videos stay where they are. A Cloudflare Worker you set up stays in your Cloudflare account.</string>
+    <string name="reset_body">This phone forgets its role, its paired devices, its settings and its history, and MediaSync starts over as if just installed. Photos and videos stay where they are. A Cloudflare Worker you set up stays in your Cloudflare account.</string>
     <!-- The same dialog on a computer (English only for now). -->
     <string name="reset_body_computer">This computer forgets its role, its paired devices, its settings and its history. MediaSync then closes, and asks again when you open it. Photos and videos already received stay where they are, in the inbox and in your backup folder.</string>
     <string name="reset_confirm">Reset</string>
@@ -55,7 +55,7 @@
     <string name="speed_chart_now">Now</string>
     <string name="speed_chart_average">Average</string>
     <string name="speed_chart_peak">Peak</string>
-    <string name="speed_chart_hint">Drag sideways to see earlier. Tap the line for the speed at that moment.</string>
+    <string name="speed_chart_hint">Drag sideways to see earlier. Tap or click the line for the speed at that moment.</string>
     <string name="speed_chart_waiting">The chart starts after a few seconds of transfer.</string>
     <string name="speed_chart_summary">Transfer speed over %1$s: now %2$s, average %3$s, peak %4$s.</string>
     <string name="speed_chart_minutes">%1$d min</string>

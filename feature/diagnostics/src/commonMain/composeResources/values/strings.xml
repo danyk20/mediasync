@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Measures how fast this phone can send to %1$s, with MediaSync open on it. Takes about 10 seconds.</string>
     <string name="diagnostics_link_test_start">Test the connection</string>
     <string name="diagnostics_link_test_running">Testing…</string>
-    <string name="diagnostics_link_test_failed">%1$s couldn't be reached. Open MediaSync on it, on the same Wi-Fi, and try again.</string>
+    <string name="diagnostics_link_test_failed">%1$s couldn't be reached. Open MediaSync on it, on the same network, and try again.</string>
     <!-- "One connection: 48.2 MB/s" -->
     <string name="diagnostics_link_test_one">One connection: %1$s MB/s</string>
     <string name="diagnostics_link_test_four">Four connections: %1$s MB/s</string>
@@ -22,7 +22,7 @@
     <string name="settings_animation_intro">When you send photos and videos yourself, each one folds into a paper airplane that flies away as fast as it's sent.</string>
     <string name="settings_login_title">Start at login</string>
     <string name="settings_login_switch">Start MediaSync when you log in</string>
-    <string name="settings_login_intro">MediaSync starts hidden in the tray, so your phones can always send to this computer.</string>
+    <string name="settings_login_intro">MediaSync starts hidden in the tray, so your sending devices can always reach this computer.</string>
     <string name="settings_login_not_installed">Only an installed MediaSync can start at login. This copy was started from the build tools.</string>
     <string name="settings_updates_title">Updates</string>
     <string name="settings_updates_installed">MediaSync %1$s, installed from GitHub.</string>
@@ -42,7 +42,7 @@
     <string name="settings_log_size_invalid">Type a size from 0.1 to 1024 MB, such as 0.5 or 20.</string>
     <string name="settings_log_size_save">Save</string>
     <string name="settings_reset_title">Start over</string>
-    <string name="settings_reset_intro">This phone forgets its role, paired phones, settings and history. Photos and videos stay.</string>
+    <string name="settings_reset_intro">This phone forgets its role, paired devices, settings and history. Photos and videos stay.</string>
     <string name="diagnostics_test_file">Test file</string>
     <string name="diagnostics_test_file_intro">Sends a file of the size you choose to %1$s, first in the next sync, to test the speed and the connection. %1$s only checks that it arrived exactly as sent, then deletes it: it never shows among your photos and is never backed up.</string>
     <string name="diagnostics_test_file_received">A sending phone can send a test file to test the speed and the connection. This phone only checks that it arrived exactly as sent, then deletes it.</string>

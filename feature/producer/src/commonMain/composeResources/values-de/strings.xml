@@ -2,8 +2,8 @@
 <resources>
     <string name="producer_home_title">Dieses Telefon sendet</string>
     <string name="producer_status_not_paired_title">Noch nicht gekoppelt</string>
-    <string name="producer_status_not_paired_body">Öffne auf deinem empfangenden Telefon MediaSync und tippe auf Sendendes Telefon hinzufügen. Scanne dann den Code, den es anzeigt.</string>
-    <string name="producer_pair">Mit empfangendem Telefon koppeln</string>
+    <string name="producer_status_not_paired_body">Öffne auf deinem empfangenden Gerät MediaSync und wähle Sendendes Gerät hinzufügen. Scanne dann den Code, den es anzeigt.</string>
+    <string name="producer_pair">Mit empfangendem Gerät koppeln</string>
     <string name="producer_access_title">Zugriff auf Fotos erlauben</string>
     <string name="producer_access_body">MediaSync sendet deine Fotos und Videos an %1$s. Dafür braucht es Zugriff auf alle und auf die Orte, an denen sie aufgenommen wurden, damit Standorte in deiner Sicherung bleiben.</string>
     <string name="producer_access_grant">Zugriff erlauben</string>
@@ -20,26 +20,26 @@
         <item quantity="other">%1$d neue Fotos und Videos</item>
     </plurals>
     <plurals name="producer_status_pending_body">
-        <item quantity="one">Tippe auf Jetzt synchronisieren, um es an %1$s zu senden.</item>
-        <item quantity="other">Tippe auf Jetzt synchronisieren, um sie an %1$s zu senden.</item>
+        <item quantity="one">Wähle Jetzt synchronisieren, um es an %1$s zu senden.</item>
+        <item quantity="other">Wähle Jetzt synchronisieren, um sie an %1$s zu senden.</item>
     </plurals>
     <string name="producer_status_connecting_title">Suche nach %1$s…</string>
-    <string name="producer_status_connecting_body">Beide Telefone müssen im selben WLAN sein, mit geöffnetem MediaSync.</string>
+    <string name="producer_status_connecting_body">Beide Geräte müssen im selben Netzwerk sein, mit geöffnetem MediaSync.</string>
     <string name="producer_status_sending_title">Sende an %1$s</string>
     <string name="producer_status_sending_preparing">Wird vorbereitet…</string>
     <string name="producer_status_sending_body">%1$d von %2$d · %3$s von %4$s</string>
     <string name="producer_status_failed_title">Synchronisierung nicht abgeschlossen</string>
-    <string name="producer_failure_unreachable">%1$s wurde nicht gefunden. Prüfe, ob beide Telefone im selben WLAN sind und MediaSync darauf geöffnet ist.</string>
+    <string name="producer_failure_unreachable">%1$s wurde nicht gefunden. Prüfe, ob beide Geräte im selben Netzwerk sind und MediaSync darauf geöffnet ist.</string>
     <string name="producer_failure_unreachable_internet">%1$s war über WLAN oder Internet nicht erreichbar. Öffne MediaSync darauf oder warte auf dessen geplante Synchronisierung.</string>
     <string name="producer_failure_connection_lost">Die Verbindung zu %1$s ist abgebrochen. Nichts geht verloren: Die nächste Synchronisierung macht dort weiter, wo diese aufgehört hat.</string>
     <string name="producer_failure_not_allowed">%1$s erkennt dieses Telefon nicht mehr: Es wurde dort entfernt. Entkopple es hier und koppele beide dann erneut.</string>
-    <string name="producer_receiving_phone_title">Empfangendes Telefon</string>
+    <string name="producer_receiving_phone_title">Empfangendes Gerät</string>
     <string name="producer_unpair">Entkoppeln</string>
     <string name="producer_unpair_title">%1$s entkoppeln?</string>
-    <string name="producer_unpair_body">Dieses Telefon sendet nicht mehr an %1$s. Du kannst es dann mit einem anderen empfangenden Telefon oder wieder mit diesem koppeln. Bereits gesendete Fotos und Videos bleiben auf %1$s.</string>
+    <string name="producer_unpair_body">Dieses Telefon sendet nicht mehr an %1$s. Du kannst es dann mit einem anderen empfangenden Gerät oder wieder mit diesem koppeln. Bereits gesendete Fotos und Videos bleiben auf %1$s.</string>
     <string name="producer_cancel">Abbrechen</string>
     <string name="producer_ok">OK</string>
-    <string name="producer_failure_incompatible">%1$s nutzt eine andere MediaSync-Version. Aktualisiere die App auf beiden Telefonen.</string>
+    <string name="producer_failure_incompatible">%1$s nutzt eine andere MediaSync-Version. Aktualisiere die App auf beiden Geräten.</string>
     <string name="producer_missed_title">Die für %1$s geplante Synchronisierung lief nicht</string>
     <string name="producer_missed_no_wifi">Dieses Telefon war nicht im WLAN. Es versucht es erneut, während es lädt.</string>
     <string name="producer_missed_unreachable">%1$s wurde im WLAN nicht gefunden. Dieses Telefon versucht es erneut, während es lädt.</string>
@@ -55,7 +55,7 @@
     </plurals>
     <string name="producer_location_missing">Standorte werden in deinen Fotos erst erfasst, wenn du MediaSync erlaubst, sie zu lesen.</string>
     <string name="producer_location_grant">Standorte behalten</string>
-    <string name="producer_keep_open_hint">Jetzt synchronisieren erreicht %1$s, während MediaSync darauf geöffnet ist oder bei dessen geplanter Synchronisierung.</string>
+    <string name="producer_keep_open_hint">Jetzt synchronisieren erreicht %1$s, während MediaSync darauf geöffnet ist oder läuft, oder bei dessen geplanter Synchronisierung.</string>
     <string name="producer_next_sync">Nächste Synchronisierung %1$s, während des Ladens.</string>
     <string name="producer_sync_while_charging">Synchronisiert, sobald dieses Telefon lädt und neue Fotos hat.</string>
     <string name="producer_sync_manual">Synchronisiert nur, wenn du auf Jetzt synchronisieren tippst.</string>
@@ -92,8 +92,8 @@
     <string name="producer_order_photos_first">Fotos zuerst</string>
     <string name="producer_order_photos_first_description">Alle Fotos, dann alle Videos, jeweils die neuesten zuerst.</string>
     <string name="producer_order_videos_first">Videos zuerst</string>
-    <string name="producer_order_videos_first_description">Alle Videos, dann alle Fotos. Wenn das empfangende Telefon fast voll ist, passen weniger Elemente hinein.</string>
-    <string name="producer_order_note">Fotos und Videos, die du an MediaSync teilst, kommen immer zuerst. Das empfangende Telefon und Google Fotos sortieren ohnehin alles nach Datum.</string>
+    <string name="producer_order_videos_first_description">Alle Videos, dann alle Fotos. Wenn das empfangende Gerät fast voll ist, passen weniger Elemente hinein.</string>
+    <string name="producer_order_note">Fotos und Videos, die du an MediaSync teilst, kommen immer zuerst. Das empfangende Gerät sortiert ohnehin alles nach Datum.</string>
     <plurals name="producer_withheld_title">
         <item quantity="one">%1$d Foto oder Video wird nicht gesendet</item>
         <item quantity="other">%1$d Fotos und Videos werden nicht gesendet</item>
@@ -101,16 +101,16 @@
     <string name="producer_withheld_body">MediaSync kann die Details von RAW-Fotos und einigen anderen Dateien nicht entfernen. Wähle eine andere Einstellung für Fotodetails, um sie zu senden.</string>
     <string name="producer_turbo_title">Turbo-Übertragung</string>
     <string name="producer_turbo_suggestion_title">%1$s warten: Probiere die Turbo-Übertragung</string>
-    <string name="producer_turbo_body">Sendet direkt an %1$s über eine direkte WLAN-Verbindung, ohne Router. Schneller bei großen Rückständen. Halte die beiden Telefone nah beieinander.</string>
+    <string name="producer_turbo_body">Sendet direkt an %1$s über eine direkte WLAN-Verbindung, ohne Router. Schneller bei großen Rückständen. Halte die beiden Geräte nah beieinander.</string>
     <string name="producer_turbo_start">Turbo starten</string>
     <string name="producer_turbo_battery_low">Der Akku ist schwach: Schließe dieses Telefon an, da Turbo mehr Strom verbraucht.</string>
     <string name="producer_turbo_location_off">Schalte zuerst den Standort ein: Vor Android 13 brauchen direkte WLAN-Verbindungen ihn. MediaSync verwendet deinen Standort nicht.</string>
     <string name="producer_turbo_location_settings">Standorteinstellungen</string>
     <string name="producer_turbo_declined">Turbo braucht die Erlaubnis, sich mit Geräten in der Nähe zu verbinden (Standort, vor Android 13). Erlaube es in den Einstellungen von MediaSync.</string>
     <string name="producer_turbo_setting_up_title">Turbo mit %1$s wird eingerichtet…</string>
-    <string name="producer_turbo_setting_up_body">Die beiden Telefone werden direkt verbunden. Das dauert einige Sekunden.</string>
+    <string name="producer_turbo_setting_up_body">Die beiden Geräte werden direkt verbunden. Das dauert einige Sekunden.</string>
     <string name="producer_turbo_looking_title">Suche %1$s in der Nähe…</string>
-    <string name="producer_turbo_looking_body">%1$s ist nicht in diesem WLAN. Öffne auf %1$s MediaSync und tippe auf Turbo-Empfang. Halte die beiden Telefone nah beieinander.</string>
+    <string name="producer_turbo_looking_body">%1$s ist nicht in diesem WLAN. Öffne auf %1$s MediaSync und wähle Turbo-Empfang. Halte die beiden Geräte nah beieinander.</string>
     <string name="producer_turbo_sending_title">Sende an %1$s über Turbo</string>
     <string name="producer_internet_sending_title">Sende an %1$s über das Internet</string>
     <string name="producer_mobile_data_cap_title">Monatliches Limit für mobile Daten</string>
@@ -121,7 +121,7 @@
     <string name="producer_mobile_data_cap_option_none">Kein Limit</string>
     <string name="producer_mobile_data_cap_cancel">Abbrechen</string>
     <string name="producer_relay_videos_title">Videos über das Relay senden</string>
-    <string name="producer_relay_videos_body">Wenn die Telefone nicht direkt verbinden können, überträgt Cloudflares Relay, was gesendet wird. Aus: Videos warten auf WLAN oder eine direkte Verbindung, um das kostenlose Kontingent zu schonen.</string>
+    <string name="producer_relay_videos_body">Wenn die Geräte nicht direkt verbinden können, überträgt Cloudflares Relay, was gesendet wird. Aus: Videos warten auf WLAN oder eine direkte Verbindung, um das kostenlose Kontingent zu schonen.</string>
     <plurals name="producer_held_back_title">
         <item quantity="one">%1$d Video wartet auf WLAN</item>
         <item quantity="other">%1$d Videos warten auf WLAN</item>
@@ -129,16 +129,16 @@
     <string name="producer_held_back_body">Über das Relay wurden nur Fotos gesendet, um dessen kostenloses Kontingent zu schonen. Videos werden über WLAN oder eine direkte Verbindung gesendet, oder aktiviere Videos über das Relay senden.</string>
     <string name="producer_mobile_data_title">Über mobile Daten synchronisieren</string>
     <string name="producer_mobile_data_body">Außerhalb von WLAN werden Fotos und Videos über das Internet an %1$s gesendet. Aus: nur über WLAN-Netze, um dein Datenvolumen zu schonen.</string>
-    <string name="producer_failure_turbo_unreachable">%1$s wurde weder über dieses WLAN noch direkt gefunden. Öffne auf %1$s MediaSync, tippe auf Turbo-Empfang und versuche es dann hier erneut.</string>
-    <string name="producer_failure_turbo_not_set_up">%1$s ist nicht in diesem WLAN. Für Turbo außerhalb eines gemeinsamen WLANs müssen sich die beiden Telefone zuerst einmal im selben WLAN synchronisieren.</string>
+    <string name="producer_failure_turbo_unreachable">%1$s wurde weder über dieses WLAN noch direkt gefunden. Öffne auf %1$s MediaSync, wähle Turbo-Empfang und versuche es dann hier erneut.</string>
+    <string name="producer_failure_turbo_not_set_up">%1$s ist nicht in diesem WLAN. Für Turbo außerhalb eines gemeinsamen WLANs müssen sich die beiden Geräte zuerst einmal im selben WLAN synchronisieren.</string>
     <string name="producer_turbo_problem_title">Turbo wurde nicht genutzt</string>
     <string name="producer_turbo_problem_unsupported">%1$s kann keine Turbo-Übertragung: Es hat kein Wi-Fi Direct. Alles wurde stattdessen über WLAN gesendet.</string>
     <string name="producer_turbo_problem_not_allowed">Turbo braucht deine Zustimmung auf %1$s: Öffne dort MediaSync und erlaube, sich mit Geräten in der Nähe zu verbinden. Versuche es dann erneut. Inzwischen wurde alles über WLAN gesendet.</string>
-    <string name="producer_turbo_problem_no_link">Die direkte Verbindung zu %1$s kam nicht zustande, daher wurde alles über WLAN gesendet. Halte die Telefone nah beieinander und versuche es erneut.</string>
+    <string name="producer_turbo_problem_no_link">Die direkte Verbindung zu %1$s kam nicht zustande, daher wurde alles über WLAN gesendet. Halte die Geräte nah beieinander und versuche es erneut.</string>
     <string name="producer_turbo_problem_dropped">Die direkte Verbindung zu %1$s ist abgebrochen, daher wurde der Rest über WLAN gesendet.</string>
     <string name="producer_folders_title">Zu sendende Ordner</string>
     <string name="producer_folders_done">Fertig</string>
-    <string name="producer_folders_intro">Fotos und Videos in diesen Ordnern werden an dein empfangendes Telefon gesendet. Wenn du einen Ordner ausschaltest, wird nicht entfernt, was er bereits empfangen hat.</string>
+    <string name="producer_folders_intro">Fotos und Videos in diesen Ordnern werden an dein empfangendes Gerät gesendet. Wenn du einen Ordner ausschaltest, wird nicht entfernt, was er bereits empfangen hat.</string>
     <string name="producer_folders_preset_camera">Nur Kamera</string>
     <string name="producer_folders_preset_camera_screenshots">Kamera + Screenshots</string>
     <string name="producer_folders_preset_everything">Alle Ordner</string>
@@ -156,7 +156,7 @@
     <string name="producer_range_note_from">Gesendet werden Fotos und Videos, die am %1$s oder später aufgenommen wurden.</string>
     <string name="producer_range_note_until">Gesendet werden Fotos und Videos, die am %1$s oder früher aufgenommen wurden. Alles, was später aufgenommen wird, wird nicht gesendet, auch neue Fotos.</string>
     <string name="producer_range_note_between">Gesendet werden Fotos und Videos, die vom %1$s bis zum %2$s aufgenommen wurden, beide Tage eingeschlossen. Alles, was später aufgenommen wird, wird nicht gesendet, auch neue Fotos.</string>
-    <string name="producer_range_backup_note">Was außerhalb dieser Tage liegt, wird nicht über MediaSync gesichert. Was bereits gesendet wurde, bleibt auf dem empfangenden Telefon.</string>
+    <string name="producer_range_backup_note">Was außerhalb dieser Tage liegt, wird nicht über MediaSync gesichert. Was bereits gesendet wurde, bleibt auf dem empfangenden Gerät.</string>
     <string name="producer_sources_from">%1$s, ab %2$s</string>
     <string name="producer_sources_until">%1$s, bis %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>

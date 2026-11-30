@@ -13,7 +13,7 @@
     <string name="diagnostics_link_test_intro">Misura la velocità con cui questo telefono può inviare a %1$s, con MediaSync aperto su di esso. Dura circa 10 secondi.</string>
     <string name="diagnostics_link_test_start">Prova la connessione</string>
     <string name="diagnostics_link_test_running">Test in corso…</string>
-    <string name="diagnostics_link_test_failed">Impossibile raggiungere %1$s. Apri MediaSync su di esso, sullo stesso Wi-Fi, e riprova.</string>
+    <string name="diagnostics_link_test_failed">Impossibile raggiungere %1$s. Apri MediaSync su di esso, sulla stessa rete, e riprova.</string>
     <string name="diagnostics_link_test_one">Una connessione: %1$s MB/s</string>
     <string name="diagnostics_link_test_four">Quattro connessioni: %1$s MB/s</string>
     <string name="settings_animation_title">Animazione di invio</string>
@@ -37,7 +37,7 @@
     <string name="settings_log_size_invalid">Inserisci una dimensione da 0,1 a 1024 MB, per esempio 0,5 o 20.</string>
     <string name="settings_log_size_save">Salva</string>
     <string name="settings_reset_title">Ricomincia da zero</string>
-    <string name="settings_reset_intro">Questo telefono dimentica il suo ruolo, i telefoni abbinati, le impostazioni e la cronologia. Foto e video restano.</string>
+    <string name="settings_reset_intro">Questo telefono dimentica il suo ruolo, i dispositivi abbinati, le impostazioni e la cronologia. Foto e video restano.</string>
     <string name="diagnostics_test_file">File di prova</string>
     <string name="diagnostics_test_file_intro">Invia a %1$s un file della dimensione che scegli, per primo alla prossima sincronizzazione, per provare la velocità e la connessione. %1$s controlla solo che sia arrivato esattamente come inviato, poi lo elimina: non compare mai nella galleria e non viene mai incluso nei backup.</string>
     <string name="diagnostics_test_file_received">Un telefono che invia può mandare un file di prova per provare la velocità e la connessione. Questo telefono controlla solo che sia arrivato esattamente come inviato, poi lo elimina.</string>

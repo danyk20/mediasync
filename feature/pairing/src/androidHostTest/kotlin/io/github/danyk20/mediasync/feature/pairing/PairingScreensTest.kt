@@ -171,7 +171,7 @@ class PairingScreensTest {
         producer(ProducerPairingUiState.Failed(PairingProblem.EXPIRED))
 
         composeRule.onNodeWithText(
-            "This code has expired or was already used. Show a new one on the receiving phone.",
+            "This code has expired or was already used. Show a new one on the receiving device.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Try again").performClick()
         events shouldBe listOf("retry")
