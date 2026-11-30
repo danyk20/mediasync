@@ -30,6 +30,18 @@ kotlin {
     }
 }
 
+kotlin {
+    sourceSets {
+        // The desktop thumbnails (DesktopThumbnailLoader) are tested on the JVM, with the JUnit 4 runner.
+        getByName("desktopTest").dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.junit4)
+            // Skia, which turns the thumbnails into Compose bitmaps: its native library is for this computer only.
+            implementation(compose.desktop.currentOs)
+        }
+    }
+}
+
 compose.resources {
     packageOfResClass = "io.github.danyk20.mediasync.feature.producer.generated.resources"
 }
