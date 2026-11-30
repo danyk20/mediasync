@@ -117,6 +117,7 @@ class ControlServer(
 
     private fun acceptLoop(channel: ServerSocketChannel, secret: String) {
         while (channel.isOpen) {
+            // A closed socket is the normal end of accepting (see close()): nothing is logged for it.
             val connection = try {
                 channel.accept()
             } catch (_: IOException) {

@@ -252,9 +252,11 @@ class ConsumerReceiver(
             endedBytes.clear()
             quietSince.clear()
         }
-        server?.close()
-        advertisement?.close()
+        // Forgets the server before closing it: its accept loop then knows the close was asked for, and says nothing.
+        val closing = server
         server = null
+        closing?.close()
+        advertisement?.close()
         advertisement = null
         stopListeningOverInternet()
         _state.update {

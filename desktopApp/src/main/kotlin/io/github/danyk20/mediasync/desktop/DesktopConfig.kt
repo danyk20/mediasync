@@ -100,6 +100,7 @@ class DesktopConfig(
         }
         val folder = normalized(value)
         if (!Files.isDirectory(folder)) return ConfigResult.Rejected("Not a folder: $value")
+        if (!Files.isWritable(folder)) return ConfigResult.Rejected("Can't write to $folder")
         settings.setBackupFolder(folder.toString())
         return ConfigResult.Done(listOf("Backup folder: $folder"))
     }

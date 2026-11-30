@@ -11,6 +11,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermission
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -66,6 +67,24 @@ class DesktopConfigTest {
         shown(config) shouldContain "backup-folder: none"
         set(config, "backup-folder", directory.resolve("missing").toString())
             .shouldBeInstanceOf<ConfigResult.Rejected>()
+    }
+
+    @Test
+    fun aBackupFolderThatCannotBeWrittenIsRefused() {
+        val config = config(DeviceRole.CONSUMER)
+        val locked = Files.createDirectories(directory.resolve("locked"))
+        val readOnly = setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE)
+        val writable =
+            setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE)
+        Files.setPosixFilePermissions(locked, readOnly)
+        try {
+            // Where the process can write anyway (for example as root), the permissions say nothing: nothing to test.
+            if (Files.isWritable(locked)) return
+            val rejected = set(config, "backup-folder", locked.toString()) as ConfigResult.Rejected
+            rejected.message shouldContain "Can't write to"
+        } finally {
+            Files.setPosixFilePermissions(locked, writable)
+        }
     }
 
     @Test

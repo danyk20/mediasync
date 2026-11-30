@@ -194,7 +194,7 @@ A `mediasync://pair?...` link (from a receiving computer's *Pair device* screen)
 
 ## Run without a window (Linux server, NAS)
 
-`mediasync --headless` runs the receiver (or a sender) with no window and no tray: no display is needed, the log goes to the standard output, and a signal (SIGTERM or Ctrl-C) finishes the running copy before it stops. The same data folder and the same command line apply. `MEDIASYNC_HEADLESS=1` in the environment does the same for a service. A headless copy keeps its identity in a protected file in the data folder (no keyring is needed), with owner-only permissions. Internet sync needs the desktop's WebRTC libraries; on a server without them, sync works over the local network.
+`mediasync --headless` runs the receiver (or a sender) with no window and no tray: no display is needed, the log goes to the standard output, and a signal (SIGTERM or Ctrl-C) finishes the running copy before it stops. The same data folder and the same command line apply. `MEDIASYNC_HEADLESS=1` in the environment does the same for a service. A headless copy keeps its identity in a protected file in the data folder (no keyring is needed), with owner-only permissions. A data folder whose identity password is in the OS keychain (one first started with the window) makes `--headless` stop with a clear error instead of creating a new identity: start it once with the window, or use a separate `MEDIASYNC_DATA_DIR` for the headless copy. Internet sync needs the desktop's WebRTC libraries; on a server without them, sync works over the local network.
 
 First-time setup, with the copy stopped (the command line runs the settings itself):
 

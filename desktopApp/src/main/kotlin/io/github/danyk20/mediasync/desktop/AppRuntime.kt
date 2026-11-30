@@ -8,6 +8,8 @@ import io.github.danyk20.mediasync.core.diagnostics.Area
 import io.github.danyk20.mediasync.core.diagnostics.DiagnosticLog
 import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
 import io.github.danyk20.mediasync.core.diagnostics.logCrashes
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +36,7 @@ class AppRuntime(
 ) {
     val shutdown = AppShutdown(listOf({ server.close() }) + graph.shutdownSteps(scope) + listOf({ lock.close() }))
     private val stopped = AtomicBoolean(false)
+    private val finished = CountDownLatch(1)
 
     /** [echoLog]: the log lines are printed too, for a headless copy (its standard output is kept by the service). */
     fun start(echoLog: Boolean = false) {
@@ -47,9 +50,21 @@ class AppRuntime(
         startBackgroundWork(graph, scope, withLinks)
     }
 
-    /** Quits: runs the [shutdown] steps, once. */
+    /**
+     * Quits: runs the [shutdown] steps, once. A later caller (a signal arriving during a `quit`) waits until the first
+     * run has finished, at most [STOP_WAIT_MILLIS], so the JVM does not halt in the middle of the shutdown.
+     */
     fun stop() {
-        if (stopped.compareAndSet(false, true)) shutdown.run()
+        if (stopped.compareAndSet(false, true)) {
+            // Only the first caller runs the steps; the rest wait for it below.
+            try {
+                shutdown.run()
+            } finally {
+                finished.countDown()
+            }
+        } else {
+            finished.await(STOP_WAIT_MILLIS, TimeUnit.MILLISECONDS)
+        }
     }
 
     private fun echoing(log: DiagnosticLog): DiagnosticLog = DiagnosticLog { area, message ->
@@ -73,3 +88,6 @@ private fun startBackgroundWork(graph: DesktopGraph, scope: CoroutineScope, with
         }
     }
 }
+
+/** How long a second stop waits for the first one to finish; [AppShutdown] itself gives up after 10 s. */
+private const val STOP_WAIT_MILLIS = 30_000L
