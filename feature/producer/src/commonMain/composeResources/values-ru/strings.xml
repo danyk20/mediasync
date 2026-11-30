@@ -243,4 +243,22 @@
     <string name="producer_plane_sending">Отправка %1$s</string>
     <string name="producer_plane_test_file">Отправка тестового файла</string>
     <string name="producer_status_sending_test_file">Сначала тестовый файл · %1$s из %2$s</string>
+
+    <!-- Dropping photos and videos on the window (MediaDropTarget). -->
+    <string name="drop_hint_title">Перетащите сюда фото и видео, чтобы отправить их сейчас</string>
+    <string name="drop_hint_body">Папки отправляются вместе с содержимым, один раз.</string>
+    <plurals name="drop_queued">
+        <item quantity="one">Отправляется %1$d фото или видео</item>
+        <item quantity="few">Отправляются %1$d фото или видео</item>
+        <item quantity="many">Отправляются %1$d фото или видео</item>
+        <item quantity="other">Отправляются %1$d фото или видео</item>
+    </plurals>
+    <plurals name="drop_skipped">
+        <item quantity="one">%1$d другой файл пропущен</item>
+        <item quantity="few">%1$d других файла пропущено</item>
+        <item quantity="many">%1$d других файлов пропущено</item>
+        <item quantity="other">%1$d других файлов пропущено</item>
+    </plurals>
+    <string name="drop_nothing">В перетащенном нет фото и видео</string>
+    <string name="drop_not_paired">Сначала свяжите телефон-получатель</string>
 </resources>

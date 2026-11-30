@@ -90,6 +90,8 @@ class SendingPart(
     private val identity: IdentityProvider,
     private val scheduler: SenderScheduler,
     private val log: (String) -> Unit,
+    /** Runs once the sending part is ready: the files dropped before the app closed are sent then. */
+    private val onReady: () -> Unit = {},
 ) : RolePart {
     private val _state = MutableStateFlow<StartState?>(null)
 
@@ -104,7 +106,10 @@ class SendingPart(
         job = scope.launch {
             launch { starter.state.collect { _state.value = it } }
             starter.run()
-            if (starter.state.value == StartState.RUNNING) scheduler.run()
+            if (starter.state.value == StartState.RUNNING) {
+                onReady()
+                scheduler.run()
+            }
         }
     }
 

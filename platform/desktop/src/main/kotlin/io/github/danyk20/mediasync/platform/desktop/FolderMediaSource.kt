@@ -4,32 +4,16 @@
  */
 package io.github.danyk20.mediasync.platform.desktop
 
-import io.github.danyk20.mediasync.core.metadata.ByteReader
-import io.github.danyk20.mediasync.core.metadata.CaptureDateGuess
-import io.github.danyk20.mediasync.core.metadata.EmbeddedDates
-import io.github.danyk20.mediasync.core.metadata.capturedAt
-import io.github.danyk20.mediasync.core.metadata.resolve
 import io.github.danyk20.mediasync.core.model.SendRange
 import io.github.danyk20.mediasync.core.model.endMillis
 import io.github.danyk20.mediasync.core.model.startMillis
-import io.github.danyk20.mediasync.sync.engine.Fingerprints
-import io.github.danyk20.mediasync.sync.engine.MediaDescriptor
-import io.github.danyk20.mediasync.sync.engine.MediaMeta
 import io.github.danyk20.mediasync.sync.engine.MediaSource
 import io.github.danyk20.mediasync.sync.engine.RangeReader
 import io.github.danyk20.mediasync.sync.engine.SourceItem
 import java.io.IOException
-import java.nio.ByteBuffer
-import java.nio.channels.FileChannel
-import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.Paths
-import java.nio.file.StandardOpenOption
 import java.time.ZoneId
-import java.util.concurrent.ConcurrentHashMap
-import okio.ByteString
 import okio.Source
-import okio.source
 
 /**
  * The photos and videos in the folders the user chose on this computer (docs/PLAN.md §2.2), each folder with
@@ -57,21 +41,10 @@ class FolderMediaSource(
     private val zone: () -> ZoneId = { ZoneId.systemDefault() },
     private val clock: () -> Long = System::currentTimeMillis,
     private val settleMillis: Long = SETTLE_MILLIS,
-    private val cache: FingerprintCache = FingerprintCache.None,
+    cache: FingerprintCache = FingerprintCache.None,
 ) : MediaSource {
 
-    /** What was read about one file: [fingerprint] only once the file was in range. */
-    private class Known(
-        val size: Long,
-        val modifiedAtMillis: Long,
-        val mimeType: String?,
-        val meta: MediaMeta,
-        /** The date the range is applied to. */
-        val dateMillis: Long,
-        var fingerprint: ByteString? = null,
-    )
-
-    private val known = ConcurrentHashMap<Path, Known>()
+    private val reader = MediaFileReader(cache)
 
     override fun items(): List<SourceItem> {
         val days = range()
@@ -91,79 +64,23 @@ class FolderMediaSource(
                 null // Gone or unreadable since it was found: not listed, not remembered.
             }
         }
-        known.keys.retainAll(seen.keys) // Forget files that are gone.
+        reader.retainOnly(seen.keys) // Forget files that are gone.
         return items
     }
 
+    /** The item for [file] if it is a photo or video in range; its fingerprint is read only then. */
     private fun itemOf(file: FoundFile, zone: ZoneId, start: Long?, end: Long?): SourceItem? {
-        val info = known[file.path]?.takeIf { it.size == file.size && it.modifiedAtMillis == file.modifiedAtMillis }
-            ?: read(file, zone).also { known[file.path] = it }
-        val mimeType = info.mimeType ?: return null
+        val info = reader.info(file, zone) ?: return null
         if (info.dateMillis !in (start ?: Long.MIN_VALUE) until (end ?: Long.MAX_VALUE)) return null
-        val fingerprint = info.fingerprint
-            ?: cache.get(file.path.toString(), file.size, file.modifiedAtMillis)
-            ?: channelOf(file.path).use { channel ->
-                Fingerprints.of(file.size) { offset, count -> channel.readFully(offset, count) }
-            }.also { cache.put(file.path.toString(), file.size, file.modifiedAtMillis, it) }
-        info.fingerprint = fingerprint
-        val descriptor = MediaDescriptor(
-            fingerprint = fingerprint,
-            size = file.size,
-            mimeType = mimeType,
-            displayName = file.path.fileName.toString(),
-            meta = info.meta,
-        )
-        return SourceItem(file.path.toString(), descriptor)
+        return reader.item(file, info)
     }
 
-    /** Looks at the file's first bytes and its header for a date. */
-    private fun read(file: FoundFile, zone: ZoneId): Known {
-        val name = file.path.fileName.toString()
-        channelOf(file.path).use { channel ->
-            val head = channel.readFully(0, minOf(file.size, MediaFiles.HEAD_BYTES.toLong()).toInt())
-            val mimeType = MediaFiles.mimeTypeOf(name, head)
-                ?: return Known(file.size, file.modifiedAtMillis, null, MediaMeta(), file.modifiedAtMillis)
-            val inside = EmbeddedDates.capturedAt(file.size, ByteReader(channel::readFully), zone)
-            val meta = MediaMeta(
-                capturedAtMillis = inside?.epochMillis,
-                utcOffsetMinutes = inside?.utcOffsetMinutes?.takeIf { inside.offsetKnown },
-                album = file.path.parent?.fileName?.toString(),
-                modifiedAtMillis = file.modifiedAtMillis,
-            )
-            val date = CaptureDateGuess.resolve(inside?.epochMillis, name, file.modifiedAtMillis, zone)
-            return Known(file.size, file.modifiedAtMillis, mimeType, meta, date?.epochMillis ?: file.modifiedAtMillis)
-        }
-    }
+    override fun open(item: SourceItem): Source = openListed(item)
 
-    override fun open(item: SourceItem): Source {
-        val path = Paths.get(item.key)
-        // A file edited since it was listed would fail its checksum on the other side: stop here instead.
-        if (Files.size(path) != item.descriptor.size) throw IOException("The file changed since it was listed")
-        return path.source()
-    }
-
-    override fun openRanges(item: SourceItem): RangeReader {
-        val channel = channelOf(Paths.get(item.key))
-        return object : RangeReader {
-            override fun read(offset: Long, byteCount: Int): ByteArray = channel.readFully(offset, byteCount)
-
-            override fun close() = channel.close()
-        }
-    }
-
-    private fun channelOf(path: Path): FileChannel = FileChannel.open(path, StandardOpenOption.READ)
+    override fun openRanges(item: SourceItem): RangeReader = openListedRanges(item)
 
     private companion object {
         /** Long enough for a camera or a copy to finish writing a photo, short enough not to hold a sync back. */
         const val SETTLE_MILLIS = 5_000L
     }
-}
-
-/** Exactly [byteCount] bytes from [offset]. */
-private fun FileChannel.readFully(offset: Long, byteCount: Int): ByteArray {
-    val buffer = ByteBuffer.allocate(byteCount)
-    while (buffer.hasRemaining()) {
-        if (read(buffer, offset + buffer.position()) < 0) throw IOException("File shorter than expected")
-    }
-    return buffer.array()
 }

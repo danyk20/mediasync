@@ -270,4 +270,18 @@
     <string name="producer_range_backup_note_computer">What's outside these days isn't backed up through MediaSync. What was already sent stays on the receiving device.</string>
     <string name="producer_waiting_left_out_hint_computer">You chose not to sync these: they stay on this computer only. Touch and hold the ones to sync after all.</string>
     <string name="producer_waiting_no_viewer_computer">No program on this computer can open it.</string>
+
+    <!-- Dropping photos and videos on the window (MediaDropTarget). -->
+    <string name="drop_hint_title">Drop photos and videos to send them now</string>
+    <string name="drop_hint_body">Folders are sent with everything inside, once.</string>
+    <plurals name="drop_queued">
+        <item quantity="one">Sending %1$d photo or video</item>
+        <item quantity="other">Sending %1$d photos and videos</item>
+    </plurals>
+    <plurals name="drop_skipped">
+        <item quantity="one">%1$d other file was skipped</item>
+        <item quantity="other">%1$d other files were skipped</item>
+    </plurals>
+    <string name="drop_nothing">No photos or videos in what you dropped</string>
+    <string name="drop_not_paired">Pair with a receiver first</string>
 </resources>

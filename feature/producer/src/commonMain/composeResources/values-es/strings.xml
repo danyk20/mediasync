@@ -232,4 +232,20 @@
     <string name="producer_plane_sending">Enviando %1$s</string>
     <string name="producer_plane_test_file">Enviando el archivo de prueba</string>
     <string name="producer_status_sending_test_file">Primero el archivo de prueba · %1$s de %2$s</string>
+
+    <!-- Dropping photos and videos on the window (MediaDropTarget). -->
+    <string name="drop_hint_title">Arrastra fotos y vídeos aquí para enviarlos ahora</string>
+    <string name="drop_hint_body">Las carpetas se envían con todo lo que contienen, una sola vez.</string>
+    <plurals name="drop_queued">
+        <item quantity="one">Enviando %1$d foto o vídeo</item>
+        <item quantity="other">Enviando %1$d fotos y vídeos</item>
+        <item quantity="many">Enviando %1$d fotos y vídeos</item>
+    </plurals>
+    <plurals name="drop_skipped">
+        <item quantity="one">Se omitió %1$d archivo más</item>
+        <item quantity="other">Se omitieron %1$d archivos más</item>
+        <item quantity="many">Se omitieron %1$d archivos más</item>
+    </plurals>
+    <string name="drop_nothing">No hay fotos ni vídeos en lo que arrastraste</string>
+    <string name="drop_not_paired">Primero empareja un receptor</string>
 </resources>

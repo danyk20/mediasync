@@ -243,4 +243,22 @@
     <string name="producer_plane_sending">Надсилання %1$s</string>
     <string name="producer_plane_test_file">Надсилання тестового файлу</string>
     <string name="producer_status_sending_test_file">Спершу тестовий файл · %1$s з %2$s</string>
+
+    <!-- Dropping photos and videos on the window (MediaDropTarget). -->
+    <string name="drop_hint_title">Перетягніть сюди фото й відео, щоб надіслати їх зараз</string>
+    <string name="drop_hint_body">Теки надсилаються разом із вмістом, один раз.</string>
+    <plurals name="drop_queued">
+        <item quantity="one">Надсилаємо %1$d фото або відео</item>
+        <item quantity="few">Надсилаємо %1$d фото або відео</item>
+        <item quantity="many">Надсилаємо %1$d фото або відео</item>
+        <item quantity="other">Надсилаємо %1$d фото або відео</item>
+    </plurals>
+    <plurals name="drop_skipped">
+        <item quantity="one">Ще %1$d файл пропущено</item>
+        <item quantity="few">Ще %1$d файли пропущено</item>
+        <item quantity="many">Ще %1$d файлів пропущено</item>
+        <item quantity="other">Ще %1$d файлів пропущено</item>
+    </plurals>
+    <string name="drop_nothing">У перетягнутому немає фото чи відео</string>
+    <string name="drop_not_paired">Спочатку зв'яжіть приймальний пристрій</string>
 </resources>

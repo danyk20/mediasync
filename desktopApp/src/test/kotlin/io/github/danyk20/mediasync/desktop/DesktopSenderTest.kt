@@ -11,6 +11,7 @@ import io.github.danyk20.mediasync.core.model.SendRange
 import io.github.danyk20.mediasync.core.model.SourceSelection
 import io.github.danyk20.mediasync.core.model.SyncSchedule
 import io.github.danyk20.mediasync.platform.desktop.DesktopIdentityProvider
+import io.github.danyk20.mediasync.platform.desktop.DroppedMediaSource
 import io.github.danyk20.mediasync.platform.desktop.FileSecretStore
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaLibrary
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaSource
@@ -80,7 +81,8 @@ class DesktopSenderTest {
     fun `a sending computer sends from folders, and offers none until the user adds one`() = runBlocking<Unit> {
         val graph = graph()
         photo("a.jpg")
-        graph.mediaSource.shouldBeInstanceOf<FolderMediaSource>()
+        // The chosen folders, and the photos dropped on the window.
+        graph.mediaSource.shouldBeInstanceOf<DroppedMediaSource>()
         graph.mediaSource.items().shouldBeEmpty()
         graph.mediaLibrary.folders().shouldBeEmpty()
 

@@ -28,6 +28,9 @@ class AppPaths(val root: Path, val isolated: Boolean = false, val loopback: Bool
 
     /** Received files wait here until a backup connector has copied them (docs/adr M8: the inbox). */
     val inbox: Path = root.resolve("inbox")
+
+    /** The photos and videos dropped on the window that are not sent yet (docs/desktop.md). */
+    val dropped: Path = root.resolve("dropped-files.txt")
     val logs: Path = root.resolve("logs")
 
     companion object {
