@@ -97,6 +97,7 @@ internal object AppleIdentityFactory {
         val keyBytes = material.privateKey.copyOf()
         try {
             val key = keyFrom(keyBytes)
+            var kept = false
             try {
                 val publicKey = SecKeyCopyPublicKey(key) ?: throw AppleLanException("SecKeyCopyPublicKey returned NULL")
                 val x963 = try {
@@ -107,9 +108,12 @@ internal object AppleIdentityFactory {
                 if (!material.certificateDer.containsSubarray(x963)) {
                     throw IdentityMismatchException("the private key does not belong to the certificate")
                 }
-                return AppleIdentity(material.certificateDer, secIdentityFor(material.certificateDer, key))
+                val identity = AppleIdentity(material.certificateDer, secIdentityFor(material.certificateDer, key), key)
+                // The identity owns the key from here on; it is released only when the identity is not made.
+                kept = true
+                return identity
             } finally {
-                release(key)
+                if (!kept) release(key)
             }
         } finally {
             keyBytes.fill(0)
@@ -188,7 +192,7 @@ internal object AppleIdentityFactory {
     }
 
     /** ecdsa-with-SHA256 over [tbs]: the X9.62 DER signature that the certificate carries. */
-    private fun signEcdsaSha256(key: SecKeyRef, tbs: ByteArray): ByteArray = memScoped {
+    internal fun signEcdsaSha256(key: SecKeyRef, tbs: ByteArray): ByteArray = memScoped {
         val input = tbs.toCFData()
         try {
             val error = alloc<CFErrorRefVar>()

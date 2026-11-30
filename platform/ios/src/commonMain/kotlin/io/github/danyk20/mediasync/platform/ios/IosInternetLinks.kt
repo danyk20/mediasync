@@ -33,11 +33,13 @@ import okio.IOException
  * Allowed only on a Wi-Fi or wired network that isn't constrained (the same rule as the local network). Mobile data
  * comes later, with its setting.
  *
+ * @param signer this phone's identity, which the bridge signs the Worker requests with.
  * @param scope runs the minute-by-minute reports; a connection's reports stop when it closes.
  */
 class IosInternetLinks(
     private val network: NetworkMonitor,
     private val bridge: IosInternetBridge,
+    private val signer: IosRequestSigner,
     private val scope: CoroutineScope,
     private val connectTimeoutMillis: Long = CONNECT_TIMEOUT_MILLIS,
     private val relayReportMillis: Long = RELAY_REPORT_MILLIS,
@@ -46,7 +48,7 @@ class IosInternetLinks(
 
     override fun connect(consumer: DeviceId, worker: String, pairSecret: ByteString): PeerConnection {
         val consumerId = consumer.hex.decodeHex().toByteArray()
-        val channel = bridge.connect(worker, consumerId, pairSecret.toByteArray(), connectTimeoutMillis)
+        val channel = bridge.connect(worker, consumerId, pairSecret.toByteArray(), signer, connectTimeoutMillis)
             ?: throw IOException("No way to the receiving device")
         val wrapper = ChannelBridge(channel)
         val stream = ChannelStream(wrapper)
@@ -94,7 +96,7 @@ class IosInternetLinks(
         /** Reports what is new since the last report that the Worker took. */
         private fun report() = reportLock.withLock {
             val relayed = channel.relayedBytes()
-            if (relayed > reported && bridge.reportRelayUsage(worker, consumerId, session, relayed)) {
+            if (relayed > reported && bridge.reportRelayUsage(worker, consumerId, session, relayed, signer)) {
                 reported = relayed
             }
         }

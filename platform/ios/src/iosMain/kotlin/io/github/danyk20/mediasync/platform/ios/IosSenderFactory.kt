@@ -42,9 +42,12 @@ fun createIosSender(
         createSettingsDataStore(scope = scope, producePath = { paths.settingsFile.toPath() }),
     )
     val network = NwNetworkMonitor()
-    val deviceId = identity.identity().id
+    val appleIdentity = identity.identity()
+    val deviceId = appleIdentity.id
     val names = UserDefaultsStore()
-    val internet = internetBridge?.let { IosInternetLinks(network, it, scope) } ?: InternetLinks.None
+    val internet = internetBridge?.let {
+        IosInternetLinks(network, it, AppleRequestSigner(appleIdentity), scope)
+    } ?: InternetLinks.None
     return IosSender(
         paths = paths,
         database = database,

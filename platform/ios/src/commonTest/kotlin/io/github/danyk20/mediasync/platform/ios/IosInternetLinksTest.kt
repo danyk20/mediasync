@@ -25,6 +25,7 @@ class IosInternetLinksTest {
     private val consumer = DeviceId("ab".repeat(32))
     private val secret = ByteArray(32) { it.toByte() }.toByteString()
     private val worker = "https://rendezvous.example.com"
+    private val signer = FakeRequestSigner()
     private val wifi = FakeNetworkMonitor(
         NetworkState(satisfied = true, onWifi = true, onCellular = false, expensive = false, constrained = false),
     )
@@ -43,7 +44,7 @@ class IosInternetLinksTest {
             override fun onClosed(error: String?) = Unit
         })
         val bridge = FakeInternetBridge(local)
-        val links = IosInternetLinks(wifi, bridge, backgroundScope)
+        val links = IosInternetLinks(wifi, bridge, signer, backgroundScope)
 
         val connection = links.connect(consumer, worker, secret)
         connection.sink.writeUtf8("to the phone").flush()
@@ -54,12 +55,13 @@ class IosInternetLinksTest {
         assertEquals(worker, bridge.lastWorker)
         assertEquals(consumer.hex, bridge.lastConsumerId?.toByteString()?.hex())
         assertEquals(secret, bridge.lastPairSecret?.toByteString())
+        assertEquals(signer, bridge.lastSigner)
         assertEquals(45_000L, bridge.lastTimeoutMillis)
     }
 
     @Test
     fun noWayToTheReceiverFailsTheConnect() = runTest {
-        val links = IosInternetLinks(wifi, FakeInternetBridge(channel = null), backgroundScope)
+        val links = IosInternetLinks(wifi, FakeInternetBridge(channel = null), signer, backgroundScope)
 
         val failure = assertFailsWith<IOException> { links.connect(consumer, worker, secret) }
 
@@ -70,7 +72,7 @@ class IosInternetLinksTest {
     fun aSyncIsAllowedOnlyOnAnUnconstrainedWifiOrWiredNetwork() = runTest {
         val bridge = FakeInternetBridge()
         fun allowed(state: NetworkState) =
-            IosInternetLinks(FakeNetworkMonitor(state), bridge, backgroundScope).allowed()
+            IosInternetLinks(FakeNetworkMonitor(state), bridge, signer, backgroundScope).allowed()
         val wiredUnconstrained =
             NetworkState(true, onWifi = true, onCellular = false, expensive = false, constrained = false)
 
@@ -83,7 +85,7 @@ class IosInternetLinksTest {
     @Test
     fun listenAcceptsNothingAndClosesWithoutTouchingTheBridge() = runTest {
         val bridge = FakeInternetBridge()
-        val links = IosInternetLinks(wifi, bridge, backgroundScope)
+        val links = IosInternetLinks(wifi, bridge, signer, backgroundScope)
 
         links.listen(worker, mapOf(consumer to secret)) { error("A sending phone serves no connection") }.close()
 
@@ -92,7 +94,7 @@ class IosInternetLinksTest {
 
     @Test
     fun relayUsageIsAskedOnlyByAReceivingPhone() = runTest {
-        val links = IosInternetLinks(wifi, FakeInternetBridge(), backgroundScope)
+        val links = IosInternetLinks(wifi, FakeInternetBridge(), signer, backgroundScope)
 
         assertFailsWith<IOException> { links.relayUsage(worker, consumer) }
     }
@@ -102,7 +104,7 @@ class IosInternetLinksTest {
         val (local, _) = fakeChannelPair()
         local.relayed = 500
         val bridge = FakeInternetBridge(local)
-        val links = IosInternetLinks(wifi, bridge, backgroundScope, relayReportMillis = 60_000)
+        val links = IosInternetLinks(wifi, bridge, signer, backgroundScope, relayReportMillis = 60_000)
         val connection = links.connect(consumer, worker, secret)
 
         advanceTimeBy(60_000)
@@ -113,6 +115,7 @@ class IosInternetLinksTest {
         connection.close()
 
         assertEquals(listOf(500L, 800L), bridge.reports)
+        assertEquals(setOf<IosRequestSigner>(signer), bridge.reportSigners.toSet())
         assertTrue(local.closed)
     }
 }
