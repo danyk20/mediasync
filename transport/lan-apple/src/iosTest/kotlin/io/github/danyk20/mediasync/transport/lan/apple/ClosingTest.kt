@@ -21,6 +21,7 @@ import okio.Buffer
 import okio.FileSystem
 import okio.IOException
 import okio.Path.Companion.toPath
+import platform.posix.usleep
 
 private const val ONE_MIB = 1 shl 20
 private const val TWO_MIB = 2 shl 20
@@ -156,10 +157,24 @@ class ClosingTest {
             val before = openDescriptors()
             val retainedBefore = CallbackRetention.count()
             repeat(CONNECTIONS) { connectHelloAndClose(server, identity) }
-            val grew = openDescriptors() - before
+            // Network.framework releases a closed connection's descriptor and callback asynchronously, so a check made
+            // right after the last close can see the tail of the earlier closes (it did, once, on a slow CI runner).
+            // A real leak never settles: the check waits up to SETTLE_MILLIS for the counts to come down.
+            val started = TimeSource.Monotonic.markNow()
+            var grew: Int
+            var retained: Int
+            while (true) {
+                grew = openDescriptors() - before
+                retained = CallbackRetention.count() - retainedBefore
+                if ((grew <= DESCRIPTOR_SLACK && retained == 0) ||
+                    started.elapsedNow() > SETTLE_MILLIS.milliseconds
+                ) {
+                    break
+                }
+                usleep(SETTLE_POLL_MICROS)
+            }
             assertTrue(grew <= DESCRIPTOR_SLACK, "$grew descriptors stayed open after $CONNECTIONS connections")
             // Each closed connection must leave the callback retention once Network.framework has finished with it.
-            val retained = CallbackRetention.count() - retainedBefore
             assertTrue(retained == 0, "$retained closed connections are still retained")
         }
         recordPass("manySequentialConnectionsDoNotLeakDescriptors")
@@ -178,6 +193,9 @@ class ClosingTest {
     private fun openDescriptors(): Int = FileSystem.SYSTEM.list("/dev/fd".toPath()).size
 
     private companion object {
+        const val SETTLE_MILLIS = 10_000L
+        const val SETTLE_POLL_MICROS = 100_000u
+
         const val LONG_READ_MILLIS = 30_000L
 
         /** A close must end a blocked read well before the read's own timeout. */

@@ -35,6 +35,10 @@ okio = "3.18.2"
 serialization = "1.13.0"
 okhttp = "5.5.1"
 webrtc = "150.7871.08"
+# The JVM desktop's WebRTC (M11 F1), Apache-2.0. 1.0.1 released 14 Nov 2026; 1.0.2 (27 Nov) is not yet two weeks old.
+# Native library: one jar per platform, classifiers windows-x86_64, windows-aarch64, macos-x86_64, macos-aarch64,
+# linux-x86_64, linux-aarch64, linux-aarch32. The build picks the host's (transport/webrtc-desktop/build.gradle.kts).
+webrtcJava = "1.0.1"
 # Firebase Cloud Messaging, for waking the receiving phone over the internet (docs/PLAN.md §10.4).
 firebaseBom = "35.2.0"
 googleServices = "4.6.0"
@@ -108,6 +112,7 @@ kotlinx-serialization-protobuf = { module = "org.jetbrains.kotlinx:kotlinx-seria
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 webrtc = { module = "io.github.webrtc-sdk:android", version.ref = "webrtc" }
+webrtc-java = { module = "dev.onvoid.webrtc:webrtc-java", version.ref = "webrtcJava" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver3", version.ref = "okhttp" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
