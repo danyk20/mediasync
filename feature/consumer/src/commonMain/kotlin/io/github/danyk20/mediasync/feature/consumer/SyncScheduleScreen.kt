@@ -28,7 +28,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +49,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
+import io.github.danyk20.mediasync.core.designsystem.component.MediaSyncTopBar
 import io.github.danyk20.mediasync.core.designsystem.component.formatTime
 import io.github.danyk20.mediasync.core.designsystem.component.rememberDisplayLocale
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
@@ -225,7 +225,7 @@ fun SyncScheduleScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            MediaSyncTopBar(
                 title = { Text(stringResource(Res.string.consumer_schedule_title)) },
                 actions = {
                     if (!LocalDesktopLayout.current) {

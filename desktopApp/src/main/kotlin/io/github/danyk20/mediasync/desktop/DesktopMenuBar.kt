@@ -52,8 +52,11 @@ internal fun FrameWindowScope.DesktopMenuBar(
                 },
             )
             Item("Settings…", enabled = role != null, shortcut = shortcut(Key.Comma)) { go(Destination.Settings) }
-            Separator()
-            Item("Quit", onClick = onQuit)
+            // macOS has Quit in the application menu (Command-Q); elsewhere the File menu has it.
+            if (!isMac()) {
+                Separator()
+                Item("Quit", shortcut = shortcut(Key.Q), onClick = onQuit)
+            }
         }
         if (entries.isNotEmpty()) {
             Menu("View") {

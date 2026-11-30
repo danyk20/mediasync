@@ -25,7 +25,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +58,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
+import io.github.danyk20.mediasync.core.designsystem.component.MediaSyncTopBar
 import io.github.danyk20.mediasync.core.designsystem.component.formatBytes
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.Res
@@ -328,7 +328,7 @@ fun InternetSyncScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            MediaSyncTopBar(
                 title = { Text(stringResource(Res.string.consumer_internet_title)) },
                 actions = {
                     if (!LocalDesktopLayout.current) {

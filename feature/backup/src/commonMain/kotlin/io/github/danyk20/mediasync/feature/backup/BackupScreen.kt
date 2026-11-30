@@ -23,7 +23,6 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -40,6 +39,7 @@ import io.github.danyk20.mediasync.connector.ConnectorId
 import io.github.danyk20.mediasync.connector.DeviceAppProfile
 import io.github.danyk20.mediasync.connector.SetupStep
 import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
+import io.github.danyk20.mediasync.core.designsystem.component.MediaSyncTopBar
 import io.github.danyk20.mediasync.core.designsystem.component.deviceText
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.feature.backup.generated.resources.Res
@@ -115,7 +115,7 @@ fun BackupScreen(state: BackupUiState?, actions: BackupActions, onDone: () -> Un
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            MediaSyncTopBar(
                 title = { Text(stringResource(deviceText(Res.string.backup_title, Res.string.backup_title_computer))) },
                 actions = {
                     if (!LocalDesktopLayout.current) {

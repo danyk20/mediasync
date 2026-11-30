@@ -6,6 +6,7 @@ package io.github.danyk20.mediasync.feature.pairing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,6 +43,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
 import io.github.danyk20.mediasync.core.designsystem.component.StatusCard
 import io.github.danyk20.mediasync.core.designsystem.component.StatusTone
@@ -266,6 +268,32 @@ private fun ShareLinkButton(link: String, onShareLink: (String) -> Unit) {
 }
 
 @Composable
+private fun QrCard(link: String, modifier: Modifier) {
+    Card(shape = RoundedCornerShape(16.dp), modifier = modifier) {
+        QrCode(
+            text = link,
+            description = stringResource(Res.string.pairing_qr_description),
+            modifier = Modifier
+                .widthIn(max = 280.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp)),
+        )
+    }
+}
+
+/** The name of the phone that shows the code, and how long the code is valid. */
+@Composable
+private fun PairingDetails(deviceName: String) {
+    Text(text = deviceName, style = MaterialTheme.typography.titleMedium)
+    Text(
+        text = stringResource(Res.string.pairing_consumer_validity),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
 private fun ShowingCode(
     state: ConsumerPairingUiState.Showing,
     onShareLink: (String) -> Unit,
@@ -279,26 +307,24 @@ private fun ShowingCode(
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
     )
-    Card(shape = RoundedCornerShape(16.dp)) {
-        QrCode(
-            text = state.link,
-            description = stringResource(Res.string.pairing_qr_description),
-            modifier = Modifier
-                .widthIn(max = 280.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp)),
-        )
+    if (LocalDesktopLayout.current) {
+        // On the desktop the code sits left, and the name and link actions sit right of it.
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            QrCard(state.link, Modifier.widthIn(max = 280.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                PairingDetails(state.deviceName)
+                ShareLinkButton(state.link, onShareLink)
+            }
+        }
+    } else {
+        QrCard(state.link, Modifier)
+        PairingDetails(state.deviceName)
+        ShareLinkButton(state.link, onShareLink)
     }
-    Text(text = state.deviceName, style = MaterialTheme.typography.titleMedium)
-    Text(
-        text = stringResource(
-            Res.string.pairing_consumer_validity,
-        ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-    ShareLinkButton(state.link, onShareLink)
 
     state.approvalFrom?.let { producer ->
         AlertDialog(
