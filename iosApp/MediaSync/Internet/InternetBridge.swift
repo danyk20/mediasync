@@ -55,7 +55,7 @@ final class InternetBridge: NSObject, IosInternetBridge {
             let signer = currentSigner(requestSigner)
             let pair = pairId(consumer: consumer, producer: signer.deviceId)
             let api = try makeApi(worker, signer)
-            let ice = try api.iceServers(pairId: pair)
+            let ice = try api.iceServers(pairId: pair, deadline: deadline)
             if !ice.relayAvailable {
                 log("The relay is unavailable; direct connections only")
             }
@@ -76,7 +76,7 @@ final class InternetBridge: NSObject, IosInternetBridge {
             }
             if !peerOnline {
                 do {
-                    try api.wake(pairId: pair)
+                    try api.wake(pairId: pair, deadline: deadline)
                 } catch {
                     mailbox.close()
                     log("The receiving phone isn't online, and couldn't be woken")

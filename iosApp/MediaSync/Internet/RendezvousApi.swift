@@ -54,6 +54,19 @@ enum RendezvousError: Error, Equatable {
     case badAnswer(String)
 }
 
+/// How long one Worker request may take. A request made for a caller with a deadline gets the time left until it, at most
+/// 20 s and at least 1 s; no time left means the request is not sent at all.
+enum RequestBudget {
+    static let maxTimeout: TimeInterval = 20
+    static let minTimeout: TimeInterval = 1
+
+    /// The timeout for a request with [timeLeft] seconds to the deadline; `nil` when none is left.
+    static func timeout(timeLeft: TimeInterval) -> TimeInterval? {
+        guard timeLeft > 0 else { return nil }
+        return max(minTimeout, min(maxTimeout, timeLeft))
+    }
+}
+
 /// The TURN and STUN servers for a pair, as the Worker gives them (`POST /v1/pairs/{id}/ice-servers`).
 struct IceServerList: Equatable {
     struct Server: Equatable {
@@ -82,9 +95,10 @@ final class RendezvousApi {
         self.transport = transport
     }
 
-    /// As the producer: the ICE servers of the pair, STUN always and TURN while the relay budget allows.
-    func iceServers(pairId: String) throws -> IceServerList {
-        let body = try call("POST", "/v1/pairs/\(pairId)/ice-servers", body: [:])
+    /// As the producer: the ICE servers of the pair, STUN always and TURN while the relay budget allows. [deadline] bounds
+    /// the request (see RequestBudget); without one it waits up to 20 s.
+    func iceServers(pairId: String, deadline: Date? = nil) throws -> IceServerList {
+        let body = try call("POST", "/v1/pairs/\(pairId)/ice-servers", body: [:], deadline: deadline)
         let object = try jsonObject(body)
         let servers = (object["iceServers"] as? [[String: Any]] ?? []).map { entry in
             IceServerList.Server(
@@ -97,9 +111,9 @@ final class RendezvousApi {
         return IceServerList(servers: servers, relayAvailable: relay["available"] as? Bool ?? false)
     }
 
-    /// As the producer: wakes the consumer through FCM when it is offline (PLAN §10.4).
-    func wake(pairId: String) throws {
-        _ = try call("POST", "/v1/pairs/\(pairId)/wake", body: [:])
+    /// As the producer: wakes the consumer through FCM when it is offline (PLAN §10.4). [deadline] as for [iceServers].
+    func wake(pairId: String, deadline: Date? = nil) throws {
+        _ = try call("POST", "/v1/pairs/\(pairId)/wake", body: [:], deadline: deadline)
     }
 
     /// During a relayed session: the cumulative bytes of [session] (16 random bytes, base64url) so far.
@@ -111,25 +125,34 @@ final class RendezvousApi {
         )
     }
 
-    private func call(_ method: String, _ path: String, body: [String: Any]) throws -> Data {
+    private func call(_ method: String, _ path: String, body: [String: Any], deadline: Date? = nil) throws -> Data {
         let bytes = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
-        var result = try send(method, path, bytes)
+        var result = try send(method, path, bytes, deadline: deadline)
         if result.status == 401, errorCode(result.body) == "auth_clock_skew",
            let serverTime = result.headers[RendezvousSigner.serverTimeHeader.lowercased()].flatMap({ Int64($0) }) {
             signer.adjustClock(serverTimeSeconds: serverTime)
-            result = try send(method, path, bytes)
+            result = try send(method, path, bytes, deadline: deadline)
         }
         guard (200...299).contains(result.status) else { throw refusal(result) }
         return result.body
     }
 
-    private func send(_ method: String, _ path: String, _ body: Data) throws -> HTTPResult {
+    private func send(_ method: String, _ path: String, _ body: Data, deadline: Date?) throws -> HTTPResult {
+        let timeout: TimeInterval
+        if let deadline {
+            guard let budget = RequestBudget.timeout(timeLeft: deadline.timeIntervalSinceNow) else {
+                throw RendezvousError.transport("No time left for \(path)")
+            }
+            timeout = budget
+        } else {
+            timeout = RequestBudget.maxTimeout
+        }
         guard let url = URL(string: path, relativeTo: baseURL) else {
             throw RendezvousError.badAnswer("No URL for \(path)")
         }
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.timeoutInterval = 20
+        request.timeoutInterval = timeout
         for (name, value) in try signer.headers(method: method, url: url, body: body) {
             request.setValue(value, forHTTPHeaderField: name)
         }
