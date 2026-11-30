@@ -509,11 +509,12 @@ jobs:
           if-no-files-found: ignore
 
   # The iPhone app end to end (scripts/ios-e2e.sh): a Debug build on a simulator pairs with a receiving computer on this
-  # runner and sends three photos, then syncs again and sends none. Slow, so only on main, on a pull request labelled
-  # `ios-e2e` (it runs on the next push after the label is set), and every night (nightly.yml). Not a required check.
+  # runner and sends three photos, then syncs again and sends none. Slow (14-26 minutes of macOS time), so not on every
+  # push: only on a pull request labelled `ios-e2e` (it runs on the next push after the label is set), and every night
+  # (nightly.yml). Not a required check.
   ios-e2e:
     name: iOS end to end
-    if: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ios-e2e') }}
+    if: ${{ contains(github.event.pull_request.labels.*.name, 'ios-e2e') }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
