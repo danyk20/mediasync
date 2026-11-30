@@ -9,7 +9,7 @@ struct MediaSyncApp: App {
 
     init() {
         do {
-            start = .success(try AppHostKt.createAppSender())
+            start = .success(try AppHostKt.createAppSender(internetBridge: InternetBridge()))
         } catch {
             start = .failure(error)
         }

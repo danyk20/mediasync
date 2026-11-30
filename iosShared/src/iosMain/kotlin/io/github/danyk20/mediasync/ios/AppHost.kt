@@ -6,6 +6,7 @@ package io.github.danyk20.mediasync.ios
 
 import io.github.danyk20.mediasync.ios.background.BackgroundRuns
 import io.github.danyk20.mediasync.ios.model.AppModel
+import io.github.danyk20.mediasync.platform.ios.IosInternetBridge
 import io.github.danyk20.mediasync.platform.ios.IosSender
 import io.github.danyk20.mediasync.platform.ios.createIosSender
 import kotlinx.coroutines.CoroutineScope
@@ -52,11 +53,14 @@ object AppHost {
 /**
  * Builds the iPhone's sender for the Swift shell, over the app's [AppHost.scope]. Throws when the sender cannot be
  * made (the database cannot open): the shell then shows the message instead of starting. Swift cannot pass
- * [createIosSender]'s test parameters, so it calls this.
+ * [createIosSender]'s test parameters, so it calls this. [internetBridge] is the Swift side of internet sync; without
+ * it, the sender never sends over the internet.
  */
 @Throws(Throwable::class)
-fun createAppSender(): IosSender = (
-    E2eHook.gatewayIfRequested()?.let { createIosSender(AppHost.scope, gateway = it) } ?: createIosSender(AppHost.scope)
+fun createAppSender(internetBridge: IosInternetBridge?): IosSender = (
+    E2eHook.gatewayIfRequested()?.let {
+        createIosSender(AppHost.scope, gateway = it, internetBridge = internetBridge)
+    } ?: createIosSender(AppHost.scope, internetBridge = internetBridge)
     ).also {
     BackgroundRuns.attach(it)
     E2eHook.runIfRequested(it)

@@ -12,27 +12,45 @@ class FakeInternetBridge(private val channel: IosMessageChannel? = null) : IosIn
     var lastWorker: String? = null
     var lastConsumerId: ByteArray? = null
     var lastPairSecret: ByteArray? = null
+    var lastSigner: IosRequestSigner? = null
     var lastTimeoutMillis: Long? = null
     val reports = mutableListOf<Long>()
+    val reportSigners = mutableListOf<IosRequestSigner>()
 
     override fun connect(
         worker: String,
         consumerId: ByteArray,
         pairSecret: ByteArray,
+        signer: IosRequestSigner,
         timeoutMillis: Long,
     ): IosMessageChannel? {
         connects++
         lastWorker = worker
         lastConsumerId = consumerId
         lastPairSecret = pairSecret
+        lastSigner = signer
         lastTimeoutMillis = timeoutMillis
         return channel
     }
 
-    override fun reportRelayUsage(worker: String, consumerId: ByteArray, session: String, relayedBytes: Long): Boolean {
+    override fun reportRelayUsage(
+        worker: String,
+        consumerId: ByteArray,
+        session: String,
+        relayedBytes: Long,
+        signer: IosRequestSigner,
+    ): Boolean {
         reports += relayedBytes
+        reportSigners += signer
         return true
     }
+}
+
+/** The stand-in identity: a fixed certificate, and a signature that is the message's length as one byte. */
+class FakeRequestSigner : IosRequestSigner {
+    override fun certificateDer(): ByteArray = byteArrayOf(0x30, 0x03, 0x02, 0x01, 0x01)
+
+    override fun sign(data: ByteArray): ByteArray = byteArrayOf(data.size.toByte())
 }
 
 /**

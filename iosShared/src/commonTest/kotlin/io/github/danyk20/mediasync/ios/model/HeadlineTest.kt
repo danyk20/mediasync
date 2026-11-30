@@ -89,6 +89,17 @@ class HeadlineTest {
     }
 
     @Test
+    fun anInternetSyncOnMobileDataIsSendingOverTheInternetNotWaitingForWifi() {
+        val cellular = NetworkState(true, onWifi = false, onCellular = true, expensive = true, constrained = false)
+        val sync = ProducerState.Syncing(progress(2, 6), internet = true)
+
+        assertEquals(
+            Headline.Sending(2, 6, 2_000_000L, 8_000_000L, internet = true),
+            headlineOf(state(network = cellular, sync = sync)),
+        )
+    }
+
+    @Test
     fun aSyncWithProgressShowsItsProgress() {
         val sync = ProducerState.Syncing(progress(3, 10))
         assertEquals(Headline.Sending(3, 10, 2_000_000L, 8_000_000L), headlineOf(state(sync = sync)))

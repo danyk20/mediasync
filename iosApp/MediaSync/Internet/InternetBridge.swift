@@ -17,41 +17,43 @@ final class InternetBridge: NSObject, IosInternetBridge {
 
     private let transport: HTTPTransport
     private let opener: MailboxSocketOpener
-    private let loadIdentity: () throws -> DeviceIdentity
     private let log: (String) -> Void
     private let lock = NSLock()
+    /// The signer of this phone, made at the first call from the Kotlin side's identity; the identity does not change
+    /// while the app runs, and the signer keeps the clock correction that the Worker asked for.
     private var signer: RendezvousSigner?
 
-    /// - Parameters:
-    ///   - loadIdentity: this phone's identity from the Keychain; tests give a fake one.
     init(
         transport: HTTPTransport = URLSessionTransport(),
         opener: MailboxSocketOpener = URLSessionMailboxOpener(),
-        loadIdentity: @escaping () throws -> DeviceIdentity = { try DeviceIdentity.load() },
         log: @escaping (String) -> Void = { message in
             Logger(subsystem: "io.github.danyk20.mediasync", category: "internet").info("\(message, privacy: .public)")
         }
     ) {
         self.transport = transport
         self.opener = opener
-        self.loadIdentity = loadIdentity
         self.log = log
     }
 
-    /// Connects to the device [consumerId] as the sending phone: opens the mailbox, wakes the consumer if it is offline and
-    /// waits for it, then sets up the data channel. Returns `nil` when there is no way to it now; [timeoutMillis] is the
-    /// time for the channel to open.
+    /// Connects to the device [consumerId] as the sending phone, signed by [requestSigner]: opens the mailbox, wakes the
+    /// consumer if it is offline and waits for it, then sets up the data channel. Returns `nil` when there is no way to it
+    /// now; [timeoutMillis] is the time for the channel to open.
     func connect(
         worker: String,
         consumerId: KotlinByteArray,
         pairSecret: KotlinByteArray,
+        signer requestSigner: IosRequestSigner,
         timeoutMillis: Int64
     ) -> IosMessageChannel? {
         let consumer = consumerId.toData()
         let secret = pairSecret.toData()
+        // The whole connection, including the mailbox and wake-up waits, ends by this deadline: a background run passes
+        // less time than a foreground one (BackgroundDeadline.kt), and nothing here may wait past it.
+        let deadline = Date(timeIntervalSinceNow: Double(timeoutMillis) / 1000)
+        func left() -> TimeInterval { max(0, deadline.timeIntervalSinceNow) }
         do {
-            let (signer, identity) = try currentSigner()
-            let pair = pairId(consumer: consumer, producer: identity.deviceId)
+            let signer = currentSigner(requestSigner)
+            let pair = pairId(consumer: consumer, producer: signer.deviceId)
             let api = try makeApi(worker, signer)
             let ice = try api.iceServers(pairId: pair)
             if !ice.relayAvailable {
@@ -67,7 +69,7 @@ final class InternetBridge: NSObject, IosInternetBridge {
             )
             mailbox.open()
 
-            guard let peerOnline = mailbox.awaitReady(timeout: Self.readyTimeout) else {
+            guard let peerOnline = mailbox.awaitReady(timeout: min(Self.readyTimeout, left())) else {
                 mailbox.close()
                 log("The rendezvous Worker didn't open the mailbox")
                 return nil
@@ -81,7 +83,7 @@ final class InternetBridge: NSObject, IosInternetBridge {
                     return nil
                 }
                 log("The receiving phone isn't online; woke it")
-                guard mailbox.awaitPeer(timeout: Self.wakeTimeout) else {
+                guard mailbox.awaitPeer(timeout: min(Self.wakeTimeout, left())) else {
                     mailbox.close()
                     log("The receiving phone didn't come online in time")
                     return nil
@@ -104,7 +106,7 @@ final class InternetBridge: NSObject, IosInternetBridge {
                 attempt.apply(signal)
             }
             attempt.start(servers: ice.servers)
-            guard attempt.awaitOpen(timeout: Double(timeoutMillis) / 1000) else {
+            guard attempt.awaitOpen(timeout: left()) else {
                 attempt.giveUp()
                 mailbox.close()
                 log("The internet connection didn't open")
@@ -119,10 +121,16 @@ final class InternetBridge: NSObject, IosInternetBridge {
 
     /// Reports the cumulative bytes that went through the relay of the pair with [consumerId] (PLAN §8.5). `false` when the
     /// Worker didn't take it; the next report tries again.
-    func reportRelayUsage(worker: String, consumerId: KotlinByteArray, session: String, relayedBytes: Int64) -> Bool {
+    func reportRelayUsage(
+        worker: String,
+        consumerId: KotlinByteArray,
+        session: String,
+        relayedBytes: Int64,
+        signer requestSigner: IosRequestSigner
+    ) -> Bool {
         do {
-            let (signer, identity) = try currentSigner()
-            let pair = pairId(consumer: consumerId.toData(), producer: identity.deviceId)
+            let signer = currentSigner(requestSigner)
+            let pair = pairId(consumer: consumerId.toData(), producer: signer.deviceId)
             try makeApi(worker, signer).reportRelayUsage(pairId: pair, session: session, relayedBytes: relayedBytes)
             return true
         } catch {
@@ -131,17 +139,19 @@ final class InternetBridge: NSObject, IosInternetBridge {
         }
     }
 
-    /// The signer of this phone, made once from its identity (which is read from the Keychain at the first use).
-    private func currentSigner() throws -> (RendezvousSigner, DeviceIdentity) {
+    /// The signer of this phone: made at the first call, from the Kotlin side's certificate and its signatures.
+    private func currentSigner(_ requestSigner: IosRequestSigner) -> RendezvousSigner {
         lock.lock()
         defer { lock.unlock() }
-        let identity = try loadIdentity()
         if let signer {
-            return (signer, identity)
+            return signer
         }
-        let made = RendezvousSigner(certificate: identity.certificate, sign: identity.sign)
+        let made = RendezvousSigner(
+            certificate: requestSigner.certificateDer().toData(),
+            sign: { data in try requestSigner.sign(data: KotlinByteArray.from(data)).toData() }
+        )
         signer = made
-        return (made, identity)
+        return made
     }
 
     private func makeApi(_ worker: String, _ signer: RendezvousSigner) throws -> RendezvousApi {

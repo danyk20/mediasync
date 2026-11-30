@@ -12,6 +12,7 @@ import io.github.danyk20.mediasync.core.diagnostics.FileDiagnosticLog
 import io.github.danyk20.mediasync.ios.AppHost
 import io.github.danyk20.mediasync.ios.model.AppPreferences
 import io.github.danyk20.mediasync.platform.ios.AppleBatteryProbe
+import io.github.danyk20.mediasync.platform.ios.BackgroundDeadline
 import io.github.danyk20.mediasync.platform.ios.IosDeviceConditions
 import io.github.danyk20.mediasync.platform.ios.IosPaths
 import io.github.danyk20.mediasync.platform.ios.IosSender
@@ -75,12 +76,16 @@ internal object BackgroundRuns {
             return
         }
         val expired = AtomicBoolean(false)
+        // iOS gives no deadline for a task, so the run sets its own: connections wait no longer than the time left.
+        BackgroundDeadline.begin(now + windowMillis(kind))
         task.expirationHandler = {
             expired.store(true)
+            BackgroundDeadline.begin(nowMillis())
             sync.cancel()
         }
         AppHost.scope.launch {
             val result = run.run { expired.load() }
+            BackgroundDeadline.end()
             diagnostics.log(Area.WORK, "background ${kind.name} ended: $result")
             submit(BackgroundPlan.nextRequests(result, nowMillis(), onlyWhileCharging))
             task.setTaskCompletedWithSuccess(result != BackgroundResult.FAILED)
@@ -103,6 +108,18 @@ internal object BackgroundRuns {
     private fun onlyWhileCharging(): Boolean = AppPreferences(UserDefaultsStore()).backgroundOnlyWhileCharging
 
     private fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
+
+    /**
+     * How long a run may take, as the app plans it: the refresh task is about 30 s (iOS' figure); a processing task
+     * has no published figure, so 2 minutes is assumed, and iOS' expiration ends it earlier when it wants.
+     */
+    private fun windowMillis(kind: RequestKind): Long = when (kind) {
+        RequestKind.REFRESH -> REFRESH_WINDOW_MILLIS
+        RequestKind.PROCESSING -> PROCESSING_WINDOW_MILLIS
+    }
+
+    private const val REFRESH_WINDOW_MILLIS = 30_000L
+    private const val PROCESSING_WINDOW_MILLIS = 120_000L
 
     /**
      * The launch hook of the end-to-end test, for debug builds only: with the environment variable

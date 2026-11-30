@@ -13,6 +13,8 @@ import io.github.danyk20.mediasync.sync.android.NetworkLanLinks
 import io.github.danyk20.mediasync.sync.android.ServiceDiscovery
 import io.github.danyk20.mediasync.transport.lan.apple.AppleIdentityProvider
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import okio.FileSystem
 import okio.Path.Companion.toPath
 /**
@@ -42,9 +44,20 @@ fun createIosSender(
         createSettingsDataStore(scope = scope, producePath = { paths.settingsFile.toPath() }),
     )
     val network = NwNetworkMonitor()
-    val deviceId = identity.identity().id
+    val appleIdentity = identity.identity()
+    val deviceId = appleIdentity.id
     val names = UserDefaultsStore()
-    val internet = internetBridge?.let { IosInternetLinks(network, it, scope) } ?: InternetLinks.None
+    // The shared "internet sync over mobile data" setting, read without suspending (allowed() is not a suspend call).
+    val mobileData = settings.internetOverMobileData.stateIn(scope, SharingStarted.Eagerly, false)
+    val internet = internetBridge?.let {
+        IosInternetLinks(
+            network = network,
+            bridge = it,
+            signer = AppleRequestSigner(appleIdentity),
+            scope = scope,
+            mobileDataAllowed = { mobileData.value },
+        )
+    } ?: InternetLinks.None
     return IosSender(
         paths = paths,
         database = database,

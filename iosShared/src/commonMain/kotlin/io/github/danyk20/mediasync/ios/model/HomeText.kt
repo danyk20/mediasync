@@ -21,7 +21,7 @@ fun headlineTitle(headline: Headline): String = when (headline) {
     Headline.LimitedPhotos -> Strings.LIMITED_TITLE
     Headline.WaitingForWifi -> Strings.WAITING_WIFI_TITLE
     Headline.Connecting -> Strings.CONNECTING_TITLE
-    is Headline.Sending -> Strings.SENDING_TITLE
+    is Headline.Sending -> if (headline.internet) Strings.SENDING_INTERNET_TITLE else Strings.SENDING_TITLE
     is Headline.Done -> Strings.DONE_TITLE
     Headline.Ready -> Strings.READY_TITLE
     is Headline.Failed -> Strings.FAILED_TITLE

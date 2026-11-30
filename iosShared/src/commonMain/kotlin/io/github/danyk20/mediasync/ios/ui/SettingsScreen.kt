@@ -78,6 +78,7 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
                 on = chargingOnly,
                 onChange = model::setBackgroundOnlyWhileCharging,
             )
+            MobileDataRow(model)
             Section(Strings.ABOUT_SECTION) { LabeledRow(Strings.VERSION_ROW, model.appVersion) }
             DiagnosticsSection(
                 copied = copied,
@@ -168,6 +169,18 @@ private fun DeviceNameSection(name: String, onRename: (String) -> Unit) = Sectio
     )
     Text(Strings.DEVICE_NAME_HINT, style = MaterialTheme.typography.bodySmall)
     Button(onClick = { onRename(text) }, modifier = Modifier.fillMaxWidth()) { Text(Strings.DEVICE_NAME_SAVE) }
+}
+
+/** The switch that lets internet sync use mobile data: the shared setting, off at first. */
+@Composable
+private fun MobileDataRow(model: SettingsModel) {
+    val on by model.internetOverMobileData.collectAsState()
+    SwitchRow(
+        label = Strings.MOBILE_DATA_SYNC,
+        body = Strings.MOBILE_DATA_SYNC_BODY,
+        on = on,
+        onChange = model::setInternetOverMobileData,
+    )
 }
 
 /** One on/off choice: its [label] and what it does, with a switch. */
