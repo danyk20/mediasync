@@ -340,7 +340,7 @@ fun ProducerHomeScreen(
                             onSeeWaiting(false)
                         },
                     )
-                    if (!LocalIsComputer.current) TestFileNotice(state, consumer, onRemoveTestFile)
+                    TestFileNotice(state, consumer, onRemoveTestFile)
                     Notices(state, consumer, onOpenSettings)
                     BackgroundSetupNotices(
                         askNotifications = state.askNotifications,

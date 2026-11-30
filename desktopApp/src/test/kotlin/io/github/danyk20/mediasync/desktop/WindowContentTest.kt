@@ -365,7 +365,7 @@ class WindowContentTest {
     }
 
     @Test
-    fun theDiagnosticsOnAComputerHasNoTestFile() {
+    fun theDiagnosticsOfAPairedSendingComputerShowsTheTestFile() {
         runComposeUiTest {
             setContent {
                 CompositionLocalProvider(LocalIsComputer provides true) {
@@ -376,9 +376,9 @@ class WindowContentTest {
                 }
             }
             waitUntil(timeoutMillis = WAIT_MILLIS) {
-                onAllNodesWithText("If MediaSync doesn't work", substring = true).fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithText("Test file").fetchSemanticsNodes().isNotEmpty()
             }
-            onAllNodesWithText("Test file").fetchSemanticsNodes().isEmpty() shouldBe true
+            onNodeWithText("Test file").assertIsDisplayed()
         }
     }
 

@@ -33,6 +33,12 @@ class AppPaths(val root: Path, val isolated: Boolean = false, val loopback: Bool
     val dropped: Path = root.resolve("dropped-files.txt")
     val logs: Path = root.resolve("logs")
 
+    /** The test file waiting to be sent, and the last one checked: a few values (see `PersistentTestFiles`). */
+    val testFile: Path = root.resolve("test-file.properties")
+
+    /** Test files being received: written here while they're checked, then deleted; never in the inbox. */
+    val testFiles: Path = root.resolve("test-files")
+
     companion object {
         const val OVERRIDE = "MEDIASYNC_DATA_DIR"
         private const val FOLDER = "MediaSync"

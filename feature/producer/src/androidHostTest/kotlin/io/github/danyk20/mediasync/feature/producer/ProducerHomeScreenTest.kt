@@ -146,10 +146,10 @@ class ProducerHomeScreenTest {
     }
 
     @Test
-    fun computer_hasNoTestFileSection() {
+    fun computer_showsTheTestFileWaiting() {
         show(paired.copy(pendingCount = 0, testFileBytes = 25L * 1024 * 1024), computer = true)
 
-        composeRule.onNodeWithText("Test file waiting").assertDoesNotExist()
+        composeRule.onNodeWithText("Test file waiting").performScrollTo().assertIsDisplayed()
     }
 
     @Test
