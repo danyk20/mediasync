@@ -28,8 +28,9 @@ import kotlinx.coroutines.flow.flowOf
 /**
  * [ProducerDevice] on a computer that sends: nothing to ask the system for (a computer reads its folders freely, and
  * a photo's location is whatever the file holds), *Sync now* runs [ProducerSync], and folders are added with the
- * folder dialog. Scheduled syncs run in [SenderScheduler], which also tells [missedSync]. Not on a computer: Turbo
- * transfer (no direct links), mobile data, the test file.
+ * folder dialog. Scheduled syncs run in [SenderScheduler], which also tells [missedSync]. Turbo transfer joins a
+ * phone's Wi-Fi Direct group where the system allows it (Windows, for now). Not on a computer: mobile data, the test
+ * file.
  */
 @ContributesBinding(AppScope::class)
 @Inject
@@ -48,7 +49,7 @@ class DesktopProducerDevice(
 
     override fun batteryRestricted() = false
 
-    override fun syncNow(turbo: Boolean) = sync.syncNow()
+    override fun syncNow(turbo: Boolean) = sync.syncNow(turbo)
 
     override fun missedSync(schedule: SyncSchedule): ZonedDateTime? = scheduler.missedSync(schedule)
 

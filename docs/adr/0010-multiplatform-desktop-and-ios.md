@@ -23,7 +23,7 @@ What the platforms allow (researched November 2026):
 4. **Desktop runs the JVM code as it is** (JSSE TLS, OkHttp). Only iOS gets native implementations: Network.framework TLS with the same pinning, PhotoKit, the Keychain, `BGTaskScheduler`.
 5. **Backup on desktop** starts with a folder connector (a local folder, a NAS share, or a folder another app syncs).
 6. **Distribution without paid accounts:** desktop installers (`.dmg`, `.msi`, `.deb`, `.rpm`) and an unsigned iOS `.ipa` on GitHub Releases. TestFlight and notarization can follow if a developer account is added later; no code changes are needed for that.
-7. **Not on the new platforms for now:** Turbo (no Wi-Fi Direct on Apple; Windows later), push wake-ups on iOS, internet sync on desktop and iOS (later, WebRTC).
+7. **Not on the new platforms for now:** Turbo on macOS, push wake-ups on iOS, internet sync on iOS (later, WebRTC). A Windows or Linux computer that sends can use Turbo: it joins the phone's Wi-Fi Direct group as an ordinary Wi-Fi network (`netsh wlan` on Windows, `nmcli` on Linux) and never opens a group, so it can't receive over Turbo. It leaves its Wi-Fi while joined; Ethernet is unaffected.
 
 ## Consequences
 

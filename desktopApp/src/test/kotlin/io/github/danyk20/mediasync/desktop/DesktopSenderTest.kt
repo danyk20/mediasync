@@ -14,6 +14,10 @@ import io.github.danyk20.mediasync.platform.desktop.DesktopIdentityProvider
 import io.github.danyk20.mediasync.platform.desktop.FileSecretStore
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaLibrary
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaSource
+import io.github.danyk20.mediasync.platform.desktop.LinuxDirectLinks
+import io.github.danyk20.mediasync.platform.desktop.WindowsDirectLinks
+import io.github.danyk20.mediasync.sync.android.DirectLinks
+import io.github.danyk20.mediasync.sync.android.ProducerSync
 import io.github.danyk20.mediasync.sync.android.SyncRecord
 import io.github.danyk20.mediasync.sync.engine.PairedPeer
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -21,6 +25,8 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.mockk
+import io.mockk.verify
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
@@ -131,6 +137,31 @@ class DesktopSenderTest {
         sender.roles.apply(DeviceRole.PRODUCER, scope())
         AppShutdown(sender.shutdownSteps()).run()
         sender.roles.active.shouldBeNull()
+    }
+
+    @Test
+    fun `asked for Turbo, a sending computer syncs over a direct link, and otherwise over Wi-Fi`() {
+        val sync = mockk<ProducerSync>(relaxed = true)
+        val device = DesktopProducerDevice(
+            sync,
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+        )
+
+        device.syncNow(turbo = true)
+        device.syncNow(turbo = false)
+
+        verify(exactly = 1) { sync.syncNow(turbo = true) }
+        verify(exactly = 1) { sync.syncNow(turbo = false) }
+    }
+
+    @Test
+    fun `Turbo's direct links are Wi-Fi Direct on Windows and Linux, and none on macOS for now`() {
+        directLinksFor("Windows 11").shouldBeInstanceOf<WindowsDirectLinks>()
+        directLinksFor("Linux").shouldBeInstanceOf<LinuxDirectLinks>()
+        directLinksFor("Mac OS X") shouldBe DirectLinks.None
     }
 
     /** A source like the graph's, over the folder of [photo], with the graph's database as the cache. */
