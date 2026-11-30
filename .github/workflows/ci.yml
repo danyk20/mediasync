@@ -480,6 +480,17 @@ jobs:
         env:
           MEDIASYNC_PREBUILT_FRAMEWORK: "1"
         run: scripts/ios-build.sh simulator
+      # The Swift side of internet sync (M11 F4): the Worker protocol's crypto, signing and REST, checked against the golden
+      # vectors that the Kotlin tests use (iosApp/MediaSyncTests). On the simulator; no network.
+      - name: Unit tests of the app's Swift code on the iOS Simulator
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "Simulator: $udid"
+          xcodebuild test -project iosApp/MediaSync.xcodeproj -scheme MediaSync -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$udid" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO MEDIASYNC_PREBUILT_FRAMEWORK=1 \
+            -derivedDataPath build/ios
       # Diagnostic only (never a gate): shows how many Gradle daemons the job ran.
       - name: Gradle daemons
         if: always()
