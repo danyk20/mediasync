@@ -28,6 +28,8 @@ class LaunchDecision(
     private val out: (String) -> Unit,
     private val err: (String) -> Unit,
     private val pause: (Long) -> Unit = Thread::sleep,
+    /** Answers the running copy's questions (`pair --show` asks before it allows a phone): one line, or null. */
+    private val input: () -> String? = { null },
 ) {
     fun decide(arguments: List<String>, command: CliCommand): Launch = forwardIfRunning(arguments)
         ?: if (command.startsApp) startHere(arguments, command) else notRunning(arguments, command)
@@ -57,7 +59,7 @@ class LaunchDecision(
     private fun forwardIfRunning(arguments: List<String>): Launch.Forwarded? {
         val session = client.connect() ?: return null
         return try {
-            Launch.Forwarded(session.run(arguments, out, err))
+            Launch.Forwarded(session.run(arguments, out, err, input))
         } finally {
             session.close()
         }

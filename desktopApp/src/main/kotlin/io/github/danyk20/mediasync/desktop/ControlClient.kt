@@ -71,25 +71,38 @@ class ControlSession internal constructor(private val channel: SocketChannel, pr
      * Sends [arguments] and hands each answer line to [out] or [err] as it arrives. Returns the exit code the copy
      * answered with, or [CliExit.NO_ANSWER] when the answer ends early or does not come.
      */
-    fun run(arguments: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int {
+    fun run(
+        arguments: List<String>,
+        out: (String) -> Unit,
+        err: (String) -> Unit,
+        input: () -> String? = { null },
+    ): Int {
         val request = (listOf(token) + arguments.map { URLEncoder.encode(it, UTF_8) }).joinToString(" ") + "\n"
         return try {
             write(request.toByteArray(UTF_8))
-            readAnswer(out, err)
+            readAnswer(out, err, input)
         } catch (_: IOException) {
             err(NO_ANSWER_TEXT)
             CliExit.NO_ANSWER
         }
     }
 
-    private fun readAnswer(out: (String) -> Unit, err: (String) -> Unit): Int {
+    private fun readAnswer(out: (String) -> Unit, err: (String) -> Unit, input: () -> String?): Int {
         val reader = BufferedReader(InputStreamReader(Channels.newInputStream(channel), UTF_8))
         while (true) {
             val line = reader.readLine() ?: break
             val text = line.drop(TAG_WIDTH)
             when (line.firstOrNull()) {
                 OUT -> out(text)
+
                 ERR -> err(text)
+
+                // A question: the prompt is printed, and the line typed (none: an empty answer) goes back.
+                QUESTION -> {
+                    out(text)
+                    write((ANSWER_TAG + URLEncoder.encode(input().orEmpty(), UTF_8) + "\n").toByteArray(UTF_8))
+                }
+
                 FINISH -> return text.trim().toIntOrNull() ?: CliExit.NO_ANSWER
             }
         }
@@ -109,8 +122,10 @@ class ControlSession internal constructor(private val channel: SocketChannel, pr
     private companion object {
         const val OUT = 'O'
         const val ERR = 'E'
+        const val QUESTION = 'Q'
         const val FINISH = 'X'
         const val TAG_WIDTH = 2
+        const val ANSWER_TAG = "A "
     }
 }
 

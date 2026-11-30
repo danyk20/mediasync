@@ -375,11 +375,20 @@ interface DesktopModule {
                 .build()
         }
 
-        /** The OS credential store, unless the data folder is overridden: then a file in it (tests, checks). */
+        /**
+         * The OS credential store, unless the data folder is overridden or the copy runs headless (a server has no
+         * keyring to unlock): then a file in the data folder, owner-only (tests, checks, servers).
+         */
         @Provides
         @SingleIn(AppScope::class)
         fun provideIdentity(paths: AppPaths, log: FileDiagnosticLog): DesktopIdentityProvider {
-            val preferred: SecretStore = if (paths.isolated) {
+            val headless = java.lang.Boolean.getBoolean(HEADLESS_PROPERTY)
+            val preferred: SecretStore = if (paths.isolated || headless) {
+                if (headless &&
+                    !paths.isolated
+                ) {
+                    println("MediaSync: Using a protected file for the identity password (no keychain)")
+                }
                 FileSecretStore(paths.identity.resolve("password"))
             } else {
                 KeyringSecretStore(service = "MediaSync", account = "identity")

@@ -32,13 +32,13 @@ import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.core.diagnostics.Area
 import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
-import io.github.danyk20.mediasync.core.diagnostics.logCrashes
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.feature.diagnostics.LocalResetMediaSync
 import io.github.danyk20.mediasync.feature.producer.DropBanner
 import io.github.danyk20.mediasync.feature.producer.MediaDropTarget
 import io.github.danyk20.mediasync.navigation.MediaSyncNavigation
 import java.awt.Dimension
+import java.util.concurrent.CountDownLatch
 import javax.swing.SwingUtilities
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
@@ -60,23 +60,63 @@ private const val WINDOW_TITLE = "MediaSync"
  * touching the desktop (AWT).
  */
 fun main(arguments: Array<String>) {
-    val command = CliParser.parse(arguments.toList())
+    val command = effectiveCommand(CliParser.parse(arguments.toList()))
+    answerAtOnce(command)
+    // A command line call never shows a Dock icon: it does not use the desktop at all. Neither does a headless copy.
+    if (!command.startsApp || command == CliCommand.Headless) System.setProperty("java.awt.headless", "true")
+    if (command == CliCommand.Headless) System.setProperty(HEADLESS_PROPERTY, "true")
+    val paths = AppPaths.resolve()
+    val client = ControlClient(paths.controlSocket, paths.controlToken)
+    // Settings change without a running copy only through `config`, which holds the instance lock for it.
+    if (command is CliCommand.Config && !isRunning(client)) {
+        runConfigOffline(paths, command.request)?.let { result -> exitWithConfig(result) }
+    }
+    val decision = LaunchDecision(
+        client,
+        paths.controlLock,
+        out = System.out::println,
+        err = System.err::println,
+        input = ::readlnOrNull,
+    )
+    when (val launch = decision.decide(arguments.toList(), command)) {
+        is Launch.Forwarded -> exitProcess(launch.exitCode)
+
+        is Launch.Failed -> exitWith(launch.message, launch.exitCode, toError = true)
+
+        is Launch.StartHere -> if (command == CliCommand.Headless) {
+            startHeadless(paths, launch)
+        } else {
+            startApp(paths, arguments, launch)
+        }
+    }
+}
+
+private const val HEADLESS_ENVIRONMENT = "MEDIASYNC_HEADLESS"
+
+/** `MEDIASYNC_HEADLESS=1` (a service's environment) starts the app without a window, as `--headless` does. */
+private fun effectiveCommand(parsed: CliCommand): CliCommand =
+    if (parsed is CliCommand.Show && System.getenv(HEADLESS_ENVIRONMENT) == "1") CliCommand.Headless else parsed
+
+/** The commands that need neither the app nor the graph: their answer is printed here and the process ends. */
+private fun answerAtOnce(command: CliCommand) {
     when (command) {
         CliCommand.Help -> exitWith(HELP_TEXT, CliExit.OK)
         CliCommand.Version -> exitWith("MediaSync ${AppVersion.current}", CliExit.OK)
         is CliCommand.Invalid -> exitWith(command.message, CliExit.FAILED, toError = true)
         else -> Unit
     }
-    // A command line call never shows a Dock icon: it does not use the desktop at all.
-    if (!command.startsApp) System.setProperty("java.awt.headless", "true")
-    val paths = AppPaths.resolve()
-    val client = ControlClient(paths.controlSocket, paths.controlToken)
-    val decision = LaunchDecision(client, paths.controlLock, out = System.out::println, err = System.err::println)
-    when (val launch = decision.decide(arguments.toList(), command)) {
-        is Launch.Forwarded -> exitProcess(launch.exitCode)
-        is Launch.Failed -> exitWith(launch.message, launch.exitCode, toError = true)
-        is Launch.StartHere -> startApp(paths, arguments, launch)
-    }
+}
+
+private fun isRunning(client: ControlClient): Boolean = client.connect()?.also { it.close() } != null
+
+private fun exitWithConfig(result: ConfigResult): Nothing = when (result) {
+    is ConfigResult.Done -> exitWithLines(result.lines, CliExit.OK)
+    is ConfigResult.Rejected -> exitWith(result.message, CliExit.FAILED, toError = true)
+}
+
+private fun exitWithLines(lines: List<String>, code: Int): Nothing {
+    lines.forEach(::println)
+    exitProcess(code)
 }
 
 private fun exitWith(text: String, code: Int, toError: Boolean = false): Nothing {
@@ -87,33 +127,51 @@ private fun exitWith(text: String, code: Int, toError: Boolean = false): Nothing
 /** Starts the app as the running copy: its graph, its command line, then the window (unless it starts hidden). */
 private fun startApp(paths: AppPaths, arguments: Array<String>, start: Launch.StartHere) {
     val graph = createGraphFactory<DesktopGraph.Factory>().create(paths)
-    Diagnostics.install(graph.diagnosticLog)
-    Diagnostics.logCrashes(graph.diagnosticLog::flush)
-    println("MediaSync ${AppVersion.current}: data in ${graph.paths.root}")
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    // Keeps the diagnostic log to the size chosen in Settings, from start-up on (a smaller size drops the oldest).
-    scope.launch { graph.settings.diagnosticsLogBytes.collect(graph.diagnosticLog::limitTo) }
-    // Starts the part of the stored role, now or once the user chooses one.
-    scope.launch { graph.roles.run(scope) }
-    startBackgroundWork(graph, scope)
     val commands = AppCommands()
     commands.openedLink.value = start.initialLink
+    val server = ControlServer(paths.controlSocket, paths.controlToken, DesktopCommandHandler(graph, commands), scope)
+    val runtime = AppRuntime(graph, scope, server, start.lock, withLinks = true)
+    runtime.start()
     // Links the desktop hands to the app (macOS) and a click on the Dock icon; before the window, so none is lost.
     AppUrlHandler.install(onLink = { commands.openLink(it) }, onReopen = { commands.showWindow() })
-    val server = startCommandLine(paths, DesktopCommandHandler(graph, commands), scope)
-    val shutdown = AppShutdown(
-        listOf({ server.close() }) + graph.shutdownSteps(scope) + listOf({ start.lock.close() }),
-    )
-    application { MediaSyncApp(graph, scope, commands, shutdown, arguments) }
+    startCommandLine(server)
+    application { MediaSyncApp(graph, scope, commands, runtime.shutdown, arguments) }
+}
+
+/**
+ * Starts the app without a window, for a server: the same graph, runtime and command line, no AWT and no tray. The log
+ * goes to the standard output. Runs until `quit` over the command line, or a signal (SIGTERM, Ctrl-C), which finishes
+ * the running copy first.
+ */
+private fun startHeadless(paths: AppPaths, start: Launch.StartHere) {
+    val graph = createGraphFactory<DesktopGraph.Factory>().create(paths)
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val commands = AppCommands()
+    val stopping = CountDownLatch(1)
+    commands.quit = { stopping.countDown() }
+    val server =
+        ControlServer(
+            paths.controlSocket,
+            paths.controlToken,
+            DesktopCommandHandler(graph, commands, headless = true),
+            scope,
+        )
+    val runtime = AppRuntime(graph, scope, server, start.lock, withLinks = false)
+    runtime.start(echoLog = true)
+    Runtime.getRuntime().addShutdownHook(Thread(runtime::stop, "mediasync-stop"))
+    startCommandLine(server)
+    println("MediaSync ${AppVersion.current} runs without a window (--headless)")
+    stopping.await()
+    runtime.stop()
+    exitProcess(CliExit.OK)
 }
 
 /** The command line's socket of this copy. When it cannot be opened the app runs without it, and says so. */
-private fun startCommandLine(paths: AppPaths, handler: ControlHandler, scope: CoroutineScope): ControlServer {
-    val server = ControlServer(paths.controlSocket, paths.controlToken, handler, scope)
+private fun startCommandLine(server: ControlServer) {
     runCatching { server.start() }.onFailure {
         logStartProblem("Terminal commands (mediasync status, pair, quit) are unavailable: ${it.message}")
     }
-    return server
 }
 
 /** The window of the app, and its tray; a pairing link opened from outside shows the window. */
@@ -181,21 +239,6 @@ private fun ApplicationScope.MediaSyncApp(
             openedLink = openedLink,
             onLinkHandled = commands::linkHandled,
         )
-    }
-}
-
-/**
- * What runs for the whole life of the app, off the UI thread: the start-at-login entry, the last receive, and the
- * `mediasync://` registration of this computer.
- */
-private fun startBackgroundWork(graph: DesktopGraph, scope: CoroutineScope) {
-    scope.launch(Dispatchers.IO) { runCatching { graph.startAtLogin.refreshEntry() } }
-    scope.launch(Dispatchers.IO) { graph.lastReceive.keep(graph.receiver.state.map { it.lastSession }) }
-    graph.launcher.path()?.let { program ->
-        scope.launch(Dispatchers.IO) {
-            runCatching { graph.urlScheme.register(program) }
-                .onFailure { Diagnostics.log(Area.APP, "The mediasync:// links are not registered: ${it.message}") }
-        }
     }
 }
 

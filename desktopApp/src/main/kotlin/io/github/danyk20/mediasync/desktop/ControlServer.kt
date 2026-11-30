@@ -21,11 +21,14 @@ import java.nio.file.attribute.PosixFilePermission
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
@@ -36,6 +39,9 @@ interface ControlOutput {
     fun out(text: String)
 
     fun err(text: String)
+
+    /** Asks the person at the command line [prompt] and waits for the line they type; "" when there is none. */
+    suspend fun ask(prompt: String): String = ""
 }
 
 /** Runs one command from the command line with its [arguments]; returns the exit code. */
@@ -47,10 +53,12 @@ fun interface ControlHandler {
  * The running copy's end of the command line. Protocol v1, one request per connection, UTF-8 lines:
  * the client sends `<token> <argument> ...` (each argument URL-encoded, so spaces are `+`); the server answers with
  * `O <text>` (standard output), `E <text>` (error output) lines as they happen, and finally `X <exit code>`.
+ * While a command runs, the server may ask `Q <prompt>`; the client answers with `A <text>`.
  *
  * Only a client that can read the token file (the same operating-system user) is served. The socket is bound while
- * this process holds the instance lock, so a stale socket file of a crashed copy is simply replaced. Requests are
- * bounded (see [MAX_REQUEST_BYTES]) and at most [MAX_CONNECTIONS] are served at once; the rest are told they are busy.
+ * this process holds the instance lock, so a stale socket file of a crashed copy is simply replaced. Requests and
+ * answers are bounded (see [MAX_REQUEST_BYTES]) and at most [MAX_CONNECTIONS] are served at once; the rest are told
+ * they are busy. A client that stops reading for [WRITE_TIMEOUT_MILLIS] loses its connection.
  */
 class ControlServer(
     private val socket: Path,
@@ -139,9 +147,13 @@ class ControlServer(
 
     private suspend fun serve(connection: SocketChannel, secret: String) {
         connection.use {
-            val output = ChannelOutput(connection)
+            val lines = LineReader(connection)
+            val answers = Channel<String>(Channel.UNLIMITED)
+            val output = ChannelOutput(connection, answers)
             // Nothing (or nothing in time, or more than the limit) is answered: only the limit gets a message.
-            when (val request = withTimeoutOrNull(requestTimeoutMillis) { readRequest(connection) } ?: Request.Closed) {
+            val request = withTimeoutOrNull(requestTimeoutMillis) { runInterruptible(Dispatchers.IO) { lines.next() } }
+                ?: Request.Closed
+            when (request) {
                 Request.Closed -> Unit
 
                 Request.TooLong -> {
@@ -149,12 +161,18 @@ class ControlServer(
                     output.finish(CliExit.FAILED)
                 }
 
-                is Request.Line -> answer(request.text, secret, output, connection)
+                is Request.Line -> answer(request.text, secret, output, lines, answers)
             }
         }
     }
 
-    private suspend fun answer(line: String, secret: String, output: ChannelOutput, connection: SocketChannel) {
+    private suspend fun answer(
+        line: String,
+        secret: String,
+        output: ChannelOutput,
+        lines: LineReader,
+        answers: Channel<String>,
+    ) {
         val words = line.split(' ')
         if (!sameText(words.first(), secret)) {
             output.err(NOT_ALLOWED)
@@ -168,61 +186,54 @@ class ControlServer(
             output.finish(CliExit.FAILED)
             return
         }
-        runCommand(arguments, output, connection)
-    }
-
-    /** Reads one line of at most [MAX_REQUEST_BYTES] bytes, without its line break. */
-    private suspend fun readRequest(connection: SocketChannel): Request = runInterruptible(Dispatchers.IO) {
-        val line = ByteArrayOutputStream()
-        val chunk = ByteBuffer.allocate(READ_CHUNK)
-        while (true) {
-            chunk.clear()
-            if (connection.read(chunk) < 0) return@runInterruptible Request.Closed
-            chunk.flip()
-            while (chunk.hasRemaining()) {
-                val byte = chunk.get()
-                if (byte == NEWLINE) {
-                    return@runInterruptible Request.Line(String(line.toByteArray(), UTF_8).trimEnd('\r'))
-                }
-                line.write(byte.toInt())
-                if (line.size() > MAX_REQUEST_BYTES) return@runInterruptible Request.TooLong
-            }
-        }
-        Request.Closed
+        runCommand(arguments, output, lines, answers)
     }
 
     /**
-     * Runs the command. If the client goes away first, the command is cancelled: the connection then reads its end
-     * of the end (the client closes it), which is when the watcher finishes.
+     * Runs the command. If the client goes away first, the command is cancelled. While it runs, the client sends only
+     * answers to questions (`A ...`); reading them ends when the client closes the connection.
      */
     // A failing command is reported to its client, not left to end the connection.
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun runCommand(arguments: List<String>, output: ChannelOutput, connection: SocketChannel) =
-        coroutineScope {
-            val work = launch(Dispatchers.IO) {
-                val code = try {
-                    handler.handle(arguments, output)
-                } catch (failure: CancellationException) {
-                    throw failure
-                } catch (failure: Exception) {
-                    Diagnostics.log(Area.APP, "Command failed: ${failure.javaClass.simpleName}")
-                    output.err("MediaSync could not do that: ${failure.message ?: failure.javaClass.simpleName}")
-                    CliExit.FAILED
-                }
-                output.finish(code)
+    private suspend fun runCommand(
+        arguments: List<String>,
+        output: ChannelOutput,
+        lines: LineReader,
+        answers: Channel<String>,
+    ) = coroutineScope {
+        val work = launch(Dispatchers.IO) {
+            val code = try {
+                handler.handle(arguments, output)
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (failure: Exception) {
+                Diagnostics.log(Area.APP, "Command failed: ${failure.javaClass.simpleName}")
+                output.err("MediaSync could not do that: ${failure.message ?: failure.javaClass.simpleName}")
+                CliExit.FAILED
             }
-            val watcher = launch(Dispatchers.IO) {
-                // The client sends nothing after its request: reading ends when the client closes the connection.
-                runCatching {
-                    runInterruptible {
-                        val scratch = ByteBuffer.allocate(1)
-                        while (connection.read(scratch) >= 0) scratch.clear()
-                    }
+            output.finish(code)
+        }
+        val watcher = launch(Dispatchers.IO) {
+            while (true) {
+                val next = runCatching { runInterruptible(Dispatchers.IO) { lines.next() } }.getOrNull()
+                if (next !is Request.Line) break
+                if (next.text.startsWith(ANSWER_TAG)) {
+                    answers.trySend(decodeAnswer(next.text.drop(ANSWER_TAG.length)))
                 }
-                work.cancel()
             }
-            work.join()
-            watcher.cancel()
+            answers.close()
+            work.cancel()
+        }
+        work.join()
+        watcher.cancel()
+    }
+
+    /** An answer's text, or "" when it is not valid URL encoding (it then counts as no answer). */
+    private fun decodeAnswer(text: String): String =
+        try {
+            URLDecoder.decode(text, UTF_8)
+        } catch (_: IllegalArgumentException) {
+            ""
         }
 
     private fun sameText(given: String, secret: String): Boolean =
@@ -232,20 +243,29 @@ class ControlServer(
     private suspend fun refuseBusy(connection: SocketChannel) {
         runCatching {
             connection.use {
-                val output = ChannelOutput(connection)
+                val output = ChannelOutput(connection, Channel(Channel.UNLIMITED))
                 output.err(BUSY)
                 output.finish(CliExit.FAILED)
             }
         }
     }
 
-    /** Writes each line as it is made, so a client follows a long command. A failed write ends the output. */
-    private class ChannelOutput(private val channel: SocketChannel) : ControlOutput {
+    /**
+     * Writes each line as it is made, so a client follows a long command. A failed write ends the output. A write that
+     * the client does not take within [WRITE_TIMEOUT_MILLIS] closes the connection: the command then ends with it.
+     */
+    private class ChannelOutput(private val channel: SocketChannel, private val answers: Channel<String>) :
+        ControlOutput {
         private var open = true
 
         override fun out(text: String) = send('O', text)
 
         override fun err(text: String) = send('E', text)
+
+        override suspend fun ask(prompt: String): String {
+            send('Q', prompt)
+            return answers.receiveCatching().getOrNull() ?: ""
+        }
 
         fun finish(code: Int) = synchronized(this) { write("$FINISH $code\n") }
 
@@ -255,16 +275,25 @@ class ControlServer(
 
         private fun write(line: String) {
             if (!open) return
+            val guard = WRITE_GUARD.schedule({ runCatching { channel.close() } }, WRITE_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
             try {
                 val buffer = ByteBuffer.wrap(line.toByteArray(UTF_8))
                 while (buffer.hasRemaining()) channel.write(buffer)
             } catch (_: IOException) {
                 open = false
+            } finally {
+                guard.cancel(false)
             }
         }
 
         private companion object {
             const val FINISH = 'X'
+            const val WRITE_TIMEOUT_MILLIS = 30_000L
+
+            /** Closes a connection whose client stops reading; one daemon thread for all of them. */
+            val WRITE_GUARD = Executors.newSingleThreadScheduledExecutor { task ->
+                Thread(task, "mediasync-write-guard").apply { isDaemon = true }
+            }
         }
     }
 
@@ -279,10 +308,46 @@ class ControlServer(
         const val BUSY = "Busy: MediaSync is answering other commands; try again"
         const val TOO_LONG = "Request too long"
         const val BAD_REQUEST = "Bad request"
+        const val ANSWER_TAG = "A "
     }
 }
 
-/** One request as the server reads it: a line, a line over the limit, or nothing (closed, or too slow). */
+/**
+ * Reads the lines of one connection, each at most [MAX_REQUEST_BYTES] bytes without its line break. Bytes read past a
+ * line's end are kept for the next line. Blocking: call it from an I/O thread.
+ */
+private class LineReader(private val channel: SocketChannel) {
+    private var pending = ByteArray(0)
+
+    fun next(): Request {
+        val line = ByteArrayOutputStream()
+        while (true) {
+            for (index in pending.indices) {
+                val byte = pending[index]
+                if (byte == NEWLINE) {
+                    pending = pending.copyOfRange(index + 1, pending.size)
+                    return Request.Line(String(line.toByteArray(), UTF_8).trimEnd('\r'))
+                }
+                line.write(byte.toInt())
+                if (line.size() > MAX_REQUEST_BYTES) {
+                    pending = ByteArray(0)
+                    return Request.TooLong
+                }
+            }
+            val chunk = ByteBuffer.allocate(READ_CHUNK)
+            if (channel.read(chunk) < 0) return Request.Closed
+            pending = chunk.array().copyOf(chunk.position())
+        }
+    }
+
+    private companion object {
+        const val MAX_REQUEST_BYTES = 64 * 1024
+        const val READ_CHUNK = 8 * 1024
+        const val NEWLINE = '\n'.code.toByte()
+    }
+}
+
+/** One line as the server reads it: a line, a line over the limit, or nothing (closed, or too slow). */
 private sealed interface Request {
     data class Line(val text: String) : Request
 

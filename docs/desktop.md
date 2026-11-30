@@ -136,19 +136,44 @@ The menu bar has these shortcuts (Control instead of Command on Windows and Linu
 One copy of MediaSync runs per data folder. Running `MediaSync` again (from the Start menu, the Dock, or a terminal) shows the window of the running copy instead of starting a second one. The command line talks to that copy, and it does not need the window.
 
 ```text
-mediasync                    Show the MediaSync window (starts MediaSync if it is not running)
-mediasync --background       Start MediaSync hidden in the tray, if it is not running
-mediasync status [--json]    What MediaSync is doing now
-mediasync sync-now           Sending computer: start a sync now
-mediasync pair <link>        Sending computer: confirm pairing with the link from a receiving computer
-mediasync quit               Quit MediaSync
-mediasync --help             The help
-mediasync --version          The version
+mediasync                         Show the MediaSync window (starts MediaSync if it is not running)
+mediasync --background            Start MediaSync hidden in the tray, if it is not running
+mediasync --headless              Start MediaSync without a window (servers, see below)
+mediasync status [--json]         What MediaSync is doing now
+mediasync config show             This computer's settings, in the words `config set` takes
+mediasync config set <key> <value>
+mediasync config source-folders list|add <path>|remove <path>
+mediasync pair --show [--yes]     Receiving computer: show the pairing code and wait for a phone
+mediasync pair <link> [--yes]     Sending computer: pair with the link from a receiving computer
+mediasync sync-now                Sending computer: start a sync now
+mediasync log [-n N] [--follow]   The last lines of the log (50 by default); --follow keeps printing
+mediasync test-file <size>|--remove|--result
+                                  Sending computer: a test file (10 means 10 MB; 5m, 1g, 100k), remove it, or its result
+mediasync quit                    Quit MediaSync
+mediasync --help                  The help
+mediasync --version               The version
 ```
 
 `status` prints the role, the tray's status line, the port a receiving computer listens on, the paired phones and the backup folder. `--json` prints the same facts on one line.
 
-Exit codes: 0 done; 1 the command failed or its arguments are wrong; 2 MediaSync is not running (`status`, `sync-now`); 3 MediaSync did not answer.
+**Settings from the terminal.** `config set` takes these keys (values are not case sensitive):
+
+| key | values | for |
+|---|---|---|
+| `role` | `sender`, `receiver` (once; changing it needs *Reset MediaSync* in the window) | any |
+| `backup-folder` | an existing folder, or `none` | receiver |
+| `schedule` | `daily@03:00`, `hours:2\|4\|6\|12@03:00`, `days:2\|3@03:00`, `weekly:MONDAY@03:00`, `charging`, `manual` | receiver |
+| `start-at-login` | `on`, `off` (installed copies only) | any |
+| `photo-details` | `keep-all`, `remove-location`, `remove-all` | sender |
+| `sending-order` | the window's sending orders in lower case, e.g. `automatic`, `newest-first` | sender |
+
+`config show` prints one `key: value` line per setting of the computer's role, and the folders a sending computer sends from; each line can be given back to `config set`. Settings go through the running copy when there is one. With no copy running, `config` runs by itself and holds the copy's lock while it works, so a copy cannot start in the middle of it.
+
+**Pairing from the terminal.** On a receiving computer, `mediasync pair --show` prints a QR code drawn in characters and the link, and waits for the phone (about five minutes). The phone scans the code (or its user pastes the link), and then the terminal asks `Allow "<phone>" to send photos to this computer? [y/N]`. `--yes` allows without asking; a plain Enter declines. Ctrl-C cancels. The QR code is drawn light on dark, which is what most terminals show clearly. On a sending computer, `mediasync pair <link> --yes` pairs from the terminal; without `--yes` the window asks, as before.
+
+`log --follow` and `test-file` talk to the running copy: they exit with 2 when none runs.
+
+Exit codes: 0 done; 1 the command failed or its arguments are wrong; 2 MediaSync is not running (`status`, `sync-now`, `pair --show`, `log`, `test-file`); 3 MediaSync did not answer.
 
 A command only talks to the running copy on the same user account: the command line reads a random token that only you can read, from the data folder. A call takes about a second, as the Java program starts.
 
@@ -166,6 +191,47 @@ A command only talks to the running copy on the same user account: the command l
 **Links**
 
 A `mediasync://pair?...` link (from a receiving computer's *Pair device* screen) opens MediaSync on the sending computer with the pairing confirmation. Nothing is paired until you confirm it in the window, even when the link came from a browser. `mediasync pair <link>` does the same. On macOS the link works once the app has been opened from its final place (the Info.plist registers the scheme then); on Windows and Linux MediaSync registers it for your user each time it starts.
+
+## Run without a window (Linux server, NAS)
+
+`mediasync --headless` runs the receiver (or a sender) with no window and no tray: no display is needed, the log goes to the standard output, and a signal (SIGTERM or Ctrl-C) finishes the running copy before it stops. The same data folder and the same command line apply. `MEDIASYNC_HEADLESS=1` in the environment does the same for a service. A headless copy keeps its identity in a protected file in the data folder (no keyring is needed), with owner-only permissions. Internet sync needs the desktop's WebRTC libraries; on a server without them, sync works over the local network.
+
+First-time setup, with the copy stopped (the command line runs the settings itself):
+
+```bash
+mediasync config set role receiver
+mediasync config set backup-folder /srv/photos
+mediasync --headless &        # or let systemd run it, below
+mediasync pair --show         # scan the code with the phone, then answer y
+mediasync status
+```
+
+A systemd user service (`~/.config/systemd/user/mediasync.service`):
+
+```ini
+[Unit]
+Description=MediaSync receiver
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/mediasync/bin/MediaSync --headless
+Restart=on-failure
+RestartSec=10
+# Stops cleanly on SIGTERM (the default); the app finishes the running copy first.
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target
+```
+
+```bash
+systemctl --user daemon-reload && systemctl --user enable --now mediasync
+loginctl enable-linger $USER      # keep it running without a login session
+journalctl --user -u mediasync -f
+```
+
+Open TCP 47420 and UDP 5353 in the server's firewall for phones on the local network. `mediasync quit` stops it until systemd starts it again (`Restart=on-failure` does not restart a deliberate quit).
 
 ## Where the data lives
 
