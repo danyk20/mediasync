@@ -323,6 +323,18 @@ interface DesktopModule {
         @Provides
         fun provideLauncher(): Launcher = Launcher { installedLauncher() }
 
+        /** How `mediasync://` links reach this app here (macOS: the Info.plist, see [UrlSchemeRegistration]). */
+        @Provides
+        @SingleIn(AppScope::class)
+        fun provideUrlScheme(paths: AppPaths): UrlSchemeRegistration = if (paths.isolated) {
+            NoUrlScheme
+        } else {
+            urlSchemeFor(
+                System.getProperty("os.name").orEmpty(),
+                Paths.get(System.getProperty("user.home").orEmpty()),
+            )
+        }
+
         @Provides
         fun provideFolderPicker(): FolderPicker = AwtFolderPicker()
 

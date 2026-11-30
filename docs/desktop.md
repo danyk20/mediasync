@@ -131,6 +131,42 @@ The menu bar has these shortcuts (Control instead of Command on Windows and Linu
 - Command+R syncs now (sending computer)
 - Command+1 to Command+7 open the sidebar items in order
 
+## Command line
+
+One copy of MediaSync runs per data folder. Running `MediaSync` again (from the Start menu, the Dock, or a terminal) shows the window of the running copy instead of starting a second one. The command line talks to that copy, and it does not need the window.
+
+```text
+mediasync                    Show the MediaSync window (starts MediaSync if it is not running)
+mediasync --background       Start MediaSync hidden in the tray, if it is not running
+mediasync status [--json]    What MediaSync is doing now
+mediasync sync-now           Sending computer: start a sync now
+mediasync pair <link>        Sending computer: confirm pairing with the link from a receiving computer
+mediasync quit               Quit MediaSync
+mediasync --help             The help
+mediasync --version          The version
+```
+
+`status` prints the role, the tray's status line, the port a receiving computer listens on, the paired phones and the backup folder. `--json` prints the same facts on one line.
+
+Exit codes: 0 done; 1 the command failed or its arguments are wrong; 2 MediaSync is not running (`status`, `sync-now`); 3 MediaSync did not answer.
+
+A command only talks to the running copy on the same user account: the command line reads a random token that only you can read, from the data folder. A call takes about a second, as the Java program starts.
+
+**Putting `mediasync` on your PATH**
+
+- **macOS:** the program is `/Applications/MediaSync.app/Contents/MacOS/MediaSync`. Make a wrapper script rather than a symbolic link:
+
+  ```bash
+  printf '#!/bin/sh\nexec "/Applications/MediaSync.app/Contents/MacOS/MediaSync" "$@"\n' | sudo tee /usr/local/bin/mediasync && sudo chmod +x /usr/local/bin/mediasync
+  ```
+
+- **Linux:** the program is `/opt/mediasync/bin/MediaSync`. `sudo ln -s /opt/mediasync/bin/MediaSync /usr/local/bin/mediasync` works; if in doubt, use the same wrapper script as on macOS with that path.
+- **Windows:** the installation has `mediasync.cmd` in `%LOCALAPPDATA%\MediaSync\app\resources`. The `.exe` has no console, so `mediasync.cmd` is the one that prints in a terminal. Add that folder to your user PATH in Settings → System → About → Advanced system settings → Environment Variables (`setx` cuts long PATH values, so avoid it).
+
+**Links**
+
+A `mediasync://pair?...` link (from a receiving computer's *Pair device* screen) opens MediaSync on the sending computer with the pairing confirmation. Nothing is paired until you confirm it in the window, even when the link came from a browser. `mediasync pair <link>` does the same. On macOS the link works once the app has been opened from its final place (the Info.plist registers the scheme then); on Windows and Linux MediaSync registers it for your user each time it starts.
+
 ## Where the data lives
 
 | System | Folder |
@@ -140,6 +176,8 @@ The menu bar has these shortcuts (Control instead of Command on Windows and Linu
 | Linux | `~/.local/share/mediasync` (or under `$XDG_DATA_HOME`) |
 
 It holds the identity (a certificate), the database, the settings, the folder for received files (`inbox`), the photos and videos dropped on the window and not sent yet (`dropped-files.txt`) and the log (`logs`). The log is the file to attach when you report a problem.
+
+The command line uses three files there: `control.lock` (held by the running copy; no need to delete it), `control.token` (the random token of the command line, readable by you only) and `control.sock` (the socket; in the temporary folder instead when the data folder path is too long for a socket). A crashed copy leaves nothing that blocks the next start.
 
 ## Uninstall
 

@@ -94,14 +94,14 @@ Terminal=false
 X-GNOME-Autostart-enabled=true
 """
 
-    /** The Desktop Entry spec's quoting: in double quotes, with `"`, `` ` ``, `$` and `\` escaped and `%` doubled. */
-    private fun quote(argument: String): String {
-        val escaped = argument.replace("\\", "\\\\").replace("\"", "\\\"").replace("`", "\\`").replace("$", "\\$")
-            .replace("%", "%%")
-        return "\"$escaped\""
-    }
-
     companion object {
+        /** The Desktop Entry spec's quoting: double quotes, with `"`, `` ` ``, `$` and `\` escaped, `%` doubled. */
+        internal fun quote(argument: String): String {
+            val escaped = argument.replace("\\", "\\\\").replace("\"", "\\\"").replace("`", "\\`").replace("$", "\\$")
+                .replace("%", "%%")
+            return "\"$escaped\""
+        }
+
         /** `$XDG_CONFIG_HOME`, or `~/.config` without it. */
         fun configHome(environment: Map<String, String>, home: Path): Path =
             environment["XDG_CONFIG_HOME"]?.takeIf { it.isNotBlank() }?.let { Paths.get(it) }

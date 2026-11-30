@@ -42,6 +42,15 @@ class AppPaths(val root: Path, val isolated: Boolean = false, val loopback: Bool
     /** Test files being received: written here while they're checked, then deleted; never in the inbox. */
     val testFiles: Path = root.resolve("test-files")
 
+    /** Held by the one running copy for this folder (see `InstanceLock`). */
+    val controlLock: Path = root.resolve("control.lock")
+
+    /** The random token every command line request must send; readable by this user only (see `ControlServer`). */
+    val controlToken: Path = root.resolve("control.token")
+
+    /** The socket the command line talks to: in this folder, or in the temporary folder for a long path. */
+    val controlSocket: Path get() = ControlPaths.socketFor(root)
+
     companion object {
         const val OVERRIDE = "MEDIASYNC_DATA_DIR"
         private const val FOLDER = "MediaSync"

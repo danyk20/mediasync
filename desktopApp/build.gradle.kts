@@ -38,6 +38,10 @@ compose.desktop {
             // What `suggestRuntimeModules` finds for the WebRTC library's Java side (M11 F1-B).
             modules("java.net.http")
 
+            // Files copied into the installed app's resources: `windows/mediasync.cmd` is the Windows command line
+            // (docs/desktop.md). Not checked on Windows from macOS: the Release workflow's dry run checks the layout.
+            appResourcesRootDir.set(project.layout.projectDirectory.dir("packaging/resources"))
+
             macOS {
                 bundleID = "io.github.danyk20.mediasync.desktop"
                 iconFile.set(project.file("packaging/icon.icns"))
@@ -51,6 +55,17 @@ compose.desktop {
                         <key>NSBonjourServices</key>
                         <array>
                             <string>_mediasync._tcp</string>
+                        </array>
+                        <key>CFBundleURLTypes</key>
+                        <array>
+                            <dict>
+                                <key>CFBundleURLName</key>
+                                <string>MediaSync pairing link</string>
+                                <key>CFBundleURLSchemes</key>
+                                <array>
+                                    <string>mediasync</string>
+                                </array>
+                            </dict>
                         </array>
                     """.trimIndent()
                 }
