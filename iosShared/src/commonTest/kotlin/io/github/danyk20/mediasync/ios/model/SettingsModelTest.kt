@@ -31,6 +31,12 @@ class SettingsModelTest {
         override suspend fun setSendingOrder(order: SendingOrder) {
             sendingOrder.value = order
         }
+
+        override val internetOverMobileData = MutableStateFlow(false)
+
+        override suspend fun setInternetOverMobileData(allowed: Boolean) {
+            internetOverMobileData.value = allowed
+        }
     }
 
     /** An in-memory store, as NSUserDefaults is on the phone. */
@@ -99,6 +105,19 @@ class SettingsModelTest {
         runCurrent()
         assertEquals(SendingOrder.OLDEST_FIRST, model.sendingOrder.value)
         assertEquals(SendingOrder.OLDEST_FIRST, sending.sendingOrder.value)
+    }
+
+    @Test
+    fun theMobileDataChoiceIsTheSharedSettingAndOffAtFirst() = runTest {
+        val sending = FakeSendingPreferences()
+        val model = settings(sending = sending)
+        runCurrent()
+        assertEquals(false, model.internetOverMobileData.value)
+
+        model.setInternetOverMobileData(true)
+        runCurrent()
+        assertEquals(true, model.internetOverMobileData.value)
+        assertEquals(true, sending.internetOverMobileData.value)
     }
 
     @Test

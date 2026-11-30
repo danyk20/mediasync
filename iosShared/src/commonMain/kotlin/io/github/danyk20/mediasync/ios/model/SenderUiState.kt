@@ -45,7 +45,14 @@ sealed interface Headline {
     data object Connecting : Headline
 
     /** A sync is moving files: [done] of [total] items, [bytesDone] of [bytesTotal] bytes. */
-    data class Sending(val done: Int, val total: Int, val bytesDone: Long, val bytesTotal: Long) : Headline
+    data class Sending(
+        val done: Int,
+        val total: Int,
+        val bytesDone: Long,
+        val bytesTotal: Long,
+        /** Over the internet, through the receiving phone's Worker, rather than the local network. */
+        val internet: Boolean = false,
+    ) : Headline
 
     /** The last sync ended with everything sent that could be, at [lastSyncMillis]. */
     data class Done(val lastSyncMillis: Long) : Headline
@@ -69,10 +76,12 @@ fun headlineOf(state: SenderUiState): Headline {
     val access = state.photoAccess
     val noAccess = access == PhotoAccess.DENIED || access == PhotoAccess.NOT_DETERMINED
     val wifiUsable = network.satisfied && network.onWifi && !network.constrained
+    // A sync over the internet runs on whatever network the phone has (mobile data included), so it is not waiting for Wi-Fi.
+    val overInternet = (state.sync as? ProducerState.Syncing)?.internet == true
     return when {
         state.receiverName == null -> Headline.NotPaired
         noAccess -> Headline.NeedsPhotos
-        !wifiUsable -> Headline.WaitingForWifi
+        !wifiUsable && !overInternet -> Headline.WaitingForWifi
         else -> syncHeadline(state)
     }
 }
@@ -81,7 +90,8 @@ fun headlineOf(state: SenderUiState): Headline {
 private fun syncHeadline(state: SenderUiState): Headline {
     val sync = state.sync
     // Local vals: the fields of the sync classes are in another module, so they cannot be smart cast.
-    val progress = (sync as? ProducerState.Syncing)?.progress
+    val syncing = sync as? ProducerState.Syncing
+    val progress = syncing?.progress
     val problem = state.record.problem
     val lastSync = state.record.lastSyncMillis
     return when {
@@ -90,6 +100,7 @@ private fun syncHeadline(state: SenderUiState): Headline {
             progress.itemsTotal,
             progress.bytesDone,
             progress.bytesTotal,
+            internet = syncing.internet,
         )
 
         sync is ProducerState.Syncing || sync is ProducerState.Connecting ||

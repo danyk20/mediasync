@@ -30,21 +30,28 @@ import okio.IOException
  * producers do (PLAN §8.5): the relayed bytes are reported to the Worker once a minute, and once more when the
  * connection closes.
  *
- * Allowed only on a Wi-Fi or wired network that isn't constrained (the same rule as the local network). Mobile data
- * comes later, with its setting.
+ * Allowed on a Wi-Fi or wired network that isn't constrained (the same rule as the local network), and on mobile data
+ * only when [mobileDataAllowed] says so (the shared "internet sync over mobile data" setting, off at first). A
+ * constrained path is refused either way.
  *
  * @param signer this phone's identity, which the bridge signs the Worker requests with.
  * @param scope runs the minute-by-minute reports; a connection's reports stop when it closes.
+ * @param mobileDataAllowed whether internet sync may also run over mobile data now.
  */
 class IosInternetLinks(
     private val network: NetworkMonitor,
     private val bridge: IosInternetBridge,
     private val signer: IosRequestSigner,
     private val scope: CoroutineScope,
+    private val mobileDataAllowed: () -> Boolean = { false },
     private val connectTimeoutMillis: Long = CONNECT_TIMEOUT_MILLIS,
     private val relayReportMillis: Long = RELAY_REPORT_MILLIS,
 ) : InternetLinks {
-    override fun allowed(): Boolean = network.syncAllowed()
+    override fun allowed(): Boolean {
+        if (network.syncAllowed()) return true
+        val state = network.state.value
+        return state.satisfied && state.onCellular && !state.constrained && mobileDataAllowed()
+    }
 
     override fun connect(consumer: DeviceId, worker: String, pairSecret: ByteString): PeerConnection {
         val consumerId = consumer.hex.decodeHex().toByteArray()

@@ -25,6 +25,11 @@ interface SendingPreferences {
     val sendingOrder: Flow<SendingOrder>
 
     suspend fun setSendingOrder(order: SendingOrder)
+
+    /** Whether internet sync may also use mobile data (the shared setting, off at first). */
+    val internetOverMobileData: Flow<Boolean>
+
+    suspend fun setInternetOverMobileData(allowed: Boolean)
 }
 
 /** The sync settings repository as the [SendingPreferences] the settings screen uses: the values the sync reads. */
@@ -36,6 +41,10 @@ class RepositorySendingPreferences(private val settings: SettingsRepository) : S
     override val sendingOrder: Flow<SendingOrder> = settings.sendingOrder
 
     override suspend fun setSendingOrder(order: SendingOrder) = settings.setSendingOrder(order)
+
+    override val internetOverMobileData: Flow<Boolean> = settings.internetOverMobileData
+
+    override suspend fun setInternetOverMobileData(allowed: Boolean) = settings.setInternetOverMobileData(allowed)
 }
 
 /**
@@ -84,6 +93,15 @@ class SettingsModel(
     /** Sends the user's choice of sending order. */
     fun setSendingOrder(order: SendingOrder) {
         scope.launch { sending.setSendingOrder(order) }
+    }
+
+    /** Whether internet sync may also use mobile data. */
+    val internetOverMobileData: StateFlow<Boolean> =
+        sending.internetOverMobileData.stateIn(scope, SharingStarted.Eagerly, false)
+
+    /** Turns internet sync over mobile data on or off. */
+    fun setInternetOverMobileData(allowed: Boolean) {
+        scope.launch { sending.setInternetOverMobileData(allowed) }
     }
 
     /** Names this iPhone as [text] says, trimmed; a blank name goes back to the default. */

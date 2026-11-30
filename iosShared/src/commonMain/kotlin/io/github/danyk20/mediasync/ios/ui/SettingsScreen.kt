@@ -55,6 +55,7 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
     val name by model.deviceName.collectAsState()
     val syncOn by model.syncOnOpen.collectAsState()
     val chargingOnly by model.backgroundOnlyWhileCharging.collectAsState()
+    val mobileData by model.internetOverMobileData.collectAsState()
     var copied by remember { mutableStateOf(false) }
     var confirmForget by remember { mutableStateOf(false) }
     ScreenScaffold(title = Strings.SETTINGS_TITLE, onBack = null, bottomBar = bottomBar) {
@@ -77,6 +78,12 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
                 body = Strings.BACKGROUND_CHARGING_BODY,
                 on = chargingOnly,
                 onChange = model::setBackgroundOnlyWhileCharging,
+            )
+            SwitchRow(
+                label = Strings.MOBILE_DATA_SYNC,
+                body = Strings.MOBILE_DATA_SYNC_BODY,
+                on = mobileData,
+                onChange = model::setInternetOverMobileData,
             )
             Section(Strings.ABOUT_SECTION) { LabeledRow(Strings.VERSION_ROW, model.appVersion) }
             DiagnosticsSection(
