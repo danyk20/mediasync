@@ -94,14 +94,14 @@ Terminal=false
 X-GNOME-Autostart-enabled=true
 """
 
-    /** The Desktop Entry spec's quoting: in double quotes, with `"`, `` ` ``, `$` and `\` escaped and `%` doubled. */
-    private fun quote(argument: String): String {
-        val escaped = argument.replace("\\", "\\\\").replace("\"", "\\\"").replace("`", "\\`").replace("$", "\\$")
-            .replace("%", "%%")
-        return "\"$escaped\""
-    }
-
     companion object {
+        /** The Desktop Entry spec's quoting: double quotes, with `"`, `` ` ``, `$` and `\` escaped, `%` doubled. */
+        internal fun quote(argument: String): String {
+            val escaped = argument.replace("\\", "\\\\").replace("\"", "\\\"").replace("`", "\\`").replace("$", "\\$")
+                .replace("%", "%%")
+            return "\"$escaped\""
+        }
+
         /** `$XDG_CONFIG_HOME`, or `~/.config` without it. */
         fun configHome(environment: Map<String, String>, home: Path): Path =
             environment["XDG_CONFIG_HOME"]?.takeIf { it.isNotBlank() }?.let { Paths.get(it) }
@@ -109,36 +109,19 @@ X-GNOME-Autostart-enabled=true
     }
 }
 
-/** What running `reg` gave: its exit code and what it printed. */
-data class RegistryResult(val exitCode: Int, val output: String)
-
-/** Runs `reg` with [arguments]; a fake in tests, so they never touch the real registry. */
-fun interface RegistryRunner {
-    fun run(arguments: List<String>): RegistryResult
-}
-
-/** The real `reg.exe`. */
-class RegExe : RegistryRunner {
-    override fun run(arguments: List<String>): RegistryResult {
-        val process = ProcessBuilder(listOf("reg") + arguments).redirectErrorStream(true).start()
-        val output = process.inputStream.bufferedReader().use { it.readText() }
-        return RegistryResult(process.waitFor(), output)
-    }
-}
-
-/** Windows: the value `MediaSync` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, set through `reg`. */
-class WindowsLoginItem(private val registry: RegistryRunner = RegExe()) : LoginItem {
-    override fun isEnabled() = registry.run(listOf("query", KEY, "/v", VALUE)).exitCode == 0
+/**
+ * Windows: the value `MediaSync` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. The value is the command
+ * line Windows runs at login: the program and its arguments, each in quotes.
+ */
+class WindowsLoginItem(private val registry: WindowsRegistry = Advapi32Registry()) : LoginItem {
+    override fun isEnabled() = registry.hasValue(KEY, VALUE)
 
     override fun enable(command: List<String>) {
-        val line = command.joinToString(" ") { "\"$it\"" }
-        val result = registry.run(listOf("add", KEY, "/v", VALUE, "/t", "REG_SZ", "/d", line, "/f"))
-        check(result.exitCode == 0) { "reg add failed: ${result.output.trim()}" }
+        registry.setString(KEY, VALUE, command.joinToString(" ") { "\"$it\"" })
     }
 
     override fun disable() {
-        // Exit code 1 when there is no such value: nothing to remove.
-        registry.run(listOf("delete", KEY, "/v", VALUE, "/f"))
+        registry.deleteValue(KEY, VALUE)
     }
 
     companion object {
@@ -152,7 +135,7 @@ fun loginItemFor(
     os: String,
     home: Path,
     environment: Map<String, String> = System.getenv(),
-    registry: RegistryRunner = RegExe(),
+    registry: WindowsRegistry = Advapi32Registry(),
 ): LoginItem {
     val name = os.lowercase()
     return when {

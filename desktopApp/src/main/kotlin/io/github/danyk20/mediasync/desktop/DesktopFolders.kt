@@ -56,6 +56,14 @@ class DesktopFolders(
         settings.setSourceSelection(SourceSelection.of(chosen + path))
     }
 
+    /** Takes [folder] off the list and off the chosen folders; its files are not sent from then on. */
+    suspend fun remove(folder: Path) {
+        val path = FolderMediaLibrary.folderPath(folder)
+        store.edit { preferences -> preferences[ListedKey] = preferences[ListedKey].orEmpty() - path }
+        val chosen = settings.sourceSelection.first().chosenFolders()
+        settings.setSourceSelection(SourceSelection.of(chosen - path))
+    }
+
     private fun SourceSelection.chosenFolders(): Set<String> = if (preset == null) folders else emptySet()
 
     companion object {

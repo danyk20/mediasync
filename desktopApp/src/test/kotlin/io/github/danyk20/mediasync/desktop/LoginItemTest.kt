@@ -4,7 +4,6 @@
  */
 package io.github.danyk20.mediasync.desktop
 
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -91,76 +90,26 @@ class LoginItemTest {
     }
 
     @Test
-    fun `Windows adds, finds and deletes the Run value through reg`() {
-        val registry = FakeRegistry()
+    fun `Windows writes the Run value as the command line, then finds and deletes it`() {
+        val registry = FakeWindowsRegistry()
         val item = WindowsLoginItem(registry)
         item.isEnabled() shouldBe false
 
         item.enable(listOf("C:\\Program Files\\MediaSync\\MediaSync.exe", BACKGROUND_ARGUMENT))
 
         item.isEnabled() shouldBe true
-        registry.values[WindowsLoginItem.VALUE] shouldBe
+        registry.values[WindowsLoginItem.KEY to WindowsLoginItem.VALUE] shouldBe
             "\"C:\\Program Files\\MediaSync\\MediaSync.exe\" \"--background\""
-        registry.calls.first { it[0] == "add" } shouldBe listOf(
-            "add",
-            "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
-            "/v",
-            "MediaSync",
-            "/t",
-            "REG_SZ",
-            "/d",
-            "\"C:\\Program Files\\MediaSync\\MediaSync.exe\" \"--background\"",
-            "/f",
-        )
         item.disable()
         item.isEnabled() shouldBe false
-        item.disable() // No value left: reg says so, and that is fine.
-    }
-
-    @Test
-    fun `Windows reports a reg add that failed`() {
-        val item = WindowsLoginItem { RegistryResult(1, "ERROR: Access is denied.") }
-
-        shouldThrow<IllegalStateException> { item.enable(command) }.message shouldContain "Access is denied"
+        item.disable() // No value left: nothing to remove, and that is fine.
     }
 
     @Test
     fun `the operating system picks the login item`() {
         loginItemFor("Mac OS X", home).shouldBeInstanceOf<MacLoginItem>()
-        loginItemFor("Windows 11", home, registry = FakeRegistry()).shouldBeInstanceOf<WindowsLoginItem>()
+        loginItemFor("Windows 11", home, registry = FakeWindowsRegistry()).shouldBeInstanceOf<WindowsLoginItem>()
         loginItemFor("Linux", home, emptyMap()).shouldBeInstanceOf<XdgLoginItem>()
         loginItemFor("Plan 9", home) shouldBe NoLoginItem
-    }
-
-    /** A registry that keeps the values `reg add` sets under the Run key, in memory. */
-    class FakeRegistry : RegistryRunner {
-        val values = mutableMapOf<String, String>()
-        val calls = mutableListOf<List<String>>()
-
-        override fun run(arguments: List<String>): RegistryResult {
-            calls += arguments
-            val name = arguments[arguments.indexOf("/v") + 1]
-            return when (arguments[0]) {
-                "add" -> {
-                    values[name] = arguments[arguments.indexOf("/d") + 1]
-                    RegistryResult(0, "The operation completed successfully.")
-                }
-
-                "query" -> if (name in
-                    values
-                ) {
-                    RegistryResult(0, "    $name    REG_SZ    ${values[name]}")
-                } else {
-                    missing()
-                }
-
-                "delete" -> if (values.remove(name) != null) RegistryResult(0, "") else missing()
-
-                else -> error("unexpected reg ${arguments[0]}")
-            }
-        }
-
-        private fun missing() =
-            RegistryResult(1, "ERROR: The system was unable to find the specified registry key or value.")
     }
 }
