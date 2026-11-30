@@ -438,6 +438,13 @@ jobs:
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen --version
           xcrun simctl list devices available | head -n 20
+      # Booting a simulator takes 2-3 minutes: do it while Kotlin compiles, not after the build.
+      - name: Start booting a simulator
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "SMOKE_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
       - name: Test the shared UI on the iOS Simulator
         run: scripts/gradlew-retrying.sh :iosShared:iosSimulatorArm64Test
       # Gradle's result files are the proof: a skipped test (or none at all) fails the job, as it does for the `ios` job.
@@ -465,9 +472,8 @@ jobs:
           set -euo pipefail
           bundle=io.github.danyk20.mediasync.ios
           app=build/ios/Build/Products/Debug-iphonesimulator/MediaSync.app
-          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          udid="$SMOKE_UDID"
           echo "Simulator: $udid"
-          xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$app"
           xcrun simctl launch "$udid" "$bundle"
