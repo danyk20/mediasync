@@ -211,6 +211,8 @@ class FolderBackupServiceTest {
 
         eventually("B copied into the second folder") { Files.isRegularFile(second.resolve("2025/05/B.jpg")) }
         eventually("B's inbox file to go") { !Files.exists(secondInbox) }
+        // The inbox file goes first and the receipt is marked verified just after it: wait for both receipts.
+        eventually("B verified in the second folder") { receipts(BackupState.VERIFIED).size == 2 }
         Files.exists(first.resolve("2025/05/A.jpg")) shouldBe true
         Files.exists(firstInbox) shouldBe false
         val verified = receipts(BackupState.VERIFIED).map { it.remoteId }
