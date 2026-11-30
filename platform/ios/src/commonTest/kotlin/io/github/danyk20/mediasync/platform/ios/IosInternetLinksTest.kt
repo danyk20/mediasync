@@ -26,6 +26,11 @@ class IosInternetLinksTest {
     private val secret = ByteArray(32) { it.toByte() }.toByteString()
     private val worker = "https://rendezvous.example.com"
     private val signer = FakeRequestSigner()
+
+    private companion object {
+        /** A fixed clock for the background-deadline tests, in epoch milliseconds. */
+        const val NOW = 1_000_000L
+    }
     private val wifi = FakeNetworkMonitor(
         NetworkState(satisfied = true, onWifi = true, onCellular = false, expensive = false, constrained = false),
     )
@@ -80,6 +85,36 @@ class IosInternetLinksTest {
         assertFalse(allowed(wiredUnconstrained.copy(onWifi = false, onCellular = true, expensive = true)))
         assertFalse(allowed(wiredUnconstrained.copy(constrained = true)))
         assertFalse(allowed(FakeNetworkMonitor.OFFLINE))
+    }
+
+    @Test
+    fun aBackgroundRunPassesOnlyTheTimeLeftLessAMargin() = runTest {
+        val (local, _) = fakeChannelPair()
+        val bridge = FakeInternetBridge(local)
+        val links = IosInternetLinks(wifi, bridge, signer, backgroundScope, nowMillis = { NOW })
+        BackgroundDeadline.begin(endsAtMillis = NOW + 20_000)
+        try {
+            links.connect(consumer, worker, secret)
+        } finally {
+            BackgroundDeadline.end()
+        }
+
+        assertEquals(20_000L - BackgroundDeadline.MARGIN_MILLIS, bridge.lastTimeoutMillis)
+    }
+
+    @Test
+    fun aBackgroundRunThatIsOverStillAsksOnceForAShortWait() = runTest {
+        val (local, _) = fakeChannelPair()
+        val bridge = FakeInternetBridge(local)
+        val links = IosInternetLinks(wifi, bridge, signer, backgroundScope, nowMillis = { NOW })
+        BackgroundDeadline.begin(endsAtMillis = NOW - 1_000)
+        try {
+            links.connect(consumer, worker, secret)
+        } finally {
+            BackgroundDeadline.end()
+        }
+
+        assertEquals(BackgroundDeadline.MIN_TIMEOUT_MILLIS, bridge.lastTimeoutMillis)
     }
 
     @Test

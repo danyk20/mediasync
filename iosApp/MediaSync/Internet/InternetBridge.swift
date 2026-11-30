@@ -47,6 +47,10 @@ final class InternetBridge: NSObject, IosInternetBridge {
     ) -> IosMessageChannel? {
         let consumer = consumerId.toData()
         let secret = pairSecret.toData()
+        // The whole connection, including the mailbox and wake-up waits, ends by this deadline: a background run passes
+        // less time than a foreground one (BackgroundDeadline.kt), and nothing here may wait past it.
+        let deadline = Date(timeIntervalSinceNow: Double(timeoutMillis) / 1000)
+        func left() -> TimeInterval { max(0, deadline.timeIntervalSinceNow) }
         do {
             let signer = currentSigner(requestSigner)
             let pair = pairId(consumer: consumer, producer: signer.deviceId)
@@ -65,7 +69,7 @@ final class InternetBridge: NSObject, IosInternetBridge {
             )
             mailbox.open()
 
-            guard let peerOnline = mailbox.awaitReady(timeout: Self.readyTimeout) else {
+            guard let peerOnline = mailbox.awaitReady(timeout: min(Self.readyTimeout, left())) else {
                 mailbox.close()
                 log("The rendezvous Worker didn't open the mailbox")
                 return nil
@@ -79,7 +83,7 @@ final class InternetBridge: NSObject, IosInternetBridge {
                     return nil
                 }
                 log("The receiving phone isn't online; woke it")
-                guard mailbox.awaitPeer(timeout: Self.wakeTimeout) else {
+                guard mailbox.awaitPeer(timeout: min(Self.wakeTimeout, left())) else {
                     mailbox.close()
                     log("The receiving phone didn't come online in time")
                     return nil
@@ -102,7 +106,7 @@ final class InternetBridge: NSObject, IosInternetBridge {
                 attempt.apply(signal)
             }
             attempt.start(servers: ice.servers)
-            guard attempt.awaitOpen(timeout: Double(timeoutMillis) / 1000) else {
+            guard attempt.awaitOpen(timeout: left()) else {
                 attempt.giveUp()
                 mailbox.close()
                 log("The internet connection didn't open")

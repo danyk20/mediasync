@@ -14,6 +14,7 @@ import io.github.danyk20.mediasync.transport.channel.ChannelPeerConnection
 import io.github.danyk20.mediasync.transport.channel.ChannelStream
 import io.github.danyk20.mediasync.transport.channel.MessageChannel
 import kotlin.random.Random
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -46,6 +47,7 @@ class IosInternetLinks(
     private val mobileDataAllowed: () -> Boolean = { false },
     private val connectTimeoutMillis: Long = CONNECT_TIMEOUT_MILLIS,
     private val relayReportMillis: Long = RELAY_REPORT_MILLIS,
+    private val nowMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : InternetLinks {
     override fun allowed(): Boolean {
         if (network.syncAllowed()) return true
@@ -55,7 +57,8 @@ class IosInternetLinks(
 
     override fun connect(consumer: DeviceId, worker: String, pairSecret: ByteString): PeerConnection {
         val consumerId = consumer.hex.decodeHex().toByteArray()
-        val channel = bridge.connect(worker, consumerId, pairSecret.toByteArray(), signer, connectTimeoutMillis)
+        val timeout = BackgroundDeadline.connectTimeoutMillis(connectTimeoutMillis, nowMillis())
+        val channel = bridge.connect(worker, consumerId, pairSecret.toByteArray(), signer, timeout)
             ?: throw IOException("No way to the receiving device")
         val wrapper = ChannelBridge(channel)
         val stream = ChannelStream(wrapper)
