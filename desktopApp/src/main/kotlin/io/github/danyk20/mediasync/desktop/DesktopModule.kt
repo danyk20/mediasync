@@ -46,6 +46,7 @@ import io.github.danyk20.mediasync.platform.desktop.FolderMediaLibrary
 import io.github.danyk20.mediasync.platform.desktop.FolderMediaSource
 import io.github.danyk20.mediasync.platform.desktop.KeyringSecretStore
 import io.github.danyk20.mediasync.platform.desktop.SecretStore
+import io.github.danyk20.mediasync.platform.desktop.WindowsDirectLinks
 import io.github.danyk20.mediasync.sync.android.AddressProvider
 import io.github.danyk20.mediasync.sync.android.Connectivity
 import io.github.danyk20.mediasync.sync.android.ConsumerReceiver
@@ -76,6 +77,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toOkioPath
+
+/**
+ * The direct links Turbo transfer can use on the computer's [os] (its `os.name`). Windows joins a phone's Wi-Fi Direct
+ * group with `netsh` (docs/PLAN.md §8.3); macOS and Linux have none yet.
+ */
+internal fun directLinksFor(os: String): DirectLinks = when {
+    os.startsWith("Windows", ignoreCase = true) -> WindowsDirectLinks(log = { println("MediaSync: $it") })
+    else -> DirectLinks.None
+}
 
 /** Lives as long as the app: sync work outlives individual screens. */
 @Qualifier
@@ -357,6 +367,11 @@ interface DesktopModule {
         @SingleIn(AppScope::class)
         fun provideInternetLinks(identity: IdentityProvider): InternetLinks = DesktopInternetLinks(identity)
 
+        /** Turbo's direct links, for the operating system this computer runs: see [directLinksFor]. */
+        @Provides
+        @SingleIn(AppScope::class)
+        fun provideDirectLinks(): DirectLinks = directLinksFor(System.getProperty("os.name").orEmpty())
+
         @Provides
         @SingleIn(AppScope::class)
         fun provideConnectivity(
@@ -364,7 +379,8 @@ interface DesktopModule {
             sockets: LanSockets,
             discovery: ServiceDiscovery,
             internet: InternetLinks,
-        ): Connectivity = Connectivity(addresses, sockets, discovery, DirectLinks.None, internet)
+            directLinks: DirectLinks,
+        ): Connectivity = Connectivity(addresses, sockets, discovery, directLinks, internet)
 
         @Provides
         fun provideLinkScreen(): LinkScreen = LinkScreen.None

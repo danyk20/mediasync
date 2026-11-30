@@ -241,9 +241,12 @@ class ProducerSync(
         }
     }
 
-    /** Starts sending to the paired consumer, unless a sync is already running; either way, as the user asked. */
-    fun syncNow() {
-        launchSync(pauseWhen = { false }, turbo = false, manual = true)
+    /**
+     * Starts sending to the paired consumer, unless a sync is already running; either way, as the user asked. With
+     * [turbo], over a direct link if one can be set up, else over Wi-Fi (docs/PLAN.md §8.3).
+     */
+    fun syncNow(turbo: Boolean = false) {
+        launchSync(pauseWhen = { false }, turbo = turbo, manual = true)
     }
 
     /** Whether this phone can use Turbo transfer (docs/PLAN.md §8.3) now. */

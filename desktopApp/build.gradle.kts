@@ -119,6 +119,7 @@ dependencies {
 
     testImplementation(libs.compose.multiplatform.ui.test)
     testImplementation(projects.transport.rendezvousTesting) // the Worker that internet sync tests fake
+    testImplementation(libs.mockk) // stands in for ProducerSync, which is final, in the Turbo sender test
 }
 
 // The receiving side of the iPhone end-to-end test (scripts/ios-e2e.sh; E2eReceiver.kt in the test sources):

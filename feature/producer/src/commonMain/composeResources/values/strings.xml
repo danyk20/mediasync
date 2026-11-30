@@ -125,6 +125,7 @@
     <!-- "4.3 GB waiting: try Turbo transfer" -->
     <string name="producer_turbo_suggestion_title">%1$s waiting: try Turbo transfer</string>
     <string name="producer_turbo_body">Sends straight to %1$s over a direct Wi-Fi link, without the router. Faster for big backlogs. Keep the two phones close together.</string>
+    <string name="producer_turbo_computer_wifi">Your computer leaves its Wi-Fi during Turbo. Ethernet is unaffected.</string>
     <string name="producer_turbo_start">Start Turbo</string>
     <string name="producer_turbo_battery_low">The battery is low: plug this phone in, as Turbo uses more power.</string>
     <string name="producer_turbo_location_off">Turn on location first: before Android 13, direct Wi-Fi links need it. MediaSync doesn't use your location.</string>

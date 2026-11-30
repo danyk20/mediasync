@@ -174,6 +174,7 @@ import io.github.danyk20.mediasync.feature.producer.generated.resources.producer
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_test_file_title
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_turbo_battery_low
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_turbo_body
+import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_turbo_computer_wifi
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_turbo_declined
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_turbo_location_off
 import io.github.danyk20.mediasync.feature.producer.generated.resources.producer_turbo_location_settings
@@ -922,6 +923,7 @@ private fun TurboCard(
     if (!idle || waiting == null || state.turbo == TurboAvailability.UNSUPPORTED) return
     val body = buildList {
         add(stringResource(Res.string.producer_turbo_body, consumer))
+        if (LocalIsComputer.current) add(stringResource(Res.string.producer_turbo_computer_wifi))
         if (state.turboBatteryLow) add(stringResource(Res.string.producer_turbo_battery_low))
         if (state.turbo == TurboAvailability.LOCATION_OFF) add(stringResource(Res.string.producer_turbo_location_off))
         if (state.turboDeclined) add(stringResource(Res.string.producer_turbo_declined))
