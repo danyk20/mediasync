@@ -34,6 +34,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.IOException
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -95,7 +96,9 @@ class InternetSyncTest {
     })
     private val cloudflare = CloudflareSignIn(oauth)
     private val saved = SavedStateHandle()
-    private val viewModel by lazy { InternetSyncViewModel(settings, receiver, internet, cloudflare, saved) }
+    private val viewModel by lazy {
+        InternetSyncViewModel(settings, receiver, internet, cloudflare, SignInListener.None, saved)
+    }
     private val events = mutableListOf<String>()
 
     @Test
@@ -218,6 +221,85 @@ class InternetSyncTest {
     }
 
     @Test
+    fun aListenerAnswerSignsInWithoutComingBack() = runBlocking<Unit> {
+        val listener = FakeListener()
+        val listened = viewModelWith(listener)
+        val page = listened.signIn()!!
+
+        listened.returned() // Focus coming back to the window doesn't answer for a listening sign-in.
+        listened.uiState.value?.setup shouldBe CloudflareSetup.SigningIn
+        listener.redirect shouldBe REDIRECT
+
+        listener.answer("$REDIRECT?code=code-1&state=${stateOf(page)}")
+
+        withTimeout(WAIT) { listened.uiState.first { it?.setup is CloudflareSetup.Finished } }?.setup shouldBe
+            CloudflareSetup.Finished(deployment, signedIn = true)
+        listener.stopped shouldBe true
+        coVerify { workerSetup.deploy("cf-oauth-token", any()) }
+    }
+
+    @Test
+    fun aListenerThatGivesUpCancelsTheSignIn() {
+        val listener = FakeListener()
+        val listened = viewModelWith(listener)
+        listened.signIn()
+
+        listener.answer(null)
+
+        listened.uiState.value?.setup shouldBe
+            CloudflareSetup.Finished(SetupResult.Failed(SetupFailure.SIGN_IN_CANCELLED))
+        listener.stopped shouldBe true
+        coVerify(exactly = 0) { workerSetup.deploy(any(), any()) }
+    }
+
+    @Test
+    fun cancellingStopsTheListener() {
+        val listener = FakeListener()
+        val listened = viewModelWith(listener)
+        listened.signIn()
+
+        listened.cancelSignIn()
+
+        listener.stopped shouldBe true
+        listened.uiState.value?.setup shouldBe
+            CloudflareSetup.Finished(SetupResult.Failed(SetupFailure.SIGN_IN_CANCELLED))
+    }
+
+    @Test
+    fun aListenerThatCannotListenSaysWhy() {
+        val listener = FakeListener().apply { failure = IOException("Port 53682 is in use") }
+        val listened = viewModelWith(listener)
+
+        listened.signIn() shouldBe null
+
+        listened.uiState.value?.setup shouldBe CloudflareSetup.Finished(
+            SetupResult.Failed(SetupFailure.SIGN_IN_REFUSED, "Port 53682 is in use"),
+        )
+    }
+
+    private fun viewModelWith(listener: SignInListener) =
+        InternetSyncViewModel(settings, receiver, internet, cloudflare, listener, SavedStateHandle())
+
+    /** A listener that keeps the answer it was given, for the test to deliver. */
+    private class FakeListener : SignInListener {
+        var redirect: String? = null
+        var stopped = false
+        var failure: IOException? = null
+        private var onAnswer: ((String?) -> Unit)? = null
+
+        override fun listen(redirectUri: String, onAnswer: (String?) -> Unit): (() -> Unit)? {
+            failure?.let { throw it }
+            redirect = redirectUri
+            this.onAnswer = onAnswer
+            return { stopped = true }
+        }
+
+        fun answer(link: String?) {
+            onAnswer?.invoke(link)
+        }
+    }
+
+    @Test
     fun deniedAccessCancelsTheSignIn() = runBlocking<Unit> {
         val page = viewModel.signIn()!!
 
@@ -260,7 +342,7 @@ class InternetSyncTest {
         // Android ends the app; the screen comes back with what it saved.
         val restored = SavedStateHandle(saved.keys().associateWith { saved.get<String>(it) })
         val restarted = CloudflareSignIn(oauth)
-        val again = InternetSyncViewModel(settings, receiver, internet, restarted, restored)
+        val again = InternetSyncViewModel(settings, receiver, internet, restarted, SignInListener.None, restored)
         again.uiState.value?.setup shouldBe CloudflareSetup.SigningIn
 
         restarted.receive("$REDIRECT?code=code-1&state=${stateOf(page)}")
@@ -289,7 +371,8 @@ class InternetSyncTest {
 
     @Test
     fun aBuildWithoutTheOAuthClientTakesATokenOnly() {
-        val tokenOnly = InternetSyncViewModel(settings, receiver, internet, CloudflareSignIn(null), saved)
+        val tokenOnly =
+            InternetSyncViewModel(settings, receiver, internet, CloudflareSignIn(null), SignInListener.None, saved)
 
         tokenOnly.uiState.value?.signIn shouldBe false
         tokenOnly.signIn() shouldBe null

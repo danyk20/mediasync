@@ -35,6 +35,7 @@ import io.github.danyk20.mediasync.core.media.MediaLibrary
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.core.model.SyncSchedule
 import io.github.danyk20.mediasync.feature.consumer.CloudflareOAuthClient
+import io.github.danyk20.mediasync.feature.consumer.SignInListener
 import io.github.danyk20.mediasync.platform.desktop.DesktopDeviceConditions
 import io.github.danyk20.mediasync.platform.desktop.DesktopIdentityProvider
 import io.github.danyk20.mediasync.platform.desktop.DesktopInternetLinks
@@ -154,7 +155,14 @@ interface DesktopModule {
 
         /** No sign-in with Cloudflare on a computer yet: an empty client turns it off. */
         @Provides
-        fun provideCloudflareOAuthClient(): CloudflareOAuthClient = CloudflareOAuthClient("", "")
+        fun provideCloudflareOAuthClient(): CloudflareOAuthClient {
+            // The desktop's redirect is the loopback address; without a client ID in the build, sign-in stays off.
+            val clientId = DesktopBuildConfig.CLOUDFLARE_OAUTH_CLIENT_ID
+            return CloudflareOAuthClient(clientId, if (clientId.isEmpty()) "" else LoopbackRedirectServer.REDIRECT_URI)
+        }
+
+        @Provides
+        fun provideSignInListener(): SignInListener = LoopbackSignInListener()
 
         /** The folders the user chose; the isolated copies (tests, checks) offer no default folders. */
         @Provides
@@ -257,6 +265,7 @@ interface DesktopModule {
             recorder: DesktopSyncRecorder,
             conditions: DeviceConditions,
             sync: ProducerSync,
+            drops: DropSender,
             clock: Clock,
         ): SenderScheduler = SenderScheduler(
             consumerSchedule = peers.observeConsumer().map { consumer ->
@@ -267,7 +276,8 @@ interface DesktopModule {
             lastHandledMillis = recorder::handledMillis,
             saveHandledMillis = recorder::markHandled,
             conditions = conditions,
-            sync = { pauseWhen -> sync.syncAndWait(pauseWhen = pauseWhen) },
+            // Every scheduled sync also retries the dropped files that failed to send before.
+            sync = { pauseWhen -> sync.syncAndWait(pauseWhen = pauseWhen).also { drops.sendQueued() } },
             clock = clock,
             log = ::logStartProblem,
         )

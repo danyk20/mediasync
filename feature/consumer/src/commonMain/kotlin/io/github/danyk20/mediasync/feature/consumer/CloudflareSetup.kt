@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.danyk20.mediasync.core.designsystem.icon.MediaSyncIcons
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.Res
+import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_cloudflare_cancel_sign_in
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_cloudflare_done
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_cloudflare_done_no_relay
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_cloudflare_done_no_relay_sign_in
@@ -99,6 +100,7 @@ class InternetSyncActions(
     val turnOff: () -> Unit = {},
     val setUp: (token: String) -> Unit = {},
     val signIn: () -> Unit = {},
+    val cancelSignIn: () -> Unit = {},
     val openTokenPage: () -> Unit = {},
     val dismissSetup: () -> Unit = {},
 )
@@ -117,7 +119,7 @@ internal fun CloudflareSetupCard(setup: CloudflareSetup, signIn: Boolean, action
                 modifier = Modifier.semantics { heading() },
             )
             when (setup) {
-                CloudflareSetup.SigningIn -> SigningIn()
+                CloudflareSetup.SigningIn -> SigningIn(actions.cancelSignIn)
                 is CloudflareSetup.Running -> Progress(setup.step)
                 is CloudflareSetup.Finished -> Outcome(setup, actions.dismissSetup)
                 else -> if (signIn) SignInSteps(actions) else TokenSteps(actions)
@@ -173,9 +175,12 @@ private fun TokenSteps(actions: InternetSyncActions) {
 }
 
 @Composable
-private fun SigningIn() {
+private fun SigningIn(onCancel: () -> Unit) {
     Text(stringResource(Res.string.consumer_cloudflare_progress_sign_in), style = MaterialTheme.typography.bodyLarge)
     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(Res.string.consumer_cloudflare_cancel_sign_in))
+    }
 }
 
 @Composable

@@ -95,6 +95,13 @@ public client without a secret (`CloudflareOAuth` in `transport/rendezvous`). Th
 deployment as a pasted token, once, and is kept nowhere; no refresh token is asked for. A build without the two
 settings in step 5 hides the button and works as before.
 
+The desktop app signs in with the same client. Its browser comes back to a fixed loopback address, so the client's
+redirect URIs must also list **`http://127.0.0.1:53682/callback`** (in addition to the App Link). The desktop build
+reads the same `CLOUDFLARE_OAUTH_CLIENT_ID` (a Gradle property or environment variable; the release workflow passes the
+repository variable to the desktop installers too). The redirect is exact: if Cloudflare rejects the loopback address
+or port 53682 is busy on the computer, the desktop app says so, and the pasted token still works. Test it with a
+private client before making the client public, as above.
+
 The app asks for these scopes (`CloudflareOAuth.SCOPES`, names from `GET /client/v4/oauth/scopes`):
 
 | Scope | For | On the client |
@@ -110,7 +117,8 @@ The app asks for these scopes (`CloudflareOAuth.SCOPES`, names from `GET /client
    - name `MediaSync`, a logo, and the client URL `https://mediasync.example` (on the domain you verify);
    - a mobile/public client: authorization code with PKCE, token endpoint auth method `none`, no refresh tokens;
    - the scopes above, with `calls.write` optional;
-   - the redirect URI `https://mediasync.example/oauth/cloudflare`.
+   - the redirect URI `https://mediasync.example/oauth/cloudflare`, and for desktop sign-in also
+     `http://127.0.0.1:53682/callback` (see the note below).
 
    Note the client ID. The endpoints the app uses are `https://dash.cloudflare.com/oauth2/auth` and
    `https://dash.cloudflare.com/oauth2/token` (developers.cloudflare.com, *Integrate your OAuth client*).

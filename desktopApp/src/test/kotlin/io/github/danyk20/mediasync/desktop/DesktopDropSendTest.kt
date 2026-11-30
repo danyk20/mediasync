@@ -112,7 +112,11 @@ class DesktopDropSendTest {
 
             sender.dropSender.drop(listOf(directory.resolve("dropped"))) shouldBe
                 DropResult.Queued(added = 2, alreadyQueued = 0, ignored = 0)
-            awaitTrue { receivedCount(receiver) == 2 && queued(sender).isEmpty() }
+            // A round that fails leaves the queue for a later send: each wait starts one again when none is going.
+            awaitTrue {
+                if (!sender.dropSender.isSending()) sender.dropSender.sendQueued()
+                receivedCount(receiver) == 2 && queued(sender).isEmpty()
+            }
             val inbox = inboxFiles(receiver)
             inbox.values.toSet() shouldBe setOf(a.readBytes().toList(), b.readBytes().toList())
 
@@ -161,8 +165,49 @@ class DesktopDropSendTest {
         withTimeout(TIMEOUT_MILLIS) { receiver.receiver.state.first { it.listening } }
 
         restarted.dropSender.sendQueued() // What the sending part does when it starts.
-        awaitTrue { receivedCount(receiver) == 1 && queued(restarted).isEmpty() }
+        awaitTrue {
+            if (!restarted.dropSender.isSending()) restarted.dropSender.sendQueued()
+            receivedCount(receiver) == 1 && queued(restarted).isEmpty()
+        }
         inboxFiles(receiver).values.toSet() shouldBe setOf(kept.readBytes().toList())
+    }
+
+    @Test
+    fun `a file that failed to send is sent by the next Sync now, with no new drop or restart`() = runBlocking<Unit> {
+        val sender = graphs.create(directory.resolve("sender"), loopback = true)
+        val receiver = graphs.create(directory.resolve("receiver"), loopback = true)
+        pair(sender, receiver)
+        receiver.receiver.release("test") // Off: the first round fails and the file stays queued.
+        val kept = photo("kept/a.jpg", fill = 7)
+        sender.dropSender.drop(listOf(kept))
+        awaitTrue { !sender.dropSender.isSending() }
+        queued(sender) shouldBe listOf(kept.toAbsolutePath().normalize())
+
+        receiver.receiver.hold("test")
+        withTimeout(TIMEOUT_MILLIS) { receiver.receiver.state.first { it.listening } }
+        // What Sync now does: the sync, then the drop queue is retried.
+        sender.producerSync.syncNow(turbo = false)
+        sender.dropSender.sendQueued()
+        awaitTrue { receivedCount(receiver) == 1 && queued(sender).isEmpty() }
+        inboxFiles(receiver).values.toSet() shouldBe setOf(kept.readBytes().toList())
+    }
+
+    @Test
+    fun `a receiver that stays unreachable ends each run, so retries do not loop`() = runBlocking<Unit> {
+        val sender = graphs.create(directory.resolve("sender"), loopback = true)
+        val receiver = graphs.create(directory.resolve("receiver"), loopback = true)
+        pair(sender, receiver)
+        receiver.receiver.release("test")
+        val kept = photo("kept/a.jpg", fill = 8)
+        sender.dropSender.drop(listOf(kept))
+        awaitTrue { !sender.dropSender.isSending() }
+
+        repeat(3) {
+            sender.dropSender.sendQueued() // Each sync retries it once, and the run ends when the round fails.
+            awaitTrue { !sender.dropSender.isSending() }
+        }
+        queued(sender) shouldBe listOf(kept.toAbsolutePath().normalize())
+        receivedCount(receiver) shouldBe 0
     }
 
     @Test

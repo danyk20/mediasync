@@ -88,6 +88,7 @@ import io.github.danyk20.mediasync.sync.android.SetupFailure
 import io.github.danyk20.mediasync.sync.android.SetupResult
 import io.github.danyk20.mediasync.sync.android.SetupStep
 import io.github.danyk20.mediasync.transport.rendezvous.CloudflareOAuth
+import java.io.IOException
 import java.net.URI
 import java.net.URISyntaxException
 import java.text.NumberFormat
@@ -131,6 +132,8 @@ class InternetSyncViewModel(
     private val receiver: ConsumerReceiver,
     private val workerSetup: InternetSetup,
     private val cloudflare: CloudflareSignIn,
+    /** Where the browser's answer comes back to on this platform: the desktop listens on loopback, Android doesn't. */
+    private val listener: SignInListener,
     /** Keeps a sign-in under way while the browser is open, even if Android ends the app meanwhile. */
     @Assisted private val saved: SavedStateHandle,
 ) : ViewModel() {
@@ -144,6 +147,8 @@ class InternetSyncViewModel(
         fun create(saved: SavedStateHandle): InternetSyncViewModel
     }
 
+    /** Stops the listener for the browser's answer, while a sign-in waits for it on a platform that has one. */
+    private var listening: (() -> Unit)? = null
     private val relay = MutableStateFlow<RelayUsage?>(null)
     private val setup = MutableStateFlow(
         when {
@@ -199,7 +204,15 @@ class InternetSyncViewModel(
     fun signIn(): String? {
         if (!canSignIn || busy()) return null
         val pending = cloudflare.begin() ?: return null
+        val redirect = cloudflare.redirectUri ?: return null
         cloudflare.take() // An earlier answer isn't this sign-in's.
+        stopListening()
+        listening = try {
+            listener.listen(redirect) { link -> viewModelScope.launch { answered(link) } }
+        } catch (e: IOException) {
+            setup.value = CloudflareSetup.Finished(SetupResult.Failed(SetupFailure.SIGN_IN_REFUSED, e.message))
+            return null
+        }
         saved[VERIFIER] = pending.verifier
         saved[STATE] = pending.state
         setup.value = CloudflareSetup.SigningIn
@@ -207,10 +220,36 @@ class InternetSyncViewModel(
     }
 
     /**
+     * The user cancelled the sign-in (or it timed out, or the browser couldn't open): nothing is set up. Nothing
+     * happens once the browser's answer is being turned into a token.
+     */
+    fun cancelSignIn() {
+        stopListening()
+        if (pending() == null) return
+        saved.remove<String>(VERIFIER)
+        saved.remove<String>(STATE)
+        cloudflare.take()
+        setup.value = CloudflareSetup.Finished(SetupResult.Failed(SetupFailure.SIGN_IN_CANCELLED))
+    }
+
+    /** The listener got the browser's answer at [link]; `null` when it gave up waiting. */
+    private fun answered(link: String?) {
+        if (link == null) {
+            cancelSignIn()
+            return
+        }
+        stopListening()
+        cloudflare.receive(link)
+        returned()
+    }
+
+    /**
      * Back on the screen: with a sign-in under way, the browser's answer is turned into a token to deploy with. Back
-     * without one, the sign-in was cancelled.
+     * without one, the sign-in was cancelled. A listening platform (the desktop) gets its answer from the listener, so
+     * coming back to the window changes nothing.
      */
     fun returned() {
+        if (listening != null) return
         val redirect = cloudflare.take()
         val pending = pending() ?: return
         saved.remove<String>(VERIFIER)
@@ -242,6 +281,14 @@ class InternetSyncViewModel(
         CloudflareSetup.Unavailable, CloudflareSetup.SigningIn, is CloudflareSetup.Running -> true
         CloudflareSetup.Ready, is CloudflareSetup.Finished -> false
     }
+
+    /** Stops waiting for the browser's answer, if a listener is waiting for it. */
+    private fun stopListening() {
+        listening?.invoke()
+        listening = null
+    }
+
+    override fun onCleared() = stopListening()
 
     private fun pending(): CloudflareOAuth.Pending? {
         val verifier = saved.get<String>(VERIFIER) ?: return null
@@ -298,7 +345,7 @@ fun InternetSyncRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val links = LocalUriHandler.current
     // No browser: nothing to sign in with.
-    val openBrowser = rememberSignInBrowser(onUnavailable = viewModel::returned)
+    val openBrowser = rememberSignInBrowser(onUnavailable = viewModel::cancelSignIn)
     // Back from the browser, or from anywhere else: a sign-in under way gets its answer.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.returned() }
     InternetSyncScreen(
@@ -308,6 +355,7 @@ fun InternetSyncRoute(
             turnOff = viewModel::turnOff,
             setUp = viewModel::setUp,
             signIn = { viewModel.signIn()?.let(openBrowser) },
+            cancelSignIn = viewModel::cancelSignIn,
             openTokenPage = { links.openUri(viewModel.tokenUrl) },
             dismissSetup = viewModel::dismissSetup,
         ),

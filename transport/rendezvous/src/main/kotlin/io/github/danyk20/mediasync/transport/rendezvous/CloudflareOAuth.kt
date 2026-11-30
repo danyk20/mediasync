@@ -28,7 +28,7 @@ class SignInException(val error: String?, message: String) : IOException(message
  */
 class CloudflareOAuth(
     private val clientId: String,
-    private val redirectUri: String,
+    val redirectUri: String,
     private val http: HttpTransport = UrlConnectionTransport(),
     private val authorizeEndpoint: URI = URI(AUTHORIZE_URL),
     private val tokenEndpoint: URI = URI(TOKEN_URL),

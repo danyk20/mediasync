@@ -172,6 +172,8 @@ jobs:
             tasks: :desktopApp:packageDeb :desktopApp:packageRpm
     env:
       TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+      # The same public client ID as the Android build (infra/rendezvous/README.md). Not a secret.
+      CLOUDFLARE_OAUTH_CLIENT_ID: ${{ vars.CLOUDFLARE_OAUTH_CLIENT_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

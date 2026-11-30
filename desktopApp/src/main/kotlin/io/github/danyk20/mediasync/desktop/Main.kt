@@ -208,7 +208,10 @@ private fun ApplicationScope.MediaSyncApp(
             status = status,
             sends = sends,
             notices = notices,
-            onSyncNow = { graph.producerSync.syncNow(turbo = false) },
+            onSyncNow = {
+                graph.producerSync.syncNow(turbo = false)
+                graph.dropSender.sendQueued()
+            },
             onShow = { visible = true },
             onQuit = quit,
         )
@@ -263,7 +266,14 @@ private fun FrameWindowScope.AppWindowContent(
 ) {
     val menu = remember { DesktopMenuState() }
     LaunchedEffect(Unit) { window.minimumSize = Dimension(MIN_WIDTH, MIN_HEIGHT) }
-    DesktopMenuBar(menu, onSyncNow = { graph.producerSync.syncNow(turbo = false) }, onQuit = onQuit)
+    DesktopMenuBar(
+        menu,
+        onSyncNow = {
+            graph.producerSync.syncNow(turbo = false)
+            graph.dropSender.sendQueued()
+        },
+        onQuit = onQuit,
+    )
     DesktopRoot(
         graph,
         waitingForKeychain = waitingForKeychain,
