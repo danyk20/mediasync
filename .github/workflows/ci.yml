@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       android: ${{ steps.filter.outputs.android }}
+      heavy: ${{ steps.filter.outputs.heavy }}
       desktop: ${{ steps.filter.outputs.desktop }}
       ios: ${{ steps.filter.outputs.ios }}
       ios_app: ${{ steps.filter.outputs.ios_app }}
@@ -37,7 +38,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then
-            { echo "android=true"; echo "desktop=true"; echo "ios=true"; echo "ios_app=true"; } >> "$GITHUB_OUTPUT"
+            { echo "android=true"; echo "heavy=true"; echo "desktop=true"; echo "ios=true"; echo "ios_app=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # The desktop installer is built only when what goes into it changes: the app, its platform code, the build.
@@ -53,6 +54,12 @@ jobs:
           echo "Changes outside docs and the Worker:"
           echo "${others:-none}"
           if [ -n "$others" ]; then echo "android=true"; else echo "android=false"; fi >> "$GITHUB_OUTPUT"
+          # The device tests are heavy (emulators): they are skipped only for a release PR, which changes the version and
+          # the changelog alone (release-please). Its diff is the only thing that could change them, and it is not app code.
+          # A failed diff stops the step (no pipefail-hidden empty list), so the filter never skips by mistake.
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          heavy=$(echo "$changed" | grep -vxE 'version\.txt|CHANGELOG\.md|\.release-please-manifest\.json' || true)
+          if [ -n "$heavy" ]; then echo "heavy=true"; else echo "heavy=false"; fi >> "$GITHUB_OUTPUT"
 
   static-checks:
     name: Static checks
@@ -622,8 +629,9 @@ jobs:
   instrumented-tests:
     name: Instrumented tests (API ${{ matrix.api }}, part ${{ matrix.part }} of 2)
     needs: changes
-    # Skipped only on an explicit "docs or Worker only": if the filter failed, everything runs.
-    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
+    # Skipped on an explicit "docs or Worker only" and on a release PR (version, changelog, manifest only): if the filter
+    # failed, everything runs.
+    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' && needs.changes.outputs.heavy != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
