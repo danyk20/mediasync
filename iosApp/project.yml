@@ -83,3 +83,26 @@ targets:
           fi
           ./gradlew :iosShared:embedAndSignAppleFrameworkForXcode
 
+  # Unit tests of the Swift side of internet sync (M11 F4). They need no app host: the protocol files are compiled here too.
+  MediaSyncTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - MediaSyncTests
+      - path: MediaSync/Internet
+        excludes:
+          - WebRtcLink.swift
+          - InternetBridge.swift
+      # The golden vectors of the Worker protocol, shared with the Kotlin tests: one copy, referenced here.
+      - path: ../transport/rendezvous/src/test/resources/golden
+        type: folder
+        buildPhase: resources
+
+schemes:
+  MediaSync:
+    build:
+      targets:
+        MediaSync: all
+    test:
+      targets:
+        - MediaSyncTests
