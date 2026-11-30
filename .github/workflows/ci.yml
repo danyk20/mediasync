@@ -301,7 +301,7 @@ jobs:
 
   # Kotlin/Native for iPhones (docs/PLAN.md §15, M10): the modules with iOS targets compile for a device and run
   # their tests on the iOS Simulator. Apple's compilers only run on a Mac. The first run downloads Kotlin/Native
-  # (about 1.6 GB): it is not cached, because an entry that size would push the Gradle caches out of the 10 GB budget.
+  # (about 1.6 GB) and is cached per Kotlin version, see the "Kotlin/Native" steps below.
   # Not a required check: a skipped job counts as passed, and branch protection is unchanged by this job.
   # If the default Xcode on macos-latest stops matching Kotlin, pin it with maxim-lobanov/setup-xcode as a step
   # before the build (look up the current SHA; do not guess). Not active.
@@ -319,6 +319,21 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Kotlin version
+        id: kotlin
+        run: echo "version=$(sed -nE 's/^kotlin = "([^"]+)".*/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
+      # ~/.konan holds the Kotlin/Native toolchain (~1.4 GB) and its static caches, which the first link of a run
+      # otherwise builds for 5-7 minutes. Restored everywhere; written only by main, so pull requests do not each
+      # store their own copy (the repository's cache budget is 10 GB). A catalog change still restores the last
+      # entry for the same Kotlin version (restore-keys): only the stale user caches are rebuilt.
+      - name: Restore the Kotlin/Native toolchain and caches
+        id: konan
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: |
+            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-
       - name: Xcode and simulators
         run: |
           xcodebuild -version
@@ -364,6 +379,12 @@ jobs:
             exit 1
           fi
           cat "$runtime_result"
+      - name: Keep the Kotlin/Native toolchain and caches
+        if: ${{ success() && github.ref == 'refs/heads/main' && steps.konan.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -390,11 +411,21 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       # The Kotlin/Native toolchain is about 1.6 GB: kept per Kotlin version, it is not downloaded again each run.
-      - name: Cache the Kotlin/Native toolchain
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Kotlin version
+        id: kotlin
+        run: echo "version=$(sed -nE 's/^kotlin = "([^"]+)".*/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
+      # ~/.konan holds the Kotlin/Native toolchain (~1.4 GB) and its static caches, which the first link of a run
+      # otherwise builds for 5-7 minutes. Restored everywhere; written only by main, so pull requests do not each
+      # store their own copy (the repository's cache budget is 10 GB). A catalog change still restores the last
+      # entry for the same Kotlin version (restore-keys): only the stale user caches are rebuilt.
+      - name: Restore the Kotlin/Native toolchain and caches
+        id: konan
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: |
+            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-
       - name: Xcode, XcodeGen and simulators
         run: |
           xcodebuild -version
@@ -438,6 +469,12 @@ jobs:
             echo "::error::The app is not running 10 s after launch"
             exit 1
           fi
+      - name: Keep the Kotlin/Native toolchain and caches
+        if: ${{ success() && github.ref == 'refs/heads/main' && steps.konan.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Stop the simulators
         if: always()
         run: xcrun simctl shutdown all || true
@@ -466,11 +503,17 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - name: Cache the Kotlin/Native toolchain
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Read-only: the entry is the one the `ios-app` job saves on main.
+      - name: Kotlin version
+        id: kotlin
+        run: echo "version=$(sed -nE 's/^kotlin = "([^"]+)".*/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
+      - name: Restore the Kotlin/Native toolchain and caches
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: |
+            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-
       - name: XcodeGen
         run: command -v xcodegen >/dev/null || brew install xcodegen
       - name: Send three photos from the app on a simulator to a receiving computer
