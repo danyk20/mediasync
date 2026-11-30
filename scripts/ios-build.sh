@@ -22,4 +22,5 @@ esac
 xcodebuild -project iosApp/MediaSync.xcodeproj -scheme MediaSync \
   -configuration "${CONFIGURATION:-Debug}" -sdk "$sdk" -destination "$destination" \
   ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+  MEDIASYNC_PREBUILT_FRAMEWORK="${MEDIASYNC_PREBUILT_FRAMEWORK:-0}" \
   -derivedDataPath build/ios build

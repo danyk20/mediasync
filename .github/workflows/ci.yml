@@ -444,8 +444,21 @@ jobs:
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen --version
           xcrun simctl list devices available | head -n 20
-      - name: Test the shared UI on the iOS Simulator
-        run: scripts/gradlew-retrying.sh :iosShared:iosSimulatorArm64Test
+      # One Gradle call: the tests and the framework the app links share one configuration and one daemon. The next step
+      # (Xcode) then skips its own Gradle run (MEDIASYNC_PREBUILT_FRAMEWORK, see iosApp/project.yml).
+      - name: Test the shared UI and build its framework
+        # The Xcode variables are what the framework task needs to find its output (the same paths xcodebuild uses below).
+        env:
+          CONFIGURATION: Debug
+          SDK_NAME: iphonesimulator
+          PLATFORM_NAME: iphonesimulator
+          ARCHS: arm64
+          BUILT_PRODUCTS_DIR: ${{ github.workspace }}/build/ios/Build/Products/Debug-iphonesimulator
+          TARGET_BUILD_DIR: ${{ github.workspace }}/build/ios/Build/Products/Debug-iphonesimulator
+          CONFIGURATION_BUILD_DIR: ${{ github.workspace }}/build/ios/Build/Products/Debug-iphonesimulator
+          UNLOCALIZED_RESOURCES_FOLDER_PATH: MediaSync.app
+          FRAMEWORKS_FOLDER_PATH: MediaSync.app/Frameworks
+        run: scripts/gradlew-retrying.sh :iosShared:iosSimulatorArm64Test :iosShared:assembleDebugAppleFrameworkForXcodeIosSimulatorArm64
       # Gradle's result files are the proof: a skipped test (or none at all) fails the job, as it does for the `ios` job.
       - name: The shared UI tests ran, none skipped
         run: |
@@ -464,7 +477,13 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         run: scripts/gradlew-retrying.sh :iosShared:compileKotlinIosArm64
       - name: Build the app for the iOS Simulator
+        env:
+          MEDIASYNC_PREBUILT_FRAMEWORK: "1"
         run: scripts/ios-build.sh simulator
+      # Diagnostic only (never a gate): shows how many Gradle daemons the job ran.
+      - name: Gradle daemons
+        if: always()
+        run: ./gradlew --status || true
       # The app must start and stay up: install it on a simulator, launch it, and check its process 10 s later.
       - name: Install and launch the app on a simulator
         run: |
