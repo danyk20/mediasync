@@ -365,8 +365,9 @@ private fun TurboScreenNotice(ask: Boolean, onAllow: () -> Unit, onDismiss: () -
  */
 @Composable
 private fun TurboReceiveRow(state: ConsumerHomeUiState, onStart: () -> Unit) {
-    val offered = state.producers.isNotEmpty() && state.transfer == null && !state.directLinkOpen &&
-        !state.askTurbo && state.turbo != TurboAvailability.UNSUPPORTED
+    // A computer never opens a Turbo group (WifiGroupLinks answers UNSUPPORTED there), so it offers none.
+    val offered = !LocalIsComputer.current && state.producers.isNotEmpty() && state.transfer == null &&
+        !state.directLinkOpen && !state.askTurbo && state.turbo != TurboAvailability.UNSUPPORTED
     if (!offered) return
     val locationOff = state.turbo == TurboAvailability.LOCATION_OFF
     // The row, not the card, takes the tap: the list item groups its text, so the card had none to read out.
