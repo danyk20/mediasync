@@ -284,15 +284,20 @@ jobs:
           libx11-6 libxext6 libxfixes3 libxdamage1 libxtst6 libxrandr2 libxcomposite1 libgbm1 libdrm2 libglib2.0-0t64
       - name: Tests (the native library loads, the loopback connects)
         run: scripts/gradlew-retrying.sh :transport:webrtc-desktop:test
+      # Two computers in one run: a photo sent through a Worker over WebRTC, as the app does it.
+      - name: Tests (internet sync between two computers)
+        run: scripts/gradlew-retrying.sh :desktopApp:test --tests '*DesktopInternetSendReceiveTest*'
       # A test that never ran, or was skipped, is not a pass.
       - name: Every test ran
         run: |
-          files=(transport/webrtc-desktop/build/test-results/test/*.xml)
-          if [ ! -e "${files[0]}" ]; then echo "::error::No test results"; exit 1; fi
-          if grep -h "<testsuite " "${files[@]}" | grep -v 'skipped="0"'; then
-            echo "::error::A test in transport:webrtc-desktop was skipped"
-            exit 1
-          fi
+          for dir in transport/webrtc-desktop desktopApp; do
+            files=($dir/build/test-results/test/*.xml)
+            if [ ! -e "${files[0]}" ]; then echo "::error::No test results in $dir"; exit 1; fi
+            if grep -h "<testsuite " "${files[@]}" | grep -v 'skipped="0"'; then
+              echo "::error::A test in $dir was skipped"
+              exit 1
+            fi
+          done
 
   # Kotlin/Native for iPhones (docs/PLAN.md §15, M10): the modules with iOS targets compile for a device and run
   # their tests on the iOS Simulator. Apple's compilers only run on a Mac. The first run downloads Kotlin/Native
