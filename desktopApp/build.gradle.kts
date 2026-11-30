@@ -69,6 +69,9 @@ compose.desktop {
                 packageName = "mediasync"
                 debMaintainer = "The MediaSync Authors"
                 rpmLicenseType = "Apache-2.0"
+                // Internet sync (webrtc-java) needs libX11, libXext, libXfixes, libXdamage, libXtst, libXrandr,
+                // libXcomposite, libgbm and libdrm. They are not declared as package dependencies: without them
+                // the app and LAN sync run, and only internet sync is off (WebRtcNative.available is false).
             }
         }
     }

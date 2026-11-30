@@ -82,7 +82,9 @@ class DesktopWebRtcLinks : PeerLinks {
     }
 
     private fun requireNative() {
-        if (!WebRtcNative.available) throw IOException("WebRTC isn't available on this computer")
+        if (!WebRtcNative.available) {
+            throw IOException("WebRTC isn't available on this computer: ${WebRtcNative.failure}", WebRtcNative.failure)
+        }
     }
 
     /** One attempt to connect, until its data channel opens or it gives up. */

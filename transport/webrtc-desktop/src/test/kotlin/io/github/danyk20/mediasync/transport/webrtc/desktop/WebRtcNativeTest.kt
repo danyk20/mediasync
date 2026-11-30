@@ -12,6 +12,7 @@ class WebRtcNativeTest {
     // The native library loads on every OS the CI runs on: this is the check that the classifier is right.
     @Test
     fun theNativeLibraryLoadsOnThisComputer() {
-        WebRtcNative.available shouldBe true
+        // The failure is the message: on Linux it names the system library that is missing.
+        WebRtcNative.failure?.toString() shouldBe null
     }
 }

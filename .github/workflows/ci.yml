@@ -95,6 +95,11 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      # webrtc-java's Linux library links against X11 and Mesa libraries that a headless runner lacks.
+      - name: Install WebRTC's system libraries
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          libx11-6 libxext6 libxfixes3 libxdamage1 libxtst6 libxrandr2 libxcomposite1 libgbm1 libdrm2 libglib2.0-0t64
       # Robolectric fetches Android itself (about 200 MB) from Maven Central while the tests run, outside Gradle and
       # its cache. Kept here per Robolectric version, it isn't fetched again each run, and a dropped connection can't
       # fail the tests, as it once did ("Connection reset").
@@ -271,6 +276,12 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      # webrtc-java's Linux library links against X11 and Mesa libraries that a headless runner lacks.
+      - name: Install WebRTC's system libraries
+        if: runner.os == 'Linux'
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          libx11-6 libxext6 libxfixes3 libxdamage1 libxtst6 libxrandr2 libxcomposite1 libgbm1 libdrm2 libglib2.0-0t64
       - name: Tests (the native library loads, the loopback connects)
         run: scripts/gradlew-retrying.sh :transport:webrtc-desktop:test
       # A test that never ran, or was skipped, is not a pass.
