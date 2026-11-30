@@ -110,7 +110,9 @@ private fun startApp(paths: AppPaths, arguments: Array<String>, start: Launch.St
 /** The command line's socket of this copy. When it cannot be opened the app runs without it, and says so. */
 private fun startCommandLine(paths: AppPaths, handler: ControlHandler, scope: CoroutineScope): ControlServer {
     val server = ControlServer(paths.controlSocket, paths.controlToken, handler, scope)
-    runCatching { server.start() }.onFailure { logStartProblem("The command line is off: ${it.message}") }
+    runCatching { server.start() }.onFailure {
+        logStartProblem("Terminal commands (mediasync status, pair, quit) are unavailable: ${it.message}")
+    }
     return server
 }
 

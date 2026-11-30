@@ -66,7 +66,7 @@ class LaunchDecision(
     companion object {
         /** The message when nothing answers and nothing can start. */
         const val NOT_RUNNING = "MediaSync isn't running"
-        const val STARTING_NO_ANSWER = "MediaSync is starting but does not answer"
+        const val STARTING_NO_ANSWER = "MediaSync is running but doesn't answer commands; see the diagnostic log"
         private const val CHECK_MILLIS = 200L
         private const val STARTING_CHECKS = 3
         private const val START_WAIT_CHECKS = 25

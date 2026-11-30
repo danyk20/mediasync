@@ -20,7 +20,15 @@ import java.nio.file.Path
 /** The command line's end: finds the running copy through its socket and token. Never builds the graph. */
 class ControlClient(private val socket: Path, private val tokenFile: Path) {
     /** A session with the running copy, or `null` when nobody answers (no socket, a stale one, no readable token). */
-    fun connect(): ControlSession? {
+    fun connect(): ControlSession? = if (trustedFolder()) connectTrusted() else null
+
+    /** The token is only sent to a socket in a folder that is this user's (see [ControlFolder]). */
+    private fun trustedFolder(): Boolean {
+        val folder = socket.parent
+        return folder == tokenFile.parent || ControlFolder.isPrivate(folder, tokenFile.parent)
+    }
+
+    private fun connectTrusted(): ControlSession? {
         val token = readToken() ?: return null
         val channel = openOrNull() ?: return null
         return ControlSession(channel, token)

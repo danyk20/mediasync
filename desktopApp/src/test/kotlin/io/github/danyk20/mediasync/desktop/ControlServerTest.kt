@@ -7,7 +7,14 @@ package io.github.danyk20.mediasync.desktop
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.StandardProtocolFamily
+import java.net.UnixDomainSocketAddress
+import java.nio.ByteBuffer
+import java.nio.channels.Channels
 import java.nio.channels.SocketChannel
+import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -151,6 +158,62 @@ class ControlServerTest {
         }
         closedByServer.await(WAIT_SECONDS, TimeUnit.SECONDS) shouldBe true
         channel.close()
+    }
+
+    @Test
+    fun `a request line over the limit is refused and the server keeps serving`() {
+        val ran = AtomicBoolean(false)
+        server { _, output ->
+            ran.set(true)
+            output.out("ok")
+            0
+        }
+        // A megabyte with no line break: the server stops reading at its limit and closes the connection.
+        rawExchange(ByteArray(1024 * 1024) { 'a'.code.toByte() })
+        ran.get() shouldBe false
+
+        val out = mutableListOf<String>()
+        val session = connect()
+        session.run(emptyList(), out::add, {}) shouldBe 0
+        session.close()
+        out shouldBe listOf("ok")
+    }
+
+    @Test
+    fun `arguments that are not valid URL encoding get a bad request answer`() {
+        server { _, _ -> 0 }
+        val secret = Files.readString(token).trim()
+        rawExchange("$secret %zz\n".toByteArray(UTF_8)) shouldBe listOf("E Bad request", "X 1")
+    }
+
+    @Test
+    fun `a socket folder that is a symbolic link is refused, and no token is written`() {
+        val real = Files.createDirectory(folder.resolve("real"))
+        val other = Files.createTempDirectory(Paths.get("/tmp"), "mscl-data")
+        try {
+            val link = Files.createSymbolicLink(folder.resolve("link"), real)
+            val linkedSocket = link.resolve("control.sock")
+            val failure = runCatching {
+                ControlServer(linkedSocket, other.resolve("control.token"), ControlHandler { _, _ -> 0 }, scope).start()
+            }.exceptionOrNull()
+            (failure is IllegalStateException) shouldBe true
+            Files.exists(other.resolve("control.token")) shouldBe false
+        } finally {
+            other.toFile().deleteRecursively()
+        }
+    }
+
+    /** Sends [payload] on a raw connection and returns the lines the server answers with, then closes. */
+    private fun rawExchange(payload: ByteArray): List<String> {
+        val channel = SocketChannel.open(StandardProtocolFamily.UNIX)
+        return try {
+            channel.connect(UnixDomainSocketAddress.of(socket))
+            // The server may close its end before the whole payload is written: that is the refusal itself.
+            runCatching { channel.write(ByteBuffer.wrap(payload)) }
+            BufferedReader(InputStreamReader(Channels.newInputStream(channel), UTF_8)).readLines()
+        } finally {
+            channel.close()
+        }
     }
 
     @Test

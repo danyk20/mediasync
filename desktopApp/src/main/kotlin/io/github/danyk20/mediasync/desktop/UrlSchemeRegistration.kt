@@ -25,18 +25,12 @@ object NoUrlScheme : UrlSchemeRegistration {
 }
 
 /** Windows: `HKCU\Software\Classes\mediasync`, set through `reg` (no administrator rights needed). */
-class WindowsUrlScheme(private val registry: RegistryRunner = RegExe()) : UrlSchemeRegistration {
+class WindowsUrlScheme(private val registry: WindowsRegistry = Advapi32Registry()) : UrlSchemeRegistration {
     override fun register(launcher: Path) {
-        // The launcher starts with the link as its only argument: `"<launcher>" "%1"`.
-        val command = "\"$launcher\" \"%1\""
-        listOf(
-            listOf("add", ROOT, "/ve", "/d", "URL:MediaSync Pairing", "/f"),
-            listOf("add", ROOT, "/v", "URL Protocol", "/t", "REG_SZ", "/d", "", "/f"),
-            listOf("add", "$ROOT\\shell\\open\\command", "/ve", "/d", command, "/f"),
-        ).forEach { arguments ->
-            val result = registry.run(arguments)
-            check(result.exitCode == 0) { "reg add failed: ${result.output.trim()}" }
-        }
+        // The launcher starts with the link as its only argument: `"<launcher>" "%1"`, written as the value itself.
+        registry.setString(ROOT, "", "URL:MediaSync Pairing")
+        registry.setString(ROOT, "URL Protocol", "")
+        registry.setString("$ROOT\\shell\\open\\command", "", "\"$launcher\" \"%1\"")
     }
 
     companion object {
@@ -88,7 +82,7 @@ fun urlSchemeFor(
     os: String,
     home: Path,
     environment: Map<String, String> = System.getenv(),
-    registry: RegistryRunner = RegExe(),
+    registry: WindowsRegistry = Advapi32Registry(),
     commands: CommandRunner = ProcessCommandRunner(),
 ): UrlSchemeRegistration {
     val name = os.lowercase()

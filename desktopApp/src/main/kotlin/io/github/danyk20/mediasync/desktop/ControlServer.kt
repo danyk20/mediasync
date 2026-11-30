@@ -6,14 +6,12 @@ package io.github.danyk20.mediasync.desktop
 
 import io.github.danyk20.mediasync.core.diagnostics.Area
 import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
-import java.io.BufferedReader
+import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.io.InputStreamReader
 import java.net.StandardProtocolFamily
 import java.net.URLDecoder
 import java.net.UnixDomainSocketAddress
 import java.nio.ByteBuffer
-import java.nio.channels.Channels
 import java.nio.channels.ServerSocketChannel
 import java.nio.channels.SocketChannel
 import java.nio.charset.StandardCharsets.UTF_8
@@ -23,6 +21,7 @@ import java.nio.file.attribute.PosixFilePermission
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.concurrent.Semaphore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +49,8 @@ fun interface ControlHandler {
  * `O <text>` (standard output), `E <text>` (error output) lines as they happen, and finally `X <exit code>`.
  *
  * Only a client that can read the token file (the same operating-system user) is served. The socket is bound while
- * this process holds the [InstanceLock], so a stale socket file of a crashed copy is simply replaced.
+ * this process holds the instance lock, so a stale socket file of a crashed copy is simply replaced. Requests are
+ * bounded (see [MAX_REQUEST_BYTES]) and at most [MAX_CONNECTIONS] are served at once; the rest are told they are busy.
  */
 class ControlServer(
     private val socket: Path,
@@ -60,16 +60,25 @@ class ControlServer(
     private val requestTimeoutMillis: Long = REQUEST_TIMEOUT_MILLIS,
 ) : AutoCloseable {
     private val random = SecureRandom()
+    private val slots = Semaphore(MAX_CONNECTIONS)
     private var server: ServerSocketChannel? = null
     private var acceptor: Job? = null
 
-    /** Writes the token, binds the socket and starts accepting. Throws when the socket cannot be bound. */
+    /**
+     * Makes the socket's folder (when it is not the data folder: it must be private to this user, see
+     * [ControlFolder]), writes the token, binds the socket and starts accepting. Throws when any of that fails.
+     */
     @Suppress("TooGenericExceptionCaught") // Whatever fails, the token must not be left behind for others to read.
     fun start() {
+        val folder = socket.parent
+        if (folder != tokenFile.parent) {
+            check(ControlFolder.prepare(folder, tokenFile.parent)) { "$folder is not a private folder of this user" }
+        } else {
+            Files.createDirectories(folder)
+        }
         val secret = newToken()
         ControlFiles.writeOwnerOnly(tokenFile, secret)
         try {
-            ControlFiles.ensureSocketFolder(socket.parent)
             Files.deleteIfExists(socket)
             val channel = ServerSocketChannel.open(StandardProtocolFamily.UNIX)
             try {
@@ -95,9 +104,8 @@ class ControlServer(
         runCatching { Files.deleteIfExists(tokenFile) }
     }
 
-    private fun newToken(): String = ByteArray(TOKEN_BYTES).also(random::nextBytes).joinToString("") {
-        "%02x".format(it)
-    }
+    private fun newToken(): String =
+        ByteArray(TOKEN_BYTES).also(random::nextBytes).joinToString("") { "%02x".format(it) }
 
     private fun acceptLoop(channel: ServerSocketChannel, secret: String) {
         while (channel.isOpen) {
@@ -106,39 +114,90 @@ class ControlServer(
             } catch (_: IOException) {
                 return
             }
-            scope.launch(Dispatchers.IO) {
-                // A client that vanishes mid-request is not an error of the app: the connection is just dropped.
-                try {
-                    serve(connection, secret)
-                } catch (_: IOException) {
-                    connection.close()
+            if (slots.tryAcquire()) {
+                scope.launch(Dispatchers.IO) {
+                    try {
+                        serveQuietly(connection, secret)
+                    } finally {
+                        slots.release()
+                    }
                 }
+            } else {
+                scope.launch(Dispatchers.IO) { refuseBusy(connection) }
             }
         }
     }
 
-    private suspend fun serve(channel: SocketChannel, secret: String) {
-        channel.use { connection ->
-            val reader = BufferedReader(InputStreamReader(Channels.newInputStream(connection), UTF_8))
-            // Nothing (or nothing in time) is no request: the connection is simply closed.
-            val line = withTimeoutOrNull(requestTimeoutMillis) {
-                runInterruptible(Dispatchers.IO) { reader.readLine() }
-            } ?: return
+    /** A client that vanishes mid-request is not an error of the app: the connection is just dropped. */
+    private suspend fun serveQuietly(connection: SocketChannel, secret: String) {
+        try {
+            serve(connection, secret)
+        } catch (_: IOException) {
+            runCatching { connection.close() }
+        }
+    }
+
+    private suspend fun serve(connection: SocketChannel, secret: String) {
+        connection.use {
             val output = ChannelOutput(connection)
-            val words = line.split(' ')
-            if (!sameText(words.first(), secret)) {
-                output.err(NOT_ALLOWED)
-                output.finish(CliExit.NO_ANSWER)
-                return
+            // Nothing (or nothing in time, or more than the limit) is answered: only the limit gets a message.
+            when (val request = withTimeoutOrNull(requestTimeoutMillis) { readRequest(connection) } ?: Request.Closed) {
+                Request.Closed -> Unit
+
+                Request.TooLong -> {
+                    output.err(TOO_LONG)
+                    output.finish(CliExit.FAILED)
+                }
+
+                is Request.Line -> answer(request.text, secret, output, connection)
             }
-            runCommand(words.drop(1).map { URLDecoder.decode(it, UTF_8) }, output, reader)
         }
     }
 
-    /** Runs the command. If the client goes away first, the command is cancelled. */
+    private suspend fun answer(line: String, secret: String, output: ChannelOutput, connection: SocketChannel) {
+        val words = line.split(' ')
+        if (!sameText(words.first(), secret)) {
+            output.err(NOT_ALLOWED)
+            output.finish(CliExit.NO_ANSWER)
+            return
+        }
+        val arguments = try {
+            words.drop(1).map { URLDecoder.decode(it, UTF_8) }
+        } catch (_: IllegalArgumentException) {
+            output.err(BAD_REQUEST)
+            output.finish(CliExit.FAILED)
+            return
+        }
+        runCommand(arguments, output, connection)
+    }
+
+    /** Reads one line of at most [MAX_REQUEST_BYTES] bytes, without its line break. */
+    private suspend fun readRequest(connection: SocketChannel): Request = runInterruptible(Dispatchers.IO) {
+        val line = ByteArrayOutputStream()
+        val chunk = ByteBuffer.allocate(READ_CHUNK)
+        while (true) {
+            chunk.clear()
+            if (connection.read(chunk) < 0) return@runInterruptible Request.Closed
+            chunk.flip()
+            while (chunk.hasRemaining()) {
+                val byte = chunk.get()
+                if (byte == NEWLINE) {
+                    return@runInterruptible Request.Line(String(line.toByteArray(), UTF_8).trimEnd('\r'))
+                }
+                line.write(byte.toInt())
+                if (line.size() > MAX_REQUEST_BYTES) return@runInterruptible Request.TooLong
+            }
+        }
+        Request.Closed
+    }
+
+    /**
+     * Runs the command. If the client goes away first, the command is cancelled: the connection then reads its end
+     * of the end (the client closes it), which is when the watcher finishes.
+     */
     // A failing command is reported to its client, not left to end the connection.
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun runCommand(arguments: List<String>, output: ChannelOutput, reader: BufferedReader) =
+    private suspend fun runCommand(arguments: List<String>, output: ChannelOutput, connection: SocketChannel) =
         coroutineScope {
             val work = launch(Dispatchers.IO) {
                 val code = try {
@@ -153,8 +212,13 @@ class ControlServer(
                 output.finish(code)
             }
             val watcher = launch(Dispatchers.IO) {
-                // The client sends nothing after its request: the read ends when the client closes.
-                runCatching { runInterruptible { reader.read() } }
+                // The client sends nothing after its request: reading ends when the client closes the connection.
+                runCatching {
+                    runInterruptible {
+                        val scratch = ByteBuffer.allocate(1)
+                        while (connection.read(scratch) >= 0) scratch.clear()
+                    }
+                }
                 work.cancel()
             }
             work.join()
@@ -163,6 +227,17 @@ class ControlServer(
 
     private fun sameText(given: String, secret: String): Boolean =
         MessageDigest.isEqual(given.toByteArray(UTF_8), secret.toByteArray(UTF_8))
+
+    /** Tells a client that the server is at its limit of connections, and closes the connection. */
+    private suspend fun refuseBusy(connection: SocketChannel) {
+        runCatching {
+            connection.use {
+                val output = ChannelOutput(connection)
+                output.err(BUSY)
+                output.finish(CliExit.FAILED)
+            }
+        }
+    }
 
     /** Writes each line as it is made, so a client follows a long command. A failed write ends the output. */
     private class ChannelOutput(private val channel: SocketChannel) : ControlOutput {
@@ -196,14 +271,29 @@ class ControlServer(
     private companion object {
         const val REQUEST_TIMEOUT_MILLIS = 5_000L
         const val TOKEN_BYTES = 32
+        const val MAX_REQUEST_BYTES = 64 * 1024
+        const val READ_CHUNK = 8 * 1024
+        const val MAX_CONNECTIONS = 8
+        const val NEWLINE = '\n'.code.toByte()
         const val NOT_ALLOWED = "Not allowed: this command line is not MediaSync's"
+        const val BUSY = "Busy: MediaSync is answering other commands; try again"
+        const val TOO_LONG = "Request too long"
+        const val BAD_REQUEST = "Bad request"
     }
+}
+
+/** One request as the server reads it: a line, a line over the limit, or nothing (closed, or too slow). */
+private sealed interface Request {
+    data class Line(val text: String) : Request
+
+    data object TooLong : Request
+
+    data object Closed : Request
 }
 
 /** Files of the command line: the token and the socket, owner-only wherever the system keeps permissions. */
 internal object ControlFiles {
     private val OWNER_FILE = setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE)
-    private val OWNER_FOLDER = OWNER_FILE + PosixFilePermission.OWNER_EXECUTE
 
     private fun posix(): Boolean = "posix" in java.nio.file.FileSystems.getDefault().supportedFileAttributeViews()
 
@@ -216,13 +306,6 @@ internal object ControlFiles {
             Files.createFile(file)
         }
         Files.writeString(file, text)
-    }
-
-    /** Makes [folder] if it is missing; a folder made here is owner-only. An existing folder keeps its permissions. */
-    fun ensureSocketFolder(folder: Path) {
-        if (Files.isDirectory(folder)) return
-        Files.createDirectories(folder)
-        if (posix()) Files.setPosixFilePermissions(folder, OWNER_FOLDER)
     }
 
     /** Owner-only for the socket file; a failure leaves it as the system made it, and the token still protects it. */
