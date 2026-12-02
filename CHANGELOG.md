@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/danyk20/mediasync/compare/v0.20.0...v0.21.0) (2026-12-02)
+
+
+### Features
+
+* let a sending device sync only when its user asks ([#241](https://github.com/danyk20/mediasync/issues/241)) ([24dc649](https://github.com/danyk20/mediasync/commit/24dc649c01a63104ac9185a3a972d4587bcc8762))
+
 ## [0.20.0](https://github.com/danyk20/mediasync/compare/v0.19.0...v0.20.0) (2026-11-30)
 
 
