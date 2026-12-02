@@ -130,6 +130,14 @@ class FakeSettingsRepository(
         sendAnimationState.value = on
     }
 
+    private val manualSyncOnlyState = MutableStateFlow(false)
+
+    override val manualSyncOnly: StateFlow<Boolean> = manualSyncOnlyState
+
+    override suspend fun setManualSyncOnly(on: Boolean) {
+        manualSyncOnlyState.value = on
+    }
+
     private val diagnosticsLogBytesState = MutableStateFlow(LogSize.DEFAULT_BYTES)
 
     override val diagnosticsLogBytes: StateFlow<Long> = diagnosticsLogBytesState

@@ -223,6 +223,16 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun manualSyncOnlyIsOffAtFirstAndCanBeTurnedOn() = runTest {
+        val dataStore = dataStore()
+        DataStoreSettingsRepository(dataStore).manualSyncOnly.first() shouldBe false
+
+        DataStoreSettingsRepository(dataStore).setManualSyncOnly(true)
+
+        DataStoreSettingsRepository(dataStore).manualSyncOnly.first() shouldBe true
+    }
+
+    @Test
     fun internetSyncHasNoWorkerAndStaysOffMobileDataUntilSetUp() = runTest {
         val repository = DataStoreSettingsRepository(dataStore())
         repository.rendezvousUrl.first() shouldBe null

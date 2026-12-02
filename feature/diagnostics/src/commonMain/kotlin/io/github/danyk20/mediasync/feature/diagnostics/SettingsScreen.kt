@@ -84,6 +84,9 @@ import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.setti
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_login_not_installed
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_login_switch
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_login_title
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_manual_only_description
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_manual_only_description_computer
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_manual_only_title
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_intro
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_switch
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_title
@@ -116,6 +119,8 @@ data class SettingsUiState(
     val logSizeInvalid: Boolean = false,
     /** A sending phone folds each file it sends into a paper airplane, while the user watches a sync they started. */
     val sendAnimation: Boolean = true,
+    /** A sending device syncs only when the user asks: no scheduled or folder-change syncs. */
+    val manualSyncOnly: Boolean = false,
     /** Installed from GitHub only: from Google Play, Play updates it. */
     val updates: UpdatesUi? = null,
     /** A computer only: whether MediaSync starts at login. `null` where there is no such setting. */
@@ -173,6 +178,9 @@ class SettingsViewModel(
         viewModelScope.launch {
             settings.sendAnimation.collect { on -> state.update { it.copy(sendAnimation = on) } }
         }
+        viewModelScope.launch {
+            settings.manualSyncOnly.collect { on -> state.update { it.copy(manualSyncOnly = on) } }
+        }
         viewModelScope.launch { state.update { it.copy(startAtLogin = startup.state()) } }
         viewModelScope.launch { state.update { it.copy(notifications = notificationsSetting.enabled()) } }
         viewModelScope.launch {
@@ -191,6 +199,11 @@ class SettingsViewModel(
     fun onSendAnimationChange(on: Boolean) {
         state.update { it.copy(sendAnimation = on) }
         viewModelScope.launch { settings.setSendAnimation(on) }
+    }
+
+    fun onManualSyncOnlyChange(on: Boolean) {
+        state.update { it.copy(manualSyncOnly = on) }
+        viewModelScope.launch { settings.setManualSyncOnly(on) }
     }
 
     fun onLogSizeChange(text: String) {
@@ -239,6 +252,7 @@ fun SettingsRoute(onDone: () -> Unit, modifier: Modifier = Modifier, viewModel: 
         onLogSizeChange = viewModel::onLogSizeChange,
         onSaveLogSize = viewModel::saveLogSize,
         onSendAnimation = viewModel::onSendAnimationChange,
+        onManualSyncOnly = viewModel::onManualSyncOnlyChange,
         onStartAtLogin = viewModel::onStartAtLoginChange,
         onNotifications = viewModel::onNotificationsChange,
         onCheckUpdates = viewModel::checkForUpdates,
@@ -265,6 +279,7 @@ fun SettingsScreen(
     onCheckUpdates: () -> Unit = {},
     onOpenRelease: (String) -> Unit = {},
     onSendAnimation: (Boolean) -> Unit = {},
+    onManualSyncOnly: (Boolean) -> Unit = {},
     onStartAtLogin: (Boolean) -> Unit = {},
     onNotifications: (Boolean) -> Unit = {},
 ) {
@@ -292,6 +307,10 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             LogSizeSection(state, onLogSizeChange, onSaveLogSize)
+            if (state.sends) {
+                HorizontalDivider()
+                ManualSyncOnlySection(state.manualSyncOnly, onManualSyncOnly)
+            }
             // The animation plays over a phone's send only: a computer has none to play it over.
             if (!LocalIsComputer.current) {
                 HorizontalDivider()
@@ -351,6 +370,28 @@ private fun LogSizeSection(state: SettingsUiState, onChange: (String) -> Unit, o
             Text(stringResource(Res.string.settings_log_size_save))
         }
     }
+}
+
+/** A sending device's *Manual sync only* (docs/PLAN.md §10.2): it syncs only when the user asks. */
+@Composable
+private fun ManualSyncOnlySection(on: Boolean, onChange: (Boolean) -> Unit) {
+    ListItem(
+        // The whole row toggles, and reads out as one switch.
+        modifier = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+        headlineContent = { Text(stringResource(Res.string.settings_manual_only_title)) },
+        supportingContent = {
+            Text(
+                stringResource(
+                    deviceText(
+                        Res.string.settings_manual_only_description,
+                        Res.string.settings_manual_only_description_computer,
+                    ),
+                ),
+            )
+        },
+        trailingContent = { Switch(checked = on, onCheckedChange = null) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }
 
 /** The sending animation (docs/PLAN.md §3.3): a paper airplane for each file a sync the user started sends. */

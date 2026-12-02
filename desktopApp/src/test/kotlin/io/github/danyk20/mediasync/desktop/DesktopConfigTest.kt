@@ -98,6 +98,17 @@ class DesktopConfigTest {
     }
 
     @Test
+    fun aSenderTurnsManualSyncOnlyOnAndOff() {
+        val config = config(DeviceRole.PRODUCER)
+        shown(config) shouldContain "manual-only: off"
+        set(config, "manual-only", "on").shouldBeInstanceOf<ConfigResult.Done>()
+        shown(config) shouldContain "manual-only: on"
+        set(config, "manual-only", "maybe").shouldBeInstanceOf<ConfigResult.Rejected>()
+        set(config, "manual-only", "off").shouldBeInstanceOf<ConfigResult.Done>()
+        shown(config) shouldContain "manual-only: off"
+    }
+
+    @Test
     fun aSettingForTheOtherRoleIsRefusedWithTheRoleNeeded() {
         val receiver = config(DeviceRole.CONSUMER)
         val rejected = set(receiver, "photo-details", "keep-all") as ConfigResult.Rejected

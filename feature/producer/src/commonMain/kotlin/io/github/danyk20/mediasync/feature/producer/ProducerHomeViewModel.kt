@@ -20,6 +20,7 @@ import io.github.danyk20.mediasync.core.model.SendRange
 import io.github.danyk20.mediasync.core.model.SendingOrder
 import io.github.danyk20.mediasync.core.model.SourceSelection
 import io.github.danyk20.mediasync.core.model.SyncSchedule
+import io.github.danyk20.mediasync.core.model.effectiveFor
 import io.github.danyk20.mediasync.core.model.nextDue
 import io.github.danyk20.mediasync.sync.android.LeftOutItems
 import io.github.danyk20.mediasync.sync.android.Pending
@@ -139,7 +140,12 @@ private data class Extras(
 )
 
 /** What the user decided on this screen, the test file waiting, and whether the sending animation is on. */
-private data class Flags(val turboDeclined: Boolean, val testFile: TestFileState, val sendAnimation: Boolean)
+private data class Flags(
+    val turboDeclined: Boolean,
+    val testFile: TestFileState,
+    val sendAnimation: Boolean,
+    val manualSyncOnly: Boolean,
+)
 
 /** What the phone allows MediaSync, as of [checkedAtMillis]. */
 private data class DeviceAccess(
@@ -187,13 +193,13 @@ class ProducerHomeViewModel(
             device.syncRecord,
             settings.dismissedPrompts,
             combine(settings.photoDetails, settings.sendingOrder, ::SendingChoices),
-            combine(turboDeclined, device.testFile, settings.sendAnimation, ::Flags),
+            combine(turboDeclined, device.testFile, settings.sendAnimation, settings.manualSyncOnly, ::Flags),
             ::Extras,
         ),
     ) { consumer, state, count, internet, extras ->
         val sources = internet.sources
         val (access, record, dismissed) = extras
-        val schedule = consumer?.let { it.schedule ?: SyncSchedule.Default }
+        val schedule = consumer?.let { it.schedule.effectiveFor(extras.flags.manualSyncOnly) }
         val now = ZonedDateTime.now(clock)
         ProducerHomeUiState(
             consumerName = consumer?.name,

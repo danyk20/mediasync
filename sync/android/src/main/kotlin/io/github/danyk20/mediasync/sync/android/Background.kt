@@ -30,6 +30,7 @@ import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.core.model.PhotoDetails
 import io.github.danyk20.mediasync.core.model.SendingOrder
 import io.github.danyk20.mediasync.core.model.SyncSchedule
+import io.github.danyk20.mediasync.core.model.effectiveFor
 import io.github.danyk20.mediasync.core.model.nextDue
 import io.github.danyk20.mediasync.core.model.previousDue
 import java.time.Clock
@@ -268,11 +269,15 @@ class SyncScheduler(
     internal fun plans(): Flow<BackgroundPlan?> = combine(
         settings.role,
         settings.syncSchedule,
-        peers.observeConsumer().map { consumer -> consumer?.let { it.schedule ?: SyncSchedule.Default } },
-    ) { role, own, consumers ->
+        settings.manualSyncOnly,
+        peers.observeConsumer(),
+    ) { role, own, manualOnly, consumer ->
         when (role) {
-            DeviceRole.PRODUCER -> consumers?.let { BackgroundPlan(DeviceRole.PRODUCER, it) }
+            DeviceRole.PRODUCER ->
+                consumer?.let { BackgroundPlan(DeviceRole.PRODUCER, it.schedule.effectiveFor(manualOnly)) }
+
             DeviceRole.CONSUMER -> BackgroundPlan(DeviceRole.CONSUMER, own)
+
             null -> null
         }
     }

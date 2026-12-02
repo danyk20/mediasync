@@ -19,6 +19,9 @@
     <string name="settings_animation_title">Animación de envío</string>
     <string name="settings_animation_switch">Aviones de papel</string>
     <string name="settings_animation_intro">Cuando envías fotos y vídeos tú mismo, cada uno se pliega en un avión de papel que se aleja tan rápido como se envía.</string>
+    <string name="settings_manual_only_title">Solo sincronización manual</string>
+    <string name="settings_manual_only_description">Este teléfono envía solo cuando tocas Sincronizar ahora o compartes fotos con MediaSync. Ignora el horario del dispositivo que recibe.</string>
+    <string name="settings_manual_only_description_computer">Este ordenador envía solo cuando eliges Sincronizar ahora o sueltas archivos en él. Ignora el horario del dispositivo que recibe.</string>
     <string name="settings_updates_title">Actualizaciones</string>
     <string name="settings_updates_installed">MediaSync %1$s, instalada desde GitHub.</string>
     <string name="settings_updates_check">Buscar actualizaciones</string>

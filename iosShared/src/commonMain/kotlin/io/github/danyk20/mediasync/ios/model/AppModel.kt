@@ -32,6 +32,8 @@ class AppModel(
     appVersion: String,
     fallbackName: String,
     diagnostics: () -> String,
+    /** Runs when manual sync only is turned on: the background requests iOS still holds are cancelled then. */
+    manualSyncOnlyTurnedOn: () -> Unit = {},
 ) {
     private val prefs = AppPreferences(store)
     private val paired: StateFlow<Boolean> = iosSender.peers.observeConsumer()
@@ -63,6 +65,7 @@ class AppModel(
         fallbackName = fallbackName,
         forget = { sender.unpair() },
         diagnosticsText = diagnostics,
+        manualSyncOnlyTurnedOn = manualSyncOnlyTurnedOn,
     )
 
     init {
@@ -78,6 +81,7 @@ class AppModel(
                     wifiOk = iosSender.network.syncAllowed(),
                     access = sender.ui.value.photoAccess,
                     inForeground = inForeground,
+                    manualOnly = prefs.manualSyncOnly,
                 )
             },
             sync = { sender.syncNow() },
@@ -100,6 +104,7 @@ class AppModel(
             access = sender.ui.value.photoAccess,
             lastStartMillis = lastSyncStart,
             nowMillis = now,
+            manualOnly = prefs.manualSyncOnly,
         )
         if (start) {
             lastSyncStart = now

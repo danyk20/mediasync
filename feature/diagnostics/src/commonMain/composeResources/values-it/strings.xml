@@ -19,6 +19,9 @@
     <string name="settings_animation_title">Animazione di invio</string>
     <string name="settings_animation_switch">Aeroplanini di carta</string>
     <string name="settings_animation_intro">Quando invii tu foto e video, ognuno si piega in un aeroplanino di carta che vola via alla velocità con cui viene inviato.</string>
+    <string name="settings_manual_only_title">Solo sincronizzazione manuale</string>
+    <string name="settings_manual_only_description">Questo telefono invia solo quando tocchi Sincronizza ora o condividi foto con MediaSync. Ignora la pianificazione del dispositivo che riceve.</string>
+    <string name="settings_manual_only_description_computer">Questo computer invia solo quando scegli Sincronizza ora o vi trascini dei file. Ignora la pianificazione del dispositivo che riceve.</string>
     <string name="settings_updates_title">Aggiornamenti</string>
     <string name="settings_updates_installed">MediaSync %1$s, installato da GitHub.</string>
     <string name="settings_updates_check">Controlla aggiornamenti</string>

@@ -84,6 +84,11 @@ A computer can also send its photos and videos to a receiving phone or to anothe
 4. The computer syncs on the schedule the receiving device set, or when you choose **Sync now**. A timed schedule syncs at each due time while the computer is plugged in. A scheduled time the computer missed (asleep, switched off or on battery) is caught up once, as soon as it's on and plugged in again. When the last one is more than an hour overdue, the sending screen shows a missed-sync note. *Whenever charging* syncs when MediaSync starts and again after the folders have been quiet for 30 seconds, while plugged in. *Manual* syncs only when you choose **Sync now**. A computer that isn't paired never syncs by itself.
 5. A photo or video that was sent isn't sent again: a sync after the first one sends nothing new, and renaming a file doesn't send it again.
 
+**Manual sync only** (Settings, on a sending computer, off at first): the computer never syncs by itself, whatever
+schedule the receiving device set. Sync now, the tray and menu items, `mediasync sync-now` and dropping files still
+send. Files still queued from earlier drops wait for Sync now and are not sent when MediaSync starts. The same setting
+is `mediasync config set manual-only on`.
+
 ## Send files once by dropping them
 
 On a computer that sends, drag photos and videos onto the MediaSync window to send them to the paired receiver, once. Nothing is watched afterwards: a file added to a dropped folder later is not sent.
@@ -166,6 +171,7 @@ mediasync --version               The version
 | `start-at-login` | `on`, `off` (installed copies only) | any |
 | `photo-details` | `keep-all`, `remove-location`, `remove-all` | sender |
 | `sending-order` | the window's sending orders in lower case, e.g. `automatic`, `newest-first` | sender |
+| `manual-only` | `on`, `off`: the computer syncs only when you choose Sync now (see *Sending from a computer*) | sender |
 
 `config show` prints one `key: value` line per setting of the computer's role, and the folders a sending computer sends from; each line can be given back to `config set`. Settings go through the running copy when there is one. With no copy running, `config` runs by itself and holds the copy's lock while it works, so a copy cannot start in the middle of it.
 

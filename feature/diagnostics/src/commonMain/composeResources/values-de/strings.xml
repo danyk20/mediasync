@@ -19,6 +19,9 @@
     <string name="settings_animation_title">Sendeanimation</string>
     <string name="settings_animation_switch">Papierflieger</string>
     <string name="settings_animation_intro">Wenn du Fotos und Videos selbst sendest, faltet sich jedes zu einem Papierflieger, der so schnell davonfliegt, wie es gesendet wird.</string>
+    <string name="settings_manual_only_title">Nur manuelle Synchronisierung</string>
+    <string name="settings_manual_only_description">Dieses Telefon sendet nur, wenn du auf Jetzt synchronisieren tippst oder Fotos an MediaSync teilst. Den Zeitplan des empfangenden Geräts ignoriert es.</string>
+    <string name="settings_manual_only_description_computer">Dieser Computer sendet nur, wenn du Jetzt synchronisieren wählst oder Dateien darauf ziehst. Den Zeitplan des empfangenden Geräts ignoriert er.</string>
     <string name="settings_updates_title">Updates</string>
     <string name="settings_updates_installed">MediaSync %1$s, von GitHub installiert.</string>
     <string name="settings_updates_check">Nach Updates suchen</string>

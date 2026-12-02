@@ -19,6 +19,9 @@
     <string name="settings_animation_title">Анимация отправки</string>
     <string name="settings_animation_switch">Бумажные самолётики</string>
     <string name="settings_animation_intro">Когда вы сами отправляете фото и видео, каждое складывается в бумажный самолётик, который улетает с той же скоростью, с какой отправляется.</string>
+    <string name="settings_manual_only_title">Только ручная синхронизация</string>
+    <string name="settings_manual_only_description">Этот телефон отправляет только тогда, когда вы нажимаете «Синхронизировать сейчас» или делитесь фото с MediaSync. Расписание принимающего устройства он не учитывает.</string>
+    <string name="settings_manual_only_description_computer">Этот компьютер отправляет только тогда, когда вы выбираете «Синхронизировать сейчас» или перетаскиваете на него файлы. Расписание принимающего устройства он не учитывает.</string>
     <string name="settings_updates_title">Обновления</string>
     <string name="settings_updates_installed">MediaSync %1$s, установлен с GitHub.</string>
     <string name="settings_updates_check">Проверить обновления</string>

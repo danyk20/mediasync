@@ -89,6 +89,14 @@ interface SettingsRepository {
     suspend fun setSendAnimation(on: Boolean)
 
     /**
+     * A sending device that syncs only when its user asks: it never runs a scheduled or folder-change sync, and
+     * ignores the receiving device's schedule. Sync now, Turbo, shares and drops still send; off at first.
+     */
+    val manualSyncOnly: Flow<Boolean>
+
+    suspend fun setManualSyncOnly(on: Boolean)
+
+    /**
      * How much of the diagnostic log is kept (docs/PLAN.md §11), in bytes: [LogSize.DEFAULT_BYTES] until the user
      * chooses, always within [LogSize.MIN_BYTES] and [LogSize.MAX_BYTES].
      */

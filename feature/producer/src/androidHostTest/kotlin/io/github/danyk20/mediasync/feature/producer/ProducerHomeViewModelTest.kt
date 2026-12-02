@@ -37,6 +37,7 @@ import io.github.danyk20.mediasync.sync.android.TestFiles
 import io.github.danyk20.mediasync.sync.android.TurboAvailability
 import io.github.danyk20.mediasync.sync.engine.SyncResult
 import io.github.danyk20.mediasync.sync.engine.TestFileHeld
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.every
@@ -337,6 +338,19 @@ class ProducerHomeViewModelTest {
         every { peers.observeConsumer() } returns flowOf(consumer.copy(schedule = SyncSchedule.Manual))
 
         viewModel().uiState.first { it.consumerName != null }.askBattery shouldBe false
+    }
+
+    @Test
+    fun manualSyncOnlyShowsManualWithNoNextSyncAndNoBatteryCard() = runTest {
+        grantLibraryAccess()
+        batteryRestricted = true
+        settings.setManualSyncOnly(true)
+
+        val state = viewModel().uiState.first { it.consumerName != null }
+
+        state.schedule shouldBe SyncSchedule.Manual
+        state.nextSyncAt.shouldBeNull()
+        state.askBattery shouldBe false
     }
 
     @Test

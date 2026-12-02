@@ -19,6 +19,9 @@
     <string name="settings_animation_title">Анімація надсилання</string>
     <string name="settings_animation_switch">Паперові літачки</string>
     <string name="settings_animation_intro">Коли ви самі надсилаєте фото й відео, кожне складається в паперовий літачок, який відлітає так швидко, як надсилається.</string>
+    <string name="settings_manual_only_title">Лише ручна синхронізація</string>
+    <string name="settings_manual_only_description">Цей телефон надсилає лише тоді, коли ви натискаєте «Синхронізувати зараз» або надсилаєте фото в MediaSync. Розклад пристрою-отримувача він ігнорує.</string>
+    <string name="settings_manual_only_description_computer">Цей комп'ютер надсилає лише тоді, коли ви обираєте «Синхронізувати зараз» або перетягуєте на нього файли. Розклад пристрою-отримувача він ігнорує.</string>
     <string name="settings_updates_title">Оновлення</string>
     <string name="settings_updates_installed">MediaSync %1$s, встановлено з GitHub.</string>
     <string name="settings_updates_check">Перевірити оновлення</string>

@@ -25,11 +25,17 @@ class LibraryChangeSyncTest {
         wifiOk: Boolean = true,
         access: PhotoAccess = PhotoAccess.FULL,
         inForeground: Boolean = true,
-    ): Boolean = shouldSyncOnLibraryChange(paired, settingOn, wifiOk, access, inForeground)
+        manualOnly: Boolean = false,
+    ): Boolean = shouldSyncOnLibraryChange(paired, settingOn, wifiOk, access, inForeground, manualOnly)
 
     @Test
     fun `a change syncs while the app is open and everything allows it`() {
         assertTrue(ready())
+    }
+
+    @Test
+    fun `manual sync only never syncs on a change`() {
+        assertFalse(ready(manualOnly = true))
     }
 
     @Test

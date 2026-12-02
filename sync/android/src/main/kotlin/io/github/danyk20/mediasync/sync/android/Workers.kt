@@ -34,6 +34,7 @@ import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.core.model.ExercisedOnDevice
 import io.github.danyk20.mediasync.core.model.SyncSchedule
+import io.github.danyk20.mediasync.core.model.effectiveFor
 import io.github.danyk20.mediasync.sync.engine.TransferEstimate
 import io.github.danyk20.mediasync.sync.engine.TransferProgress
 import java.time.Clock
@@ -57,6 +58,7 @@ import kotlinx.coroutines.withContext
  * Android 15+ also stops it after 6 hours of syncing a day (§10.3). Everything confirmed so far stays sent, and
  * WorkManager runs it again later, which carries on where it stopped.
  */
+@Suppress("LongParameterList") // Collaborators, one each.
 @AssistedInject
 class ScheduledSyncWorker(
     @Assisted context: Context,
@@ -68,6 +70,7 @@ class ScheduledSyncWorker(
     private val scheduler: SyncScheduler,
     private val history: SyncHistory,
     private val notifications: SyncNotifications,
+    private val settings: SettingsRepository,
 ) : CoroutineWorker(context, params) {
 
     @AssistedFactory
@@ -77,8 +80,15 @@ class ScheduledSyncWorker(
         override fun create(context: Context, params: WorkerParameters): ScheduledSyncWorker
     }
 
-    override suspend fun doWork(): Result =
-        onTheCharger(DeviceRole.PRODUCER, conditions, scheduler) ?: logged("Scheduled sync") { scheduledSync() }
+    override suspend fun doWork(): Result {
+        // Manual sync only: a run queued before the user turned it on does nothing. It still queues the next run
+        // through finished(), so a switch turned off while this run is running is picked up.
+        if (settings.manualSyncOnly.first()) {
+            scheduler.finished(DeviceRole.PRODUCER, due = null)
+            return Result.success()
+        }
+        return onTheCharger(DeviceRole.PRODUCER, conditions, scheduler) ?: logged("Scheduled sync") { scheduledSync() }
+    }
 
     private suspend fun scheduledSync(): Result {
         val consumer = withContext(Dispatchers.IO) { peers.consumer() } ?: return Result.success() // Unpaired.

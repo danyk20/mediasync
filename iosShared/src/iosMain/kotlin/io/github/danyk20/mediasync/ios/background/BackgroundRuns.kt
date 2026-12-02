@@ -66,6 +66,13 @@ internal object BackgroundRuns {
     fun handle(kind: RequestKind, task: BGTask) {
         val now = nowMillis()
         val onlyWhileCharging = onlyWhileCharging()
+        if (manualSyncOnly()) {
+            // Manual sync only: iOS started the task anyway, so it ends at once, with no sync and no next request.
+            cancelBackgroundRequests()
+            diagnostics.log(Area.WORK, "background ${kind.name} skipped: manual sync only")
+            task.setTaskCompletedWithSuccess(true)
+            return
+        }
         // Asked before the sync starts: a task iOS ends early still leaves the next run pending.
         submit(BackgroundPlan.nextRequests(BackgroundResult.INCOMPLETE, now, onlyWhileCharging))
         val sync = target
@@ -87,14 +94,14 @@ internal object BackgroundRuns {
             val result = run.run { expired.load() }
             BackgroundDeadline.end()
             diagnostics.log(Area.WORK, "background ${kind.name} ended: $result")
-            submit(BackgroundPlan.nextRequests(result, nowMillis(), onlyWhileCharging))
+            submit(BackgroundPlan.nextRequests(result, nowMillis(), onlyWhileCharging, manualSyncOnly()))
             task.setTaskCompletedWithSuccess(result != BackgroundResult.FAILED)
         }
     }
 
     /** The app is leaving the screen: asks for a long background run, unless one is already due sooner. */
     fun scheduleAfterBackground() {
-        submit(BackgroundPlan.afterBackground(nowMillis(), onlyWhileCharging()))
+        submit(BackgroundPlan.afterBackground(nowMillis(), onlyWhileCharging(), manualSyncOnly()))
     }
 
     private fun submit(requests: List<RequestSpec>) {
@@ -106,6 +113,8 @@ internal object BackgroundRuns {
     }
 
     private fun onlyWhileCharging(): Boolean = AppPreferences(UserDefaultsStore()).backgroundOnlyWhileCharging
+
+    private fun manualSyncOnly(): Boolean = AppPreferences(UserDefaultsStore()).manualSyncOnly
 
     private fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 

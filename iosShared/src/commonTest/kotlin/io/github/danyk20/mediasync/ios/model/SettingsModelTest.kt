@@ -121,6 +121,38 @@ class SettingsModelTest {
     }
 
     @Test
+    fun manualSyncOnlyIsOffAtFirstAndSticksOnceTurnedOn() = runTest {
+        val store = FakeStore()
+        val model = settings(store = store)
+        assertEquals(false, model.manualSyncOnly.value)
+
+        model.setManualSyncOnly(true)
+        assertEquals(true, model.manualSyncOnly.value)
+        assertEquals(true, settings(store = store).manualSyncOnly.value)
+    }
+
+    @Test
+    fun turningManualSyncOnlyOnCancelsTheBackgroundRequests() = runTest {
+        var cancelled = 0
+        val model = SettingsModel(
+            sending = FakeSendingPreferences(),
+            prefs = AppPreferences(FakeStore()),
+            scope = backgroundScope,
+            receiverName = MutableStateFlow(null),
+            appVersion = "1.2.3",
+            fallbackName = "iPhone-1a2b",
+            forget = {},
+            diagnosticsText = { "" },
+            manualSyncOnlyTurnedOn = { cancelled++ },
+        )
+
+        model.setManualSyncOnly(false)
+        assertEquals(0, cancelled)
+        model.setManualSyncOnly(true)
+        assertEquals(1, cancelled)
+    }
+
+    @Test
     fun theDeviceNameStartsAtTheDefault() = runTest {
         val model = settings()
         assertEquals("iPhone-1a2b", model.deviceName.value)
