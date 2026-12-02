@@ -65,6 +65,11 @@ fun registerBackgroundTasks() {
     }
 }
 
+/** Cancels the requests iOS still holds for this app: a manual-only iPhone runs none. */
+fun cancelBackgroundRequests() {
+    BGTaskScheduler.sharedScheduler.cancelAllTaskRequests()
+}
+
 /**
  * Submits [request] to iOS. A new request replaces the pending one of the same identifier. iOS refuses some requests
  * (too many, or an identifier that is not listed), and [onRefused] gets the reason.

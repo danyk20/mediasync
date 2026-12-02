@@ -37,7 +37,16 @@ class AppPreferences(private val store: KeyValueStore) {
         get() = store.getLong(BACKGROUND_ONLY_WHILE_CHARGING)?.let { it == ON } ?: true
         set(value) = store.putLong(BACKGROUND_ONLY_WHILE_CHARGING, if (value) ON else OFF)
 
+    /**
+     * Whether this iPhone syncs only when the user asks: no background run, no sync when the app opens, none when the
+     * photo library changes. Off until the user turns it on.
+     */
+    var manualSyncOnly: Boolean
+        get() = store.getLong(MANUAL_SYNC_ONLY)?.let { it == ON } ?: false
+        set(value) = store.putLong(MANUAL_SYNC_ONLY, if (value) ON else OFF)
+
     private companion object {
+        const val MANUAL_SYNC_ONLY = "manualSyncOnly"
         const val LOCAL_NETWORK_ASKED = "localNetworkAsked"
         const val DEVICE_NAME = IosDeviceName.OVERRIDE_KEY
         const val SYNC_ON_OPEN = "syncOnOpen"

@@ -52,6 +52,7 @@ class DesktopConfig(
             if (role == DeviceRole.PRODUCER) {
                 add("photo-details: ${spelling(settings.photoDetails.first())}")
                 add("sending-order: ${spelling(settings.sendingOrder.first())}")
+                add("manual-only: ${onOff(settings.manualSyncOnly.first())}")
                 add("source-folders:")
                 folders.chosen().map { it.toString() }.sorted().forEach { add("  $it") }
             }
@@ -65,6 +66,7 @@ class DesktopConfig(
         START_AT_LOGIN -> setStartAtLogin(value.trim())
         PHOTO_DETAILS -> setPhotoDetails(value.trim())
         SENDING_ORDER -> setSendingOrder(value.trim())
+        MANUAL_ONLY -> setManualOnly(value.trim())
         SOURCE_FOLDERS -> ConfigResult.Rejected("Use: mediasync config source-folders list|add <path>|remove <path>")
         else -> ConfigResult.Rejected("Unknown setting: $key. Settings: ${KEYS.joinToString()}")
     }
@@ -149,6 +151,17 @@ class DesktopConfig(
         return ConfigResult.Done(listOf("Sending order: ${spelling(order)}"))
     }
 
+    private suspend fun setManualOnly(value: String): ConfigResult {
+        needs(DeviceRole.PRODUCER, MANUAL_ONLY)?.let { return it }
+        val on = when (value.lowercase()) {
+            ON -> true
+            OFF -> false
+            else -> return ConfigResult.Rejected("manual-only is on or off")
+        }
+        settings.setManualSyncOnly(on)
+        return ConfigResult.Done(listOf("Manual sync only: ${onOff(on)}"))
+    }
+
     private suspend fun folderList(): ConfigResult {
         needs(DeviceRole.PRODUCER, SOURCE_FOLDERS)?.let { return it }
         return ConfigResult.Done(folders.chosen().map { it.toString() }.sorted())
@@ -190,6 +203,7 @@ class DesktopConfig(
         const val START_AT_LOGIN = "start-at-login"
         const val PHOTO_DETAILS = "photo-details"
         const val SENDING_ORDER = "sending-order"
+        const val MANUAL_ONLY = "manual-only"
         const val SOURCE_FOLDERS = "source-folders"
         private const val SENDER = "sender"
         private const val RECEIVER = "receiver"
@@ -197,7 +211,8 @@ class DesktopConfig(
         private const val ON = "on"
         private const val OFF = "off"
         private const val NOT_CHOSEN = "none"
-        private val KEYS = listOf(ROLE, BACKUP_FOLDER, SCHEDULE, START_AT_LOGIN, PHOTO_DETAILS, SENDING_ORDER)
+        private val KEYS =
+            listOf(ROLE, BACKUP_FOLDER, SCHEDULE, START_AT_LOGIN, PHOTO_DETAILS, SENDING_ORDER, MANUAL_ONLY)
         private const val SCHEDULE_FORMATS =
             "schedule is daily@03:00, hours:2|4|6|12@03:00, days:2|3@03:00, weekly:MONDAY@03:00, charging or manual"
 

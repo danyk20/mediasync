@@ -19,6 +19,9 @@
     <string name="settings_animation_title">Animácia odosielania</string>
     <string name="settings_animation_switch">Papierové lietadielka</string>
     <string name="settings_animation_intro">Keď fotky a videá odošlete sami, každá sa poskladá do papierového lietadielka, ktoré odletí tak rýchlo, ako sa odosiela.</string>
+    <string name="settings_manual_only_title">Len ručná synchronizácia</string>
+    <string name="settings_manual_only_description">Tento telefón odosiela iba vtedy, keď klepnete na Synchronizovať teraz alebo zdieľate fotky do MediaSync. Plán prijímajúceho zariadenia ignoruje.</string>
+    <string name="settings_manual_only_description_computer">Tento počítač odosiela iba vtedy, keď zvolíte Synchronizovať teraz alebo naň presuniete súbory. Plán prijímajúceho zariadenia ignoruje.</string>
     <string name="settings_updates_title">Aktualizácie</string>
     <string name="settings_updates_installed">MediaSync %1$s, nainštalovaný z GitHubu.</string>
     <string name="settings_updates_check">Skontrolovať aktualizácie</string>

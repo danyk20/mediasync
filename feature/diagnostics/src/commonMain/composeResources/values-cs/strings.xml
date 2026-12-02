@@ -19,6 +19,9 @@
     <string name="settings_animation_title">Animace odesílání</string>
     <string name="settings_animation_switch">Papírové vlaštovky</string>
     <string name="settings_animation_intro">Když fotky a videa odešlete sami, každá se složí do papírové vlaštovky, která odletí tak rychle, jak se odesílá.</string>
+    <string name="settings_manual_only_title">Jen ruční synchronizace</string>
+    <string name="settings_manual_only_description">Tento telefon odesílá jen tehdy, když klepnete na Synchronizovat teď, nebo když fotky sdílíte do MediaSync. Plán přijímajícího zařízení ignoruje.</string>
+    <string name="settings_manual_only_description_computer">Tento počítač odesílá jen tehdy, když zvolíte Synchronizovat teď, nebo když na něj přetáhnete soubory. Plán přijímajícího zařízení ignoruje.</string>
     <string name="settings_updates_title">Aktualizace</string>
     <string name="settings_updates_installed">MediaSync %1$s, nainstalovaný z GitHubu.</string>
     <string name="settings_updates_check">Zkontrolovat aktualizace</string>

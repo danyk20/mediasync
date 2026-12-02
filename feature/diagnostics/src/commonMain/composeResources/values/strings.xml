@@ -20,6 +20,9 @@
     <string name="settings_animation_title">Sending animation</string>
     <string name="settings_animation_switch">Paper airplanes</string>
     <string name="settings_animation_intro">When you send photos and videos yourself, each one folds into a paper airplane that flies away as fast as it's sent.</string>
+    <string name="settings_manual_only_title">Manual sync only</string>
+    <string name="settings_manual_only_description">This phone sends only when you tap Sync now or share photos to MediaSync. It ignores the receiving device's schedule.</string>
+    <string name="settings_manual_only_description_computer">This computer sends only when you choose Sync now or drop files on it. It ignores the receiving device's schedule.</string>
     <string name="settings_login_title">Start at login</string>
     <string name="settings_login_switch">Start MediaSync when you log in</string>
     <string name="settings_login_intro">MediaSync starts hidden in the tray, so your sending devices can always reach this computer.</string>

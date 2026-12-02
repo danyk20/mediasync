@@ -191,6 +191,16 @@ class SenderSchedulerTest {
     }
 
     @Test
+    fun `turning manual sync only on before a due time stops that sync`() {
+        val h = Harness(daily)
+        h.at(1.hours) { h.schedules.value = SyncSchedule.Manual }
+
+        h.runFor(20.hours)
+
+        h.syncedAfter() shouldBe emptyList()
+    }
+
+    @Test
     fun `the first schedule on a computer counts the current period as done`() {
         val h = Harness(daily)
 

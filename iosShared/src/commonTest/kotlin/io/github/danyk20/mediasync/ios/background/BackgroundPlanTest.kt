@@ -56,6 +56,14 @@ class BackgroundPlanTest {
     }
 
     @Test
+    fun `manual sync only asks for no background run whatever the result`() {
+        for (result in BackgroundResult.entries) {
+            assertTrue(BackgroundPlan.nextRequests(result, now, onlyWhileCharging = false, manualOnly = true).isEmpty())
+        }
+        assertTrue(BackgroundPlan.afterBackground(now, onlyWhileCharging = false, manualOnly = true).isEmpty())
+    }
+
+    @Test
     fun `the refresh never waits for power`() {
         val requests = BackgroundPlan.nextRequests(BackgroundResult.INCOMPLETE, now, onlyWhileCharging = true)
         assertFalse(requests.single { it.kind == RequestKind.REFRESH }.needsPower)

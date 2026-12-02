@@ -19,7 +19,8 @@ class AutoSyncRuleTest {
         access: PhotoAccess = PhotoAccess.FULL,
         lastStartMillis: Long? = null,
         nowMillis: Long = 1_000_000L,
-    ): Boolean = shouldSyncOnForeground(paired, settingOn, wifiOk, access, lastStartMillis, nowMillis)
+        manualOnly: Boolean = false,
+    ): Boolean = shouldSyncOnForeground(paired, settingOn, wifiOk, access, lastStartMillis, nowMillis, manualOnly)
 
     @Test
     fun `syncs when everything allows it`() {
@@ -50,6 +51,11 @@ class AutoSyncRuleTest {
     fun `does not sync without photo access`() {
         assertFalse(ready(access = PhotoAccess.DENIED))
         assertFalse(ready(access = PhotoAccess.NOT_DETERMINED))
+    }
+
+    @Test
+    fun `manual sync only never syncs when the app opens`() {
+        assertFalse(ready(manualOnly = true))
     }
 
     @Test

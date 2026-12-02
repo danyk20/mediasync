@@ -53,8 +53,6 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
     val order by model.sendingOrder.collectAsState()
     val receiver by model.receiver.collectAsState()
     val name by model.deviceName.collectAsState()
-    val syncOn by model.syncOnOpen.collectAsState()
-    val chargingOnly by model.backgroundOnlyWhileCharging.collectAsState()
     var copied by remember { mutableStateOf(false) }
     var confirmForget by remember { mutableStateOf(false) }
     ScreenScaffold(title = Strings.SETTINGS_TITLE, onBack = null, bottomBar = bottomBar) {
@@ -66,18 +64,7 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
             PhotoDetailsSection(selected = details, onSelect = model::setPhotoDetails)
             SendingOrderSection(selected = order, onSelect = model::setSendingOrder)
             DeviceNameSection(name = name, onRename = model::renameDevice)
-            SwitchRow(
-                label = Strings.SYNC_ON_OPEN,
-                body = Strings.SYNC_ON_OPEN_BODY,
-                on = syncOn,
-                onChange = model::setSyncOnOpen,
-            )
-            SwitchRow(
-                label = Strings.BACKGROUND_CHARGING,
-                body = Strings.BACKGROUND_CHARGING_BODY,
-                on = chargingOnly,
-                onChange = model::setBackgroundOnlyWhileCharging,
-            )
+            SyncRows(model)
             MobileDataRow(model)
             Section(Strings.ABOUT_SECTION) { LabeledRow(Strings.VERSION_ROW, model.appVersion) }
             DiagnosticsSection(
@@ -185,15 +172,50 @@ private fun MobileDataRow(model: SettingsModel) {
 
 /** One on/off choice: its [label] and what it does, with a switch. */
 @Composable
-private fun SwitchRow(label: String, body: String, on: Boolean, onChange: (Boolean) -> Unit) = Row(
-    modifier = Modifier.fillMaxWidth().toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+private fun SyncRows(model: SettingsModel) {
+    val manualOnly by model.manualSyncOnly.collectAsState()
+    val syncOn by model.syncOnOpen.collectAsState()
+    val chargingOnly by model.backgroundOnlyWhileCharging.collectAsState()
+    SwitchRow(
+        label = Strings.MANUAL_ONLY,
+        body = Strings.MANUAL_ONLY_DESCRIPTION,
+        on = manualOnly,
+        onChange = model::setManualSyncOnly,
+    )
+    // Manual sync only leaves these two with nothing to do, so they are shown but cannot change.
+    SwitchRow(
+        label = Strings.SYNC_ON_OPEN,
+        body = Strings.SYNC_ON_OPEN_BODY,
+        on = syncOn,
+        onChange = model::setSyncOnOpen,
+        enabled = !manualOnly,
+    )
+    SwitchRow(
+        label = Strings.BACKGROUND_CHARGING,
+        body = Strings.BACKGROUND_CHARGING_BODY,
+        on = chargingOnly,
+        onChange = model::setBackgroundOnlyWhileCharging,
+        enabled = !manualOnly,
+    )
+}
+
+@Composable
+private fun SwitchRow(
+    label: String,
+    body: String,
+    on: Boolean,
+    onChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) = Row(
+    modifier = Modifier.fillMaxWidth()
+        .toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = onChange),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Column(Modifier.weight(1f)) {
         Text(label, style = MaterialTheme.typography.bodyLarge)
         Text(body, style = MaterialTheme.typography.bodyMedium)
     }
-    Switch(checked = on, onCheckedChange = null)
+    Switch(checked = on, onCheckedChange = null, enabled = enabled)
 }
 
 @Composable

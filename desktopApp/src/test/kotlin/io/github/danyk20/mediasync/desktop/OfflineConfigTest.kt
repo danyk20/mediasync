@@ -48,7 +48,7 @@ class OfflineConfigTest {
         runConfigOffline(paths, ConfigRequest.Set("bogus", "x")) shouldBe
             ConfigResult.Rejected(
                 "Unknown setting: bogus. Settings: role, backup-folder, schedule, start-at-login, " +
-                    "photo-details, sending-order",
+                    "photo-details, sending-order, manual-only",
             )
     }
 }

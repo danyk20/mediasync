@@ -170,6 +170,10 @@ sealed interface SyncSchedule {
     }
 }
 
+/** The schedule a sender follows: [SyncSchedule.Manual] when its user chose manual sync only. */
+fun SyncSchedule?.effectiveFor(manualOnly: Boolean): SyncSchedule =
+    if (manualOnly) SyncSchedule.Manual else this ?: SyncSchedule.Default
+
 /**
  * [time] on [date] in [zone]. A time daylight saving skips becomes the moment the clocks jump; a time that
  * occurs twice uses its first occurrence, so it runs once.

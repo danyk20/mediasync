@@ -31,9 +31,15 @@ object BackgroundPlan {
      * The requests after [result]: nothing when the iPhone is not paired or has no photo access (the app asks again
      * when it opens). After a finished sync the next long run is six hours away; a run that was stopped or failed asks
      * for one in an hour, and an incomplete one also a short refresh. With [onlyWhileCharging], the long run waits for
-     * power.
+     * power. With [manualOnly] (manual sync only) there is no request at all.
      */
-    fun nextRequests(result: BackgroundResult, nowMillis: Long, onlyWhileCharging: Boolean): List<RequestSpec> {
+    fun nextRequests(
+        result: BackgroundResult,
+        nowMillis: Long,
+        onlyWhileCharging: Boolean,
+        manualOnly: Boolean = false,
+    ): List<RequestSpec> {
+        if (manualOnly) return emptyList()
         val refresh = RequestSpec(
             RequestKind.REFRESH,
             nowMillis + REFRESH_DELAY_MILLIS,
@@ -53,9 +59,12 @@ object BackgroundPlan {
         }
     }
 
-    /** The request asked for when the app goes to the background: a long run in an hour, in case none is pending. */
-    fun afterBackground(nowMillis: Long, onlyWhileCharging: Boolean): List<RequestSpec> =
-        listOf(processing(nowMillis + PROCESSING_DELAY_MILLIS, onlyWhileCharging))
+    /**
+     * The request asked for when the app goes to the background: a long run in an hour, in case none is pending. None
+     * with [manualOnly].
+     */
+    fun afterBackground(nowMillis: Long, onlyWhileCharging: Boolean, manualOnly: Boolean = false): List<RequestSpec> =
+        if (manualOnly) emptyList() else listOf(processing(nowMillis + PROCESSING_DELAY_MILLIS, onlyWhileCharging))
 
     private fun processing(earliestBeginMillis: Long, onlyWhileCharging: Boolean) = RequestSpec(
         RequestKind.PROCESSING,

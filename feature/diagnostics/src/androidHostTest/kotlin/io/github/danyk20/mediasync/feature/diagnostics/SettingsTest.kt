@@ -125,6 +125,32 @@ class SettingsTest {
     }
 
     @Test
+    fun theManualSyncOnlyIsOffUntilTheUserTurnsItOn() {
+        val viewModel = viewModel()
+        viewModel.uiState.value.manualSyncOnly shouldBe false
+
+        viewModel.onManualSyncOnlyChange(true)
+
+        settings.manualSyncOnly.value shouldBe true
+        viewModel.uiState.value.manualSyncOnly shouldBe true
+    }
+
+    @Test
+    fun theManualSyncOnlyRowTogglesItOnASendingDevice() {
+        show(SettingsUiState("1", "1", sends = true, manualSyncOnly = false))
+
+        composeRule.onNodeWithText("Manual sync only").performScrollTo().assertIsOff().performClick()
+        events shouldBe listOf("manual true")
+    }
+
+    @Test
+    fun theManualSyncOnlyRowIsHiddenOnAReceivingDevice() {
+        show(SettingsUiState("1", "1", sends = false))
+
+        composeRule.onAllNodesWithText("Manual sync only").assertCountEquals(0)
+    }
+
+    @Test
     fun theWholeAnimationRowTogglesIt() {
         show(SettingsUiState("1", "1", sendAnimation = true))
 
@@ -341,6 +367,7 @@ class SettingsTest {
                         onCheckUpdates = { events += "check" },
                         onOpenRelease = { events += "open $it" },
                         onSendAnimation = { events += "animation $it" },
+                        onManualSyncOnly = { events += "manual $it" },
                     )
                 }
             }

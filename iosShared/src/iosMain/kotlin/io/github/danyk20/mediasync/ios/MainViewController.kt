@@ -5,6 +5,7 @@
 package io.github.danyk20.mediasync.ios
 
 import androidx.compose.ui.window.ComposeUIViewController
+import io.github.danyk20.mediasync.ios.background.cancelBackgroundRequests
 import io.github.danyk20.mediasync.ios.model.AppModel
 import io.github.danyk20.mediasync.ios.model.ReceiverSearch
 import io.github.danyk20.mediasync.platform.ios.IosPaths
@@ -39,6 +40,7 @@ fun MainViewController(sender: IosSender): UIViewController {
         appVersion = appVersion(),
         fallbackName = sender.defaultDeviceName,
         diagnostics = { readDiagnostics(IosPaths(applicationSupportPath(), cachesPath()).diagnostics) },
+        manualSyncOnlyTurnedOn = { cancelBackgroundRequests() },
     )
     AppHost.attach(model)
     return ComposeUIViewController {

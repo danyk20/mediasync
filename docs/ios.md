@@ -132,6 +132,8 @@ it is not a schedule, and sending may wait for hours or for days.
   start the next part.
 - **While the app is open:** a new photo or video starts a sync after two seconds of quiet, when the app is on screen
   and the other conditions above are met. Sending also starts when the app comes to the front.
+- **Manual sync only:** in Settings, off at first. On, the app runs no background sync, none when it opens and none
+  when the photo library changes. Sync now still sends, and so does Try again.
 - **Free Apple ID installs:** an app installed with a free Apple ID stops opening after 7 days. Apps such as AltStore
   and Sideloadly renew it while the computer that installed it is reachable. A renewal is needed before background
   sending works again.

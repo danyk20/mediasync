@@ -33,7 +33,7 @@ import io.github.danyk20.mediasync.core.datastore.createSettingsDataStore
 import io.github.danyk20.mediasync.core.diagnostics.FileDiagnosticLog
 import io.github.danyk20.mediasync.core.media.MediaLibrary
 import io.github.danyk20.mediasync.core.model.DeviceRole
-import io.github.danyk20.mediasync.core.model.SyncSchedule
+import io.github.danyk20.mediasync.core.model.effectiveFor
 import io.github.danyk20.mediasync.feature.consumer.CloudflareOAuthClient
 import io.github.danyk20.mediasync.feature.consumer.SignInListener
 import io.github.danyk20.mediasync.platform.desktop.DesktopDeviceConditions
@@ -79,8 +79,8 @@ import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toOkioPath
 
@@ -253,7 +253,11 @@ interface DesktopModule {
             identity: IdentityProvider,
             scheduler: SenderScheduler,
             drops: DropSender,
-        ): SendingPart = SendingPart(sync::cancel, identity, scheduler, ::logStartProblem, drops::sendQueued)
+            settings: SettingsRepository,
+        ): SendingPart = SendingPart(sync::cancel, identity, scheduler, ::logStartProblem) {
+            // Manual sync only: the files still queued wait for Sync now, as the user asked for them to.
+            if (!runBlocking { settings.manualSyncOnly.first() }) drops.sendQueued()
+        }
 
         /** The schedule the paired receiver told this computer; see [SenderScheduler]. */
         @Provides
@@ -266,10 +270,11 @@ interface DesktopModule {
             conditions: DeviceConditions,
             sync: ProducerSync,
             drops: DropSender,
+            settings: SettingsRepository,
             clock: Clock,
         ): SenderScheduler = SenderScheduler(
-            consumerSchedule = peers.observeConsumer().map { consumer ->
-                consumer?.let { it.schedule ?: SyncSchedule.Default }
+            consumerSchedule = combine(peers.observeConsumer(), settings.manualSyncOnly) { consumer, manualOnly ->
+                consumer?.let { it.schedule.effectiveFor(manualOnly) }
             },
             folderChanges = library.changes(),
             lastSyncMillis = { recorder.record.value.lastSyncMillis },

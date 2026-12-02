@@ -149,6 +149,8 @@ object Strings {
     const val DEVICE_NAME_LABEL = "Name shown to the receiving device"
     const val DEVICE_NAME_SAVE = "Save name"
     const val DEVICE_NAME_HINT = "Leave it empty to use the default name."
+    const val MANUAL_ONLY = "Manual sync only"
+    const val MANUAL_ONLY_DESCRIPTION = "Sends only when you tap Sync now. No background or automatic syncs."
     const val SYNC_ON_OPEN = "Sync when the app opens"
     const val SYNC_ON_OPEN_BODY = "Start a sync each time MediaSync opens, if photos are waiting."
     const val BACKGROUND_CHARGING = "Only while charging"

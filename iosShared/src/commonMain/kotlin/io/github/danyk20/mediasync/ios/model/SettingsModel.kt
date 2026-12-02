@@ -63,6 +63,8 @@ class SettingsModel(
     private val fallbackName: String,
     private val forget: suspend () -> Unit,
     private val diagnosticsText: () -> String,
+    /** Runs when manual sync only is turned on, so the background requests already asked for are cancelled. */
+    private val manualSyncOnlyTurnedOn: () -> Unit = {},
 ) {
     /** What is removed before sending. */
     val photoDetails: StateFlow<PhotoDetails> =
@@ -126,6 +128,18 @@ class SettingsModel(
     fun setBackgroundOnlyWhileCharging(on: Boolean) {
         prefs.backgroundOnlyWhileCharging = on
         chargingOnly.value = on
+    }
+
+    private val manualOnly = MutableStateFlow(prefs.manualSyncOnly)
+
+    /** Whether this iPhone syncs only when the user asks. */
+    val manualSyncOnly: StateFlow<Boolean> = manualOnly.asStateFlow()
+
+    /** Turns manual sync only on or off. On, no background or automatic sync starts from then on. */
+    fun setManualSyncOnly(on: Boolean) {
+        prefs.manualSyncOnly = on
+        manualOnly.value = on
+        if (on) manualSyncOnlyTurnedOn()
     }
 
     /** Forgets the receiving device; the navigator then shows the pairing screen. */

@@ -233,6 +233,68 @@ class BackgroundTest {
     }
 
     @Test
+    fun manualSyncOnlyStopsTheSendingPhonesScheduledSync() = runTest {
+        settings.setRole(DeviceRole.PRODUCER)
+        pairWithConsumer(SyncSchedule.Daily(LocalTime(3, 0)))
+        settings.setManualSyncOnly(true)
+
+        scheduler().applyCurrentPlan()
+
+        scheduler().plans().first() shouldBe BackgroundPlan(DeviceRole.PRODUCER, SyncSchedule.Manual)
+        pending(DeviceRole.PRODUCER).shouldBeEmpty()
+    }
+
+    @Test
+    fun turningManualSyncOnlyOffQueuesTheScheduledSyncAgain() = runTest {
+        settings.setRole(DeviceRole.PRODUCER)
+        pairWithConsumer(SyncSchedule.Daily(LocalTime(3, 0)))
+        settings.setManualSyncOnly(true)
+        scheduler().applyCurrentPlan()
+
+        settings.setManualSyncOnly(false)
+        scheduler().applyCurrentPlan()
+
+        pending(DeviceRole.PRODUCER).shouldHaveSize(1)
+    }
+
+    @Test
+    fun aFinishedRunWithManualSyncOnlyQueuesNothing() = runTest {
+        settings.setRole(DeviceRole.PRODUCER)
+        pairWithConsumer(SyncSchedule.Daily(LocalTime(3, 0)))
+        settings.setManualSyncOnly(true)
+
+        scheduler().finished(DeviceRole.PRODUCER, due = ZonedDateTime.parse("2026-10-14T03:00+02:00[Europe/Zurich]"))
+
+        pending(DeviceRole.PRODUCER).shouldBeEmpty()
+    }
+
+    @Test
+    fun aGuardRunThatMeetsTheSwitchTurnedOffQueuesTheNextRun() = runTest {
+        settings.setRole(DeviceRole.PRODUCER)
+        pairWithConsumer(SyncSchedule.Daily(LocalTime(3, 0)))
+        settings.setManualSyncOnly(true)
+        val sync = producerSync { ProducerState.Idle() }
+        runSyncWorker(sync) shouldBe ListenableWorker.Result.success()
+        pending(DeviceRole.PRODUCER).shouldBeEmpty()
+
+        settings.setManualSyncOnly(false)
+        scheduler().finished(DeviceRole.PRODUCER, due = null)
+
+        pending(DeviceRole.PRODUCER).shouldHaveSize(1)
+    }
+
+    @Test
+    fun aScheduledSyncQueuedBeforeManualSyncOnlyDoesNothing() = runTest {
+        settings.setRole(DeviceRole.PRODUCER)
+        settings.setManualSyncOnly(true)
+        val sync = producerSync { ProducerState.Idle() }
+
+        runSyncWorker(sync) shouldBe ListenableWorker.Result.success()
+
+        coVerify(exactly = 0) { sync.syncAndWait(any(), any(), any()) }
+    }
+
+    @Test
     fun wheneverChargingSyncsWhenNewPhotosArrive() = runTest {
         settings.setRole(DeviceRole.PRODUCER)
         pairWithConsumer(SyncSchedule.WhileCharging)
@@ -559,6 +621,7 @@ class BackgroundTest {
                 scheduler,
                 history,
                 notifications,
+                settings,
             )
         }
     }

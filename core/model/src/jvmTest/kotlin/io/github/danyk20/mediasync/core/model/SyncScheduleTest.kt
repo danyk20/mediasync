@@ -99,6 +99,14 @@ class SyncScheduleTest {
     }
 
     @Test
+    fun aSendingDeviceFollowsItsReceiverUnlessItSyncsOnlyWhenAsked() {
+        SyncSchedule.WhileCharging.effectiveFor(manualOnly = false) shouldBe SyncSchedule.WhileCharging
+        SyncSchedule.WhileCharging.effectiveFor(manualOnly = true) shouldBe SyncSchedule.Manual
+        val noSchedule: SyncSchedule? = null
+        noSchedule.effectiveFor(manualOnly = false) shouldBe SyncSchedule.Default
+    }
+
+    @Test
     fun chargingAndManualHaveNoDueTimes() {
         val now = at("2026-10-14T12:00+02:00")
 
