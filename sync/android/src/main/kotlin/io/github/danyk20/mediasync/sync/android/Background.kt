@@ -275,7 +275,9 @@ class SyncScheduler(
         when (role) {
             DeviceRole.PRODUCER ->
                 consumer?.let { BackgroundPlan(DeviceRole.PRODUCER, it.schedule.effectiveFor(manualOnly)) }
+
             DeviceRole.CONSUMER -> BackgroundPlan(DeviceRole.CONSUMER, own)
+
             null -> null
         }
     }

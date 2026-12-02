@@ -200,23 +200,18 @@ private fun SyncRows(model: SettingsModel) {
 }
 
 @Composable
-private fun SwitchRow(
-    label: String,
-    body: String,
-    on: Boolean,
-    onChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
-) = Row(
-    modifier = Modifier.fillMaxWidth()
-        .toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = onChange),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Column(Modifier.weight(1f)) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Text(body, style = MaterialTheme.typography.bodyMedium)
+private fun SwitchRow(label: String, body: String, on: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) =
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(body, style = MaterialTheme.typography.bodyMedium)
+        }
+        Switch(checked = on, onCheckedChange = null, enabled = enabled)
     }
-    Switch(checked = on, onCheckedChange = null, enabled = enabled)
-}
 
 @Composable
 private fun DiagnosticsSection(copied: Boolean, onCopy: () -> Unit) = Section(Strings.DIAGNOSTICS_SECTION) {
