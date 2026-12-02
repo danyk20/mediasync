@@ -1,6 +1,7 @@
 // Build tools bring in some libraries in versions with known vulnerabilities: the Android Gradle plugin and its lint
 // (Bouncy Castle, jose4j, JDOM, Commons Lang, HttpClient, Guava), Kover (FreeMarker), Licensee (Plexus Utils), and the
-// KSP processors and test runtimes (Guava). None of them ship in the app; they only run during builds. Until the tools bring patched versions themselves, every
+// KSP processors and test runtimes (Guava), and Kotlin's Swift export (OpenTelemetry). None of them ship in the app;
+// they only run during builds. Until the tools bring patched versions themselves, every
 // configuration of every project, plugin classpaths included, raises them to at least these versions.
 //
 // Remove a line once the tools bring that version or a newer one. Applied by settings.gradle.kts and by
@@ -19,6 +20,10 @@ gradle.lifecycle.beforeProject {
         "org.apache.httpcomponents:httpclient" to "4.5.14",
         // Deserializing CompactHashMap and its kin could exhaust memory. Its versions carry a flavor: -jre, -android.
         "com.google.guava:guava" to "33.7.2-jre",
+        // W3C Baggage propagation could allocate unbounded memory, and tracestate parsing took quadratic time.
+        // The API and its context module move together.
+        "io.opentelemetry:opentelemetry-api" to "1.67.0",
+        "io.opentelemetry:opentelemetry-context" to "1.67.0",
     )
     val raise = Action<DependencyResolveDetails> {
         val minimum = patched["${requested.group}:${requested.name}"] ?: return@Action
