@@ -487,6 +487,23 @@ jobs:
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen --version
           xcrun simctl list devices available | head -n 20
+      # The simulator boots in the background now, so its boot (about 3 minutes) overlaps the Gradle and Xcode builds
+      # below. The device is the same as before: the first available iPhone. The boot's result goes to a file in
+      # $RUNNER_TEMP, which the wait step reads; the process is detached with nohup so it survives between steps.
+      - name: Start booting the simulator in the background
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "Simulator: $udid"
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+          status="$RUNNER_TEMP/sim-boot.status"
+          rm -f "$status"
+          nohup bash -c '
+            xcrun simctl boot "$1" || true
+            xcrun simctl bootstatus "$1" -b
+            echo $? > "$2"
+          ' _ "$udid" "$status" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/sim-boot.pid"
       # One Gradle call: the tests and the framework the app links share one configuration and one daemon. The next step
       # (Xcode) then skips its own Gradle run (MEDIASYNC_PREBUILT_FRAMEWORK, see iosApp/project.yml).
       - name: Test the shared UI and build its framework
@@ -520,23 +537,41 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         run: scripts/gradlew-retrying.sh :iosShared:compileKotlinIosArm64
       # Builds the app and its tests once: the tests run below without building again. Built for any simulator, so it
-      # does not wait for one; nothing boots meanwhile (a boot on this 3-core runner slowed XcodeGen and xcodebuild by
-      # about 5 minutes).
+      # does not wait for the boot started above (the build targets "generic/platform=iOS Simulator").
       - name: Build the app and its tests for the iOS Simulator
         env:
           MEDIASYNC_PREBUILT_FRAMEWORK: "1"
           MEDIASYNC_XCODE_ACTION: build-for-testing
         run: MEDIASYNC_DESTINATION="generic/platform=iOS Simulator" scripts/ios-build.sh simulator
-      # One simulator for the tests and the smoke launch, booted after the builds: a boot next to Gradle or xcodebuild
-      # slows both on this runner.
-      - name: Boot a simulator
+      # One simulator for the tests and the smoke launch: waits for the boot started in the background above, and fails
+      # with the boot log if the boot failed or does not finish in 10 minutes.
+      - name: Wait for the simulator
         run: |
           set -euo pipefail
-          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
-          echo "Simulator: $udid"
-          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid" || true
-          xcrun simctl bootstatus "$udid" -b
+          status="$RUNNER_TEMP/sim-boot.status"
+          pid=$(cat "$RUNNER_TEMP/sim-boot.pid")
+          deadline=$((SECONDS + 600))
+          until [ -s "$status" ]; do
+            if ! kill -0 "$pid" 2>/dev/null && [ ! -s "$status" ]; then
+              echo "::error::The simulator boot stopped without a result"
+              cat "$RUNNER_TEMP/sim-boot.log" || true
+              exit 1
+            fi
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::The simulator did not finish booting within 10 minutes"
+              cat "$RUNNER_TEMP/sim-boot.log" || true
+              exit 1
+            fi
+            sleep 2
+          done
+          code=$(cat "$status")
+          if [ "$code" -ne 0 ]; then
+            echo "::error::The simulator failed to boot (exit $code)"
+            cat "$RUNNER_TEMP/sim-boot.log" || true
+            exit 1
+          fi
+          echo "Simulator $SIM_UDID is booted"
+          xcrun simctl bootstatus "$SIM_UDID" -b
       # The Swift side of internet sync (M11 F4): the Worker protocol's crypto, signing and REST, checked against the golden
       # vectors that the Kotlin tests use (iosApp/MediaSyncTests). On the simulator; no network.
       - name: Unit tests of the app's Swift code on the iOS Simulator
