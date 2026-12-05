@@ -48,9 +48,12 @@ class SignalCodec(private val cipher: SignalingCipher) {
     fun seal(signal: Signal): ByteArray =
         cipher.seal(JSON.encodeToString(Signal.serializer(), signal).encodeToByteArray())
 
-    /** @throws IOException if it wasn't sealed for this pair, or isn't a signal this version knows. */
-    fun open(sealed: ByteArray): Signal = try {
-        JSON.decodeFromString(Signal.serializer(), cipher.open(sealed).decodeToString())
+    /**
+     * Opens a signal that [expectedSenderRole] sealed for this pair.
+     * @throws IOException if it wasn't sealed for this pair, or isn't a signal this version knows.
+     */
+    fun open(sealed: ByteArray, expectedSenderRole: SignalingRole): Signal = try {
+        JSON.decodeFromString(Signal.serializer(), cipher.open(sealed, expectedSenderRole).decodeToString())
     } catch (e: SerializationException) {
         throw IOException("Not a signal this version knows", e)
     }

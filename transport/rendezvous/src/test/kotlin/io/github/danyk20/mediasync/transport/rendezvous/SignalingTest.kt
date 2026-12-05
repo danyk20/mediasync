@@ -46,12 +46,16 @@ class SignalingTest {
 
         val sealed = cipher.seal(offer)
 
-        SignalingCipher(secret, "pair-a").open(sealed).decodeToString() shouldBe "v=0 offer"
+        SignalingCipher(secret, "pair-a").open(sealed, SignalingRole.PRODUCER).decodeToString() shouldBe "v=0 offer"
         sealed.toByteString() shouldNotBe cipher.seal(offer).toByteString() // A fresh nonce each time.
-        shouldThrow<IOException> { SignalingCipher(secret, "pair-b").open(sealed) } // Replayed into another pair.
-        shouldThrow<IOException> { SignalingCipher(ByteArray(32), "pair-a").open(sealed) }
-        shouldThrow<IOException> { cipher.open(sealed.copyOf().also { it[it.size - 1] = (it.last() + 1).toByte() }) }
-        shouldThrow<IOException> { cipher.open(byteArrayOf(1, 2, 3)) }
+        // Replayed into another pair.
+        shouldThrow<IOException> { SignalingCipher(secret, "pair-b").open(sealed, SignalingRole.PRODUCER) }
+        shouldThrow<IOException> {
+            SignalingCipher(ByteArray(32), "pair-a").open(sealed, SignalingRole.PRODUCER)
+        }
+        val changed = sealed.copyOf().also { it[it.size - 1] = (it.last() + 1).toByte() }
+        shouldThrow<IOException> { cipher.open(changed, SignalingRole.PRODUCER) }
+        shouldThrow<IOException> { cipher.open(byteArrayOf(1, 2, 3), SignalingRole.PRODUCER) }
         shouldThrow<IllegalArgumentException> { SignalingCipher(ByteArray(16), "pair-a") }
     }
 
@@ -65,10 +69,12 @@ class SignalingTest {
             Signal.Bye("s1"),
         )
 
-        signals.map { codec.open(codec.seal(it)) } shouldBe signals
-        shouldThrow<IOException> { SignalCodec(SignalingCipher(secret, "pair-b")).open(codec.seal(signals[0])) }
+        signals.map { codec.open(codec.seal(it), SignalingRole.PRODUCER) } shouldBe signals
+        shouldThrow<IOException> {
+            SignalCodec(SignalingCipher(secret, "pair-b")).open(codec.seal(signals[0]), SignalingRole.PRODUCER)
+        }
         val unknown = SignalingCipher(secret, "pair-a").seal("""{"type":"later","session":"s"}""".encodeToByteArray())
-        shouldThrow<IOException> { codec.open(unknown) }
+        shouldThrow<IOException> { codec.open(unknown, SignalingRole.PRODUCER) }
     }
 
     @Test

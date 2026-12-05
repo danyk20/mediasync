@@ -15,6 +15,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.toByteString
 import org.junit.jupiter.api.Test
@@ -52,14 +53,39 @@ class GoldenVectorsTest {
     fun theVectorOpensToItsPlaintextForItsPair() {
         val cipher = SignalingCipher(secret(seal), seal.text("pairId"))
 
-        cipher.open(seal.text("sealedHex").decodeHex().toByteArray()) shouldBe plaintext(seal)
+        cipher.open(seal.text("sealedHex").decodeHex().toByteArray(), SignalingRole.PRODUCER) shouldBe plaintext(seal)
+    }
+
+    @Test
+    fun aVersionTwoSealWithTheFixedNonceMatchesTheVector() {
+        val cipher = SignalingCipher(secret(seal), seal.text("pairId"))
+
+        cipher.sealV2(v2Plaintext(), SignalingRole.PRODUCER, v2Ts(), v2Nonce())
+            .toByteString().hex() shouldBe seal.text("v2SealedHex")
+    }
+
+    @Test
+    fun theVersionTwoVectorOpensForItsRoleAndClock() {
+        val cipher = SignalingCipher(secret(seal), seal.text("pairId"), clock = { v2Ts() })
+
+        cipher.open(seal.text("v2SealedHex").decodeHex().toByteArray(), SignalingRole.PRODUCER) shouldBe v2Plaintext()
+    }
+
+    @Test
+    fun theVersionTwoVectorDoesNotOpenAsTheOtherRole() {
+        val cipher = SignalingCipher(secret(seal), seal.text("pairId"), clock = { v2Ts() })
+
+        runCatching { cipher.open(seal.text("v2SealedHex").decodeHex().toByteArray(), SignalingRole.CONSUMER) }
+            .isFailure shouldBe true
     }
 
     @Test
     fun theVectorDoesNotOpenForAnotherPair() {
         val other = SignalingCipher(secret(seal), "00".repeat(32))
 
-        runCatching { other.open(seal.text("sealedHex").decodeHex().toByteArray()) }.isFailure shouldBe true
+        val sealed = seal.text("sealedHex").decodeHex().toByteArray()
+
+        runCatching { other.open(sealed, SignalingRole.PRODUCER) }.isFailure shouldBe true
     }
 
     @Test
@@ -103,6 +129,12 @@ class GoldenVectorsTest {
     private fun secret(vector: JsonObject) = vector.text("pairSecretHex").decodeHex().toByteArray()
 
     private fun plaintext(vector: JsonObject) = vector.text("plaintextUtf8").encodeToByteArray()
+
+    private fun v2Plaintext() = seal.text("v2PlaintextUtf8").encodeToByteArray()
+
+    private fun v2Ts() = seal.getValue("v2Ts").jsonPrimitive.long
+
+    private fun v2Nonce() = seal.text("v2NonceHex").decodeHex().toByteArray()
 
     /** A random source that gives the vector's nonce, and nothing else. */
     private fun fixedNonce(vector: JsonObject): SecureRandom {
