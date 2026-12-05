@@ -8,6 +8,17 @@
     <string name="relay_nearly_used_up_text">La synchro par Internet cesse d\'utiliser le relais à %1$s Go ce mois-ci, pour rester gratuite. Les appareils qui peuvent se connecter directement, ainsi que le Wi-Fi, continuent de synchroniser.</string>
     <string name="relay_used_up_title">Le forfait relais est épuisé</string>
     <string name="relay_used_up_text">Jusqu\'à son renouvellement le mois prochain, les appareils qui ne peuvent pas se connecter directement ne se synchronisent que par Wi-Fi.</string>
+    <string name="quiet_senders_channel">Appareils qui ne synchronisent plus</string>
+    <plurals name="quiet_senders_title">
+        <item quantity="one">Pas synchronisé depuis %d jour</item>
+        <item quantity="many">Pas synchronisé depuis %d jours</item>
+        <item quantity="other">Pas synchronisé depuis %d jours</item>
+    </plurals>
+    <plurals name="quiet_senders_text">
+        <item quantity="one">%1$s n\'a pas synchronisé depuis %2$d jour.</item>
+        <item quantity="many">%1$s n\'a pas synchronisé depuis %2$d jours.</item>
+        <item quantity="other">%1$s n\'a pas synchronisé depuis %2$d jours.</item>
+    </plurals>
     <string name="sync_notification_sending">Envoi de photos et vidéos</string>
     <string name="sync_notification_sending_to">Envoi vers %1$s</string>
     <string name="sync_notification_ready">Prêt à recevoir photos et vidéos</string>

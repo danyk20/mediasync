@@ -53,10 +53,10 @@ internal fun ApplicationScope.MediaSyncTray(
     }
 }
 
-/** How the system shows [this] notice: a failure as an error, a relay warning as a warning. */
+/** How the system shows [this] notice: a failure as an error, a relay or quiet-sender warning as a warning. */
 private fun DesktopNotice.kind(): Notification.Type = when (this) {
     is DesktopNotice.SyncFailed -> Notification.Type.Error
-    is DesktopNotice.RelayLow -> Notification.Type.Warning
+    is DesktopNotice.RelayLow, is DesktopNotice.QuietSender -> Notification.Type.Warning
     is DesktopNotice.Sent, is DesktopNotice.Received -> Notification.Type.Info
 }
 

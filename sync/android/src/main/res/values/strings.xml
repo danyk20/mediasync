@@ -8,6 +8,15 @@
     <string name="relay_nearly_used_up_text">Internet sync stops using the relay at %1$s GB this month, so it stays free. Devices that can connect directly, and Wi-Fi, still sync.</string>
     <string name="relay_used_up_title">The relay allowance is used up</string>
     <string name="relay_used_up_text">Until it starts over next month, devices that can\'t connect directly sync over Wi-Fi only.</string>
+    <string name="quiet_senders_channel">Devices that stopped syncing</string>
+    <plurals name="quiet_senders_title">
+        <item quantity="one">Not synced for %d day</item>
+        <item quantity="other">Not synced for %d days</item>
+    </plurals>
+    <plurals name="quiet_senders_text">
+        <item quantity="one">%1$s hasn\'t synced in %2$d day.</item>
+        <item quantity="other">%1$s hasn\'t synced in %2$d days.</item>
+    </plurals>
     <string name="sync_notification_sending">Sending photos and videos</string>
     <string name="sync_notification_sending_to">Sending to %1$s</string>
     <string name="sync_notification_ready">Ready to receive photos and videos</string>

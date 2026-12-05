@@ -10,10 +10,12 @@ import androidx.core.content.edit
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ListenableWorker
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OutOfQuotaPolicy
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import dev.zacsweers.metro.AppScope
@@ -188,9 +190,17 @@ class SyncScheduler(
     private val clock: Clock,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
-    /** Follows the role and the schedule while the app runs. Call once, at start-up. */
+    /**
+     * Follows the role and the schedule while the app runs, and checks for quiet senders once a day (see
+     * [QuietSendersWorker]). Call once, at start-up.
+     */
     fun start() {
         scope.launch { plans().distinctUntilChanged().collect { apply(it) } }
+        workManager.enqueueUniquePeriodicWork(
+            QUIET_SENDERS,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<QuietSendersWorker>(1, TimeUnit.DAYS).addTag(TAG).build(),
+        )
     }
 
     /**
@@ -407,9 +417,16 @@ class SyncScheduler(
         private val MISSED_AFTER: Duration = Duration.ofHours(1)
         private const val SYNC_NOW = "sync-now"
         private const val RECEIVE_NOW = "receive-now"
+        private const val QUIET_SENDERS = "quiet-senders"
 
         /** Every background job MediaSync has, for diagnostics. */
-        val WORK_NAMES = listOf(nameOf(DeviceRole.PRODUCER), nameOf(DeviceRole.CONSUMER), SYNC_NOW, RECEIVE_NOW)
+        val WORK_NAMES = listOf(
+            nameOf(DeviceRole.PRODUCER),
+            nameOf(DeviceRole.CONSUMER),
+            SYNC_NOW,
+            RECEIVE_NOW,
+            QUIET_SENDERS,
+        )
         private const val WINDOW_LEAD_MINUTES = 5L
         private const val STAGGER_SECONDS = 180L
     }

@@ -8,6 +8,19 @@
     <string name="relay_nearly_used_up_text">Синхронізація через інтернет перестане використовувати ретрансляцію при %1$s ГБ цього місяця, щоб вона залишалася безкоштовною. Пристрої, які можуть з’єднатися напряму, та Wi-Fi і далі синхронізуються.</string>
     <string name="relay_used_up_title">Ліміт ретрансляції вичерпано</string>
     <string name="relay_used_up_text">До наступного місяця, коли ліміт скинеться, пристрої, які не можуть з’єднатися напряму, синхронізуються лише через Wi-Fi.</string>
+    <string name="quiet_senders_channel">Пристрої, які перестали синхронізуватися</string>
+    <plurals name="quiet_senders_title">
+        <item quantity="one">Без синхронізації %d день</item>
+        <item quantity="few">Без синхронізації %d дні</item>
+        <item quantity="many">Без синхронізації %d днів</item>
+        <item quantity="other">Без синхронізації %d дня</item>
+    </plurals>
+    <plurals name="quiet_senders_text">
+        <item quantity="one">%1$s не синхронізується вже %2$d день.</item>
+        <item quantity="few">%1$s не синхронізується вже %2$d дні.</item>
+        <item quantity="many">%1$s не синхронізується вже %2$d днів.</item>
+        <item quantity="other">%1$s не синхронізується вже %2$d дня.</item>
+    </plurals>
     <string name="sync_notification_sending">Надсилання фото й відео</string>
     <string name="sync_notification_sending_to">Надсилання на %1$s</string>
     <string name="sync_notification_ready">Готово до прийому фото й відео</string>

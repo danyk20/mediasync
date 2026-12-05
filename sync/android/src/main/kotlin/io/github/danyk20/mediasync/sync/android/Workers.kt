@@ -378,6 +378,39 @@ class ReceiveNowWorker(
     }
 }
 
+/**
+ * Once a day, a receiving phone checks whether a paired phone has stopped syncing (docs/PLAN.md §10.3), and tells
+ * its user (see [QuietSendersAlerts]). Off in *Settings*, or on a sending phone, it does nothing. The first check
+ * on this phone starts the count for phones paired before it, so they don't alert right after an update.
+ */
+@AssistedInject
+class QuietSendersWorker(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val settings: SettingsRepository,
+    private val peers: PeerStore,
+    private val alerts: QuietSendersAlerts,
+    private val clock: Clock,
+) : CoroutineWorker(context, params) {
+
+    @AssistedFactory
+    @WorkerKey(QuietSendersWorker::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : WorkerAssistedFactory {
+        override fun create(context: Context, params: WorkerParameters): QuietSendersWorker
+    }
+
+    override suspend fun doWork(): Result {
+        if (settings.role.first() != DeviceRole.CONSUMER || !settings.quietAlert.first()) return Result.success()
+        val now = clock.millis()
+        val since = alerts.since() ?: now.also { alerts.setSince(it) }
+        val days = settings.quietAlertDays.first()
+        val known = withContext(Dispatchers.IO) { peers.observeAll().first() }
+        quietSenders(known, now, days, alerts.read(), since).forEach { alerts.tell(it, days, now) }
+        return Result.success()
+    }
+}
+
 /** The transfer a receiving notification shows, with the sending phone's name. */
 private fun incoming(receiver: ConsumerReceiver, peers: PeerStore): Flow<Incoming?> = receiver.state.map { state ->
     state.transfers.entries.firstOrNull()?.let { (producer, progress) ->

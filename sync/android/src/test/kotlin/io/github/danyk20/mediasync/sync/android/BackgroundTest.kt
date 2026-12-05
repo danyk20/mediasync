@@ -4,6 +4,9 @@
  */
 package io.github.danyk20.mediasync.sync.android
 
+import android.Manifest
+import android.app.Application
+import android.app.NotificationManager
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -23,6 +26,7 @@ import androidx.work.workDataOf
 import io.github.danyk20.mediasync.core.database.ConsumerFacts
 import io.github.danyk20.mediasync.core.database.MediaSyncDatabase
 import io.github.danyk20.mediasync.core.database.PeerStore
+import io.github.danyk20.mediasync.core.model.DeviceId
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.core.model.SyncSchedule
 import io.github.danyk20.mediasync.core.testing.FakeSettingsRepository
@@ -59,6 +63,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class BackgroundTest {
@@ -596,6 +601,57 @@ class BackgroundTest {
         receiveWindowDone(due, pluggedInAt, millis("2026-10-15T08:00+02:00"), ReceiverState()) shouldBe true
         receiveWindowDone(null, pluggedInAt, millis("2026-10-16T07:00+02:00"), ReceiverState()) shouldBe false
     }
+
+    @Test
+    fun aReceivingPhoneTellsOnceOfASenderQuietForTheChosenDays() = runTest {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val alerted = shadowOf(context.getSystemService(NotificationManager::class.java))
+        settings.setRole(DeviceRole.CONSUMER)
+        pairSender(sendingPhone, lastSync = millis("2026-10-01T10:00+02:00")) // Quiet for 13 days, past the week.
+
+        runQuietSenders()
+        alerted.allNotifications.size shouldBe 1
+        // The next check tells nothing more: the sender is still quiet from the same sync.
+        runQuietSenders()
+        alerted.allNotifications.size shouldBe 1
+    }
+
+    @Test
+    fun aSenderThatSyncedRecentlyOrAReceiverWithTheSwitchOffIsNotTold() = runTest {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val alerted = shadowOf(context.getSystemService(NotificationManager::class.java))
+        settings.setRole(DeviceRole.CONSUMER)
+        pairSender(sendingPhone, lastSync = millis("2026-10-13T10:00+02:00"))
+        runQuietSenders()
+        alerted.allNotifications.size shouldBe 0
+
+        settings.setQuietAlert(false)
+        pairSender(deviceId(4), lastSync = millis("2026-09-01T10:00+02:00"))
+        runQuietSenders()
+        alerted.allNotifications.size shouldBe 0
+    }
+
+    @Test
+    fun theQuietSendersCheckIsRegisteredOnceAndNotRepeatedOnRestart() = runTest {
+        scheduler().start()
+        scheduler().start()
+
+        workManager.getWorkInfosForUniqueWork("quiet-senders").get() shouldHaveSize 1
+    }
+
+    private val sendingPhone = deviceId(3)
+
+    private fun pairSender(id: DeviceId, lastSync: Long) {
+        peers.register(PairedPeer(id, "Work PC", DeviceRole.PRODUCER), "192.168.1.30:47420")
+        peers.recordSession(id, lastSync)
+    }
+
+    private suspend fun kotlinx.coroutines.test.TestScope.runQuietSenders(): ListenableWorker.Result =
+        runWorker<QuietSendersWorker> { appContext, parameters ->
+            QuietSendersWorker(appContext, parameters, settings, peers, QuietSendersAlerts(appContext), clock)
+        }
 
     /** A sync that ends as [end] says, given the worker's `pauseWhen`. */
     private fun producerSync(end: (pauseWhen: () -> Boolean) -> ProducerState) = mockk<ProducerSync> {

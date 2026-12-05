@@ -4,20 +4,35 @@
  */
 package io.github.danyk20.mediasync.desktop
 
+import io.github.danyk20.mediasync.core.model.DeviceId
+import io.github.danyk20.mediasync.core.model.DeviceRole
+import io.github.danyk20.mediasync.sync.android.Peer
 import io.github.danyk20.mediasync.sync.android.ProducerState
+import io.github.danyk20.mediasync.sync.android.QuietAlertMemory
 import io.github.danyk20.mediasync.sync.android.ReceivedSession
 import io.github.danyk20.mediasync.sync.android.ReceiverState
 import io.github.danyk20.mediasync.sync.android.RelayLevel
 import io.github.danyk20.mediasync.sync.android.RelayUsage
 import io.github.danyk20.mediasync.sync.android.SyncFailure
 import io.github.danyk20.mediasync.sync.engine.SyncResult
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.maps.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 class DesktopNotifierTest {
     private val resets = kotlin.time.Instant.parse("2026-12-01T00:00:00Z")
@@ -144,15 +159,159 @@ class DesktopNotifierTest {
             "The connection to Kitchen Mac dropped. Nothing is lost: the next sync continues where this one stopped."
     }
 
+    @Test
+    fun `a quiet computer is told once, and a new sync re-arms it`() = runBlocking<Unit> {
+        val memory = FakeQuietMemory()
+        var lastSync = DAY_0 - 9 * DAY
+        var nowMillis = DAY_0
+        val alerts = quietAlerts(memory, peers = { listOf(peer(lastSeen = lastSync)) }, now = { nowMillis })
+
+        alerts.check() shouldBe listOf(DesktopNotice.QuietSender("Kitchen Mac", 7, 9))
+        alerts.check().shouldBeEmpty()
+
+        // A new sync moves the reference: a new quiet spell is told again.
+        lastSync = DAY_0 - 1 * DAY
+        nowMillis = DAY_0 + 6 * DAY
+        alerts.check() shouldBe listOf(DesktopNotice.QuietSender("Kitchen Mac", 7, 7))
+    }
+
+    @Test
+    fun `a computer paired before the check counts from the first check, not from the pairing`() = runBlocking<Unit> {
+        val memory = FakeQuietMemory()
+        val alerts = quietAlerts(memory, peers = { listOf(peer(lastSeen = null, pairedAt = 0)) }, now = { DAY_0 })
+
+        alerts.check().shouldBeEmpty()
+        memory.sinceMillis shouldBe DAY_0
+        quietAlerts(memory, peers = { listOf(peer(lastSeen = null, pairedAt = 0)) }, now = { DAY_0 + 6 * DAY })
+            .check().shouldBeEmpty()
+        quietAlerts(memory, peers = { listOf(peer(lastSeen = null, pairedAt = 0)) }, now = { DAY_0 + 7 * DAY })
+            .check() shouldBe listOf(DesktopNotice.QuietSender("Kitchen Mac", 7, 7))
+    }
+
+    @Test
+    fun `nothing is checked while the alert doesn't apply, and nothing is remembered`() = runBlocking<Unit> {
+        val memory = FakeQuietMemory()
+        val alerts = quietAlerts(memory, daysIfAlerting = { null }, now = { DAY_0 })
+
+        alerts.check().shouldBeEmpty()
+        memory.sinceMillis.shouldBeNull()
+        memory.told.shouldBeEmpty()
+    }
+
+    @Test
+    fun `while notifications are off nothing is told or remembered, and it is told when they're on`() =
+        runBlocking<Unit> {
+            val memory = FakeQuietMemory()
+            var on = false
+            val alerts = quietAlerts(memory, enabled = { on }, now = { DAY_0 })
+
+            alerts.check().shouldBeEmpty()
+            memory.told.shouldBeEmpty()
+
+            on = true
+            alerts.check() shouldBe listOf(DesktopNotice.QuietSender("Kitchen Mac", 7, 9))
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `the daily check tells a quiet computer on the day its spell is up, not again`() = runTest {
+        val start = DAY_0
+        val alerts = quietAlerts(
+            FakeQuietMemory(),
+            peers = { listOf(peer(lastSeen = start)) },
+            now = { start + testScheduler.currentTime },
+        )
+        val notices = mutableListOf<DesktopNotice>()
+        backgroundScope.launch { quietSenderNotices(alerts).collect { notices += it } }
+
+        runCurrent()
+        notices.shouldBeEmpty()
+        advanceTimeBy(8 * DAY)
+        runCurrent()
+
+        notices shouldBe listOf(DesktopNotice.QuietSender("Kitchen Mac", 7, 7))
+    }
+
+    @Test
+    fun `quiet senders' notices come through the notifier`() = runBlocking<Unit> {
+        val notices = notifier(
+            quiet = flowOf(DesktopNotice.QuietSender("Work PC", 3, 4)),
+        ).notices().toList()
+
+        notices shouldBe listOf(DesktopNotice.QuietSender("Work PC", 3, 4))
+    }
+
+    @Test
+    fun `the quiet sender text names the computer and counts the days`() {
+        DesktopNotice.QuietSender("Work PC", 14, 16).text() shouldBe
+            ("Not synced for 14 days" to "Work PC hasn't synced in 16 days.")
+    }
+
+    @Test
+    fun `the quiet-sender memory keeps what was told and the first check across a restart`(@TempDir dir: Path) {
+        val file = dir.resolve("quiet.properties")
+        FileQuietAlertMemory(file).apply {
+            setSince(DAY_0)
+            write(DEVICE, DAY_0 - 9 * DAY)
+        }
+
+        FileQuietAlertMemory(file).since() shouldBe DAY_0
+        FileQuietAlertMemory(file).read() shouldBe mapOf(DEVICE to DAY_0 - 9 * DAY)
+    }
+
+    @Test
+    fun `a damaged quiet-sender memory keeps nothing it can't read`(@TempDir dir: Path) {
+        val file = dir.resolve("quiet.properties")
+        Files.writeString(file, "told.not-a-device=5\ntold.${DEVICE.hex}=soon\n")
+
+        FileQuietAlertMemory(file).read().shouldBeEmpty()
+    }
+
+    private fun quietAlerts(
+        memory: QuietAlertMemory,
+        daysIfAlerting: suspend () -> Int? = { 7 },
+        peers: suspend () -> List<Peer> = { listOf(peer(lastSeen = DAY_0 - 9 * DAY)) },
+        enabled: () -> Boolean = { true },
+        now: () -> Long,
+    ) = QuietSenderAlerts(daysIfAlerting, peers, memory, enabled, now)
+
+    private fun peer(lastSeen: Long?, pairedAt: Long = DAY_0 - 30 * DAY) = Peer(
+        id = DEVICE,
+        name = "Kitchen Mac",
+        role = DeviceRole.PRODUCER,
+        pairedAtMillis = pairedAt,
+        lastAddress = null,
+        lastSeenMillis = lastSeen,
+    )
+
+    private class FakeQuietMemory : QuietAlertMemory {
+        var sinceMillis: Long? = null
+        var told: Map<DeviceId, Long> = emptyMap()
+
+        override fun since(): Long? = sinceMillis
+
+        override fun setSince(atMillis: Long) {
+            sinceMillis = atMillis
+        }
+
+        override fun read(): Map<DeviceId, Long> = told
+
+        override fun write(id: DeviceId, lastSyncMillis: Long) {
+            told = told + (id to lastSyncMillis)
+        }
+    }
+
     private fun notifier(
         receiver: Flow<ReceiverState> = emptyFlow(),
         relayMemory: RelayAlertMemory = FakeRelayMemory(),
+        quiet: Flow<DesktopNotice> = emptyFlow(),
     ) = DesktopNotifier(
         sender = emptyFlow(),
         receiver = receiver,
         peerName = { "Kitchen Mac" },
         enabled = { true },
         relayMemory = relayMemory,
+        quiet = quiet,
     )
 
     private fun session(id: Long, received: Int) =
@@ -170,6 +329,9 @@ class DesktopNotifierTest {
     }
 
     private companion object {
+        val DEVICE = DeviceId.of(ByteArray(32) { 7 })
+        const val DAY_0 = 1_790_000_000_000L
+        const val DAY = 86_400_000L
         const val FREE = 10_000_000_000L
         const val LIMIT = 11_000_000_000L
         const val HIGH_USED = 8_500_000_000L
