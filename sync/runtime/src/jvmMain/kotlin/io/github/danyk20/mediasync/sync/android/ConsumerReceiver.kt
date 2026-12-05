@@ -32,7 +32,9 @@ import java.io.Closeable
 import java.io.IOException
 import java.net.BindException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
@@ -120,6 +122,9 @@ class ConsumerReceiver(
     private val approvals = PairingApprovals()
     private val gate = pairingGate(window, approvals)
     private val _state = MutableStateFlow(ReceiverState())
+
+    /** The LAN sessions served at once; internet sessions aren't capped. */
+    private val lanSessions = LanSessionCap(MAX_LAN_SESSIONS)
 
     @Volatile
     private var server: LanServer? = null
@@ -317,7 +322,19 @@ class ConsumerReceiver(
                 break // Closed by stop().
             }
             if (this.server === server) {
-                scope.launch(Dispatchers.IO) { serve(pending) }
+                if (lanSessions.tryEnter()) {
+                    scope.launch(Dispatchers.IO) {
+                        try {
+                            serve(pending)
+                        } finally {
+                            lanSessions.leave()
+                        }
+                    }
+                } else {
+                    // Turned away before the handshake, so a flood of connections costs no TLS work.
+                    Diagnostics.log(Area.RECEIVE, "Too many connections; turned one away")
+                    pending.close()
+                }
             } else {
                 // On Linux, closing the socket doesn't end an accept already waiting: it can still take one more
                 // connection. A stopped receiver turns that one away, as if it had been refused; the next accept
@@ -408,6 +425,7 @@ class ConsumerReceiver(
         val id = nextSession.incrementAndGet()
         sessionStarts(producer)
         return connection.use {
+            val arrived = AtomicBoolean(false)
             val session = ConsumerSession(
                 device.local().copy(wifiAddresses = wifiAddresses()),
                 peers,
@@ -418,7 +436,9 @@ class ConsumerReceiver(
                 space = space,
                 turbo = turbo.host,
                 testFiles = testFiles,
+                onFirstMessage = { arrived.set(true) },
             )
+            val watchdog = scope.watchForFirstMessage(FIRST_MESSAGE_MILLIS, arrived::get) { it.close() }
             val result = try {
                 session.serve(it).also { result ->
                     Diagnostics.log(
@@ -440,6 +460,8 @@ class ConsumerReceiver(
             } catch (e: Exception) {
                 Diagnostics.log(Area.RECEIVE, "Session from ${producer.short()} failed unexpectedly", e)
                 null // Ended: the receiver keeps listening, and the sender offers the files again next time.
+            } finally {
+                watchdog.cancel()
             }
             sessionEnded(id, producer, result)
             result
@@ -733,6 +755,12 @@ class ConsumerReceiver(
         /** Time for the sending phone to join the link, and to come back after a short break. */
         private const val DIRECT_LINK_IDLE_MILLIS = 60_000L
         private const val IDLE_CHECK_MILLIS = 5_000L
+
+        /** Sessions over the LAN served at once: more connections are turned away before their handshake. */
+        private const val MAX_LAN_SESSIONS = 16
+
+        /** Time for a connected phone to send its first message after Hello, or it is disconnected. */
+        private const val FIRST_MESSAGE_MILLIS = 10_000L
     }
 }
 
@@ -740,3 +768,25 @@ class ConsumerReceiver(
 private data class InternetSetup(val worker: String, val pairs: Map<DeviceId, ByteString>) {
     override fun toString() = "InternetSetup(${pairs.size} sending phones)"
 }
+
+/** At most [max] LAN sessions at once: [tryEnter] refuses the rest, and each taken one is given back by [leave]. */
+internal class LanSessionCap(max: Int) {
+    private val slots = Semaphore(max)
+
+    fun tryEnter(): Boolean = slots.tryAcquire()
+
+    fun leave() = slots.release()
+}
+
+/**
+ * Closes [connection] unless [arrived] says a first message came within [millis]: a phone that connects and goes
+ * silent would otherwise hold its session forever. Cancel the returned job once the session is over.
+ */
+internal fun CoroutineScope.watchForFirstMessage(millis: Long, arrived: () -> Boolean, close: () -> Unit): Job =
+    launch {
+        delay(millis)
+        if (!arrived()) {
+            Diagnostics.log(Area.RECEIVE, "No first message within $millis ms; closing the connection")
+            close()
+        }
+    }
