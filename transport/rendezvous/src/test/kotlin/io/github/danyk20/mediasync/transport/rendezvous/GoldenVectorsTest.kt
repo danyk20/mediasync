@@ -46,7 +46,7 @@ class GoldenVectorsTest {
     fun aSealedSignalWithTheFixedNonceMatchesTheVector() {
         val cipher = SignalingCipher(secret(seal), seal.text("pairId"), random = fixedNonce(seal))
 
-        cipher.seal(plaintext(seal)).toByteString().hex() shouldBe seal.text("sealedHex")
+        cipher.sealV1(plaintext(seal)).toByteString().hex() shouldBe seal.text("sealedHex")
     }
 
     @Test

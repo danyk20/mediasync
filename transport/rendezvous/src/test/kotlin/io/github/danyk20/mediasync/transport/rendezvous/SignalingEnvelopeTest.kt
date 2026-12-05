@@ -25,8 +25,31 @@ class SignalingEnvelopeTest {
     }
 
     @Test
-    fun sealingStillWritesVersionOne() {
-        SignalingCipher(secret, "pair-a").seal(message).first() shouldBe 1
+    fun sealingWritesVersionTwo() {
+        SignalingCipher(secret, "pair-a", clock = { now }).seal(message, SignalingRole.PRODUCER).first() shouldBe 2
+    }
+
+    @Test
+    fun aProducerSealedMessageOpensAtTheConsumerExpectingAProducer() {
+        val sealed = SignalingCipher(secret, "pair-a", clock = { now }).seal(message, SignalingRole.PRODUCER)
+
+        SignalingCipher(secret, "pair-a", clock = { now }).open(sealed, SignalingRole.PRODUCER) shouldBe message
+    }
+
+    @Test
+    fun aConsumerSealedMessageOpensAtTheProducerExpectingAConsumer() {
+        val sealed = SignalingCipher(secret, "pair-a", clock = { now }).seal(message, SignalingRole.CONSUMER)
+
+        SignalingCipher(secret, "pair-a", clock = { now }).open(sealed, SignalingRole.CONSUMER) shouldBe message
+    }
+
+    @Test
+    fun aProducerSealedMessageDoesNotOpenAsConsumerSealed() {
+        val sealed = SignalingCipher(secret, "pair-a", clock = { now }).seal(message, SignalingRole.PRODUCER)
+
+        rejectionOf {
+            SignalingCipher(secret, "pair-a", clock = { now }).open(sealed, SignalingRole.CONSUMER)
+        } shouldBe SignalingRejection.AUTH_FAILED
     }
 
     @Test
@@ -87,7 +110,7 @@ class SignalingEnvelopeTest {
 
     @Test
     fun aVersionOneMessageOpensWhileLegacyIsAcceptedAndIsRefusedWithoutIt() {
-        val sealed = SignalingCipher(secret, "pair-a").seal(message)
+        val sealed = SignalingCipher(secret, "pair-a").sealV1(message)
 
         SignalingCipher(secret, "pair-a").open(sealed, SignalingRole.PRODUCER) shouldBe message
         val refusing = SignalingCipher(secret, "pair-a", acceptLegacy = false)

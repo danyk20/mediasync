@@ -90,7 +90,7 @@ class InternetPath(
         val ice = client.iceServers(pair)
         if (!ice.relay.available) log("The relay is unavailable (${ice.relay.reason}); direct connections only", null)
         val queue = LinkedBlockingQueue<Signal>()
-        val mailbox = Mailbox(worker, pair, pairSecret, SignalingRole.CONSUMER, onSignal = queue::put)
+        val mailbox = Mailbox(worker, pair, pairSecret, SignalingRole.PRODUCER, onSignal = queue::put)
         try {
             mailbox.open()
             when (mailbox.awaitReady(timeouts.ready)) {
@@ -182,7 +182,7 @@ class InternetPath(
                 client.registerPair(producer, pushToken?.let(PushToken::Of) ?: PushToken.Keep)
                 synchronized(this) {
                     if (closed) return
-                    Mailbox(worker, pair, secret, SignalingRole.PRODUCER, ::onSignal, ::onDown).also {
+                    Mailbox(worker, pair, secret, SignalingRole.CONSUMER, ::onSignal, ::onDown).also {
                         mailbox = it
                         it.open()
                     }
@@ -254,11 +254,13 @@ class InternetPath(
         private val worker: URI,
         private val pair: String,
         secret: ByteArray,
-        /** The phone on the other end, which the signals that come in are checked to be sealed by. */
-        private val peerRole: SignalingRole,
+        /** This phone's role: its signals are sealed as it, and the phone on the other end seals as the other role. */
+        private val ownRole: SignalingRole,
         private val onSignal: (Signal) -> Unit,
         private val onDown: (reconnect: Boolean) -> Unit = {},
     ) : SignalingMailbox.Listener {
+        /** The phone on the other end, which the signals that come in are checked to be sealed by. */
+        private val peerRole = if (ownRole == SignalingRole.PRODUCER) SignalingRole.CONSUMER else SignalingRole.PRODUCER
         private val codec = SignalCodec(SignalingCipher(secret, pair))
         private val lock = ReentrantLock()
         private val changed = lock.newCondition()
@@ -297,7 +299,7 @@ class InternetPath(
 
         fun pipe(incoming: BlockingQueue<Signal>) = object : SignalPipe {
             override fun send(signal: Signal) {
-                connection?.send(codec.seal(signal))
+                connection?.send(codec.seal(signal, ownRole))
             }
 
             override val incoming = incoming
