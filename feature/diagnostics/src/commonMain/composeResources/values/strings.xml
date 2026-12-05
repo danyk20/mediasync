@@ -23,6 +23,12 @@
     <string name="settings_manual_only_title">Manual sync only</string>
     <string name="settings_manual_only_description">This phone sends only when you tap Sync now or share photos to MediaSync. It ignores the receiving device's schedule.</string>
     <string name="settings_manual_only_description_computer">This computer sends only when you choose Sync now or drop files on it. It ignores the receiving device's schedule.</string>
+    <string name="settings_quiet_title">Tell me when a device stops syncing</string>
+    <string name="settings_quiet_description">Notifies you when a paired device hasn't synced for this many days.</string>
+    <plurals name="settings_quiet_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="settings_login_title">Start at login</string>
     <string name="settings_login_switch">Start MediaSync when you log in</string>
     <string name="settings_login_intro">MediaSync starts hidden in the tray, so your sending devices can always reach this computer.</string>

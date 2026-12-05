@@ -8,6 +8,17 @@
     <string name="relay_nearly_used_up_text">La sincronización por internet deja de usar el relay en %1$s GB este mes, así se mantiene gratis. Los dispositivos que pueden conectarse directamente, y la Wi-Fi, siguen sincronizando.</string>
     <string name="relay_used_up_title">Se agotó la cuota del relay</string>
     <string name="relay_used_up_text">Hasta que se reinicie el próximo mes, los dispositivos que no pueden conectarse directamente sincronizan solo por Wi-Fi.</string>
+    <string name="quiet_senders_channel">Dispositivos que dejaron de sincronizarse</string>
+    <plurals name="quiet_senders_title">
+        <item quantity="one">Sin sincronizar desde hace %d día</item>
+        <item quantity="many">Sin sincronizar desde hace %d días</item>
+        <item quantity="other">Sin sincronizar desde hace %d días</item>
+    </plurals>
+    <plurals name="quiet_senders_text">
+        <item quantity="one">%1$s no se sincroniza desde hace %2$d día.</item>
+        <item quantity="many">%1$s no se sincroniza desde hace %2$d días.</item>
+        <item quantity="other">%1$s no se sincroniza desde hace %2$d días.</item>
+    </plurals>
     <string name="sync_notification_sending">Enviando fotos y vídeos</string>
     <string name="sync_notification_sending_to">Enviando a %1$s</string>
     <string name="sync_notification_ready">Listo para recibir fotos y vídeos</string>

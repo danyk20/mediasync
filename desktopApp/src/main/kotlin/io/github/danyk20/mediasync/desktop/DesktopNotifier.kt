@@ -7,20 +7,32 @@ package io.github.danyk20.mediasync.desktop
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import io.github.danyk20.mediasync.core.datastore.SettingsRepository
+import io.github.danyk20.mediasync.core.model.DeviceId
+import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.feature.diagnostics.NotificationsSetting
+import io.github.danyk20.mediasync.sync.android.Peer
 import io.github.danyk20.mediasync.sync.android.ProducerState
+import io.github.danyk20.mediasync.sync.android.QuietAlertMemory
 import io.github.danyk20.mediasync.sync.android.ReceiverState
 import io.github.danyk20.mediasync.sync.android.RelayLevel
 import io.github.danyk20.mediasync.sync.android.RelayUsage
 import io.github.danyk20.mediasync.sync.android.SyncFailure
 import io.github.danyk20.mediasync.sync.android.level
+import io.github.danyk20.mediasync.sync.android.quietSenders
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -48,6 +60,9 @@ sealed interface DesktopNotice {
         val limitBytes: Long,
         val periodMillis: Long,
     ) : DesktopNotice
+
+    /** The paired computer [name] hasn't synced for [quietDays] days; [days] is the quiet spell the user chose. */
+    data class QuietSender(val name: String, val days: Int, val quietDays: Int) : DesktopNotice
 }
 
 /** The title and the message of this notice, in English. */
@@ -73,6 +88,9 @@ fun DesktopNotice.text(): Pair<String, String> = when (this) {
                 "Internet sync used ${gigabytes(usedBytes)} GB of the ${gigabytes(freeBytes)} GB Cloudflare's relay " +
                 "carries for free this month. Wi-Fi and direct connections don't count."
     }
+
+    is DesktopNotice.QuietSender ->
+        "Not synced for $days days" to "$name hasn't synced in $quietDays days."
 }
 
 private fun photosAndVideos(count: Int): String = if (count == 1) "1 photo or video" else "$count photos and videos"
@@ -103,6 +121,7 @@ private fun failureText(reason: SyncFailure, peer: String?): String {
 private fun gigabytes(bytes: Long): String = (bytes / BYTES_PER_GB).toString()
 
 private const val BYTES_PER_GB = 1_000_000_000L
+private const val DAY_MILLIS = 86_400_000L
 
 /** The relay level told last, and the month (its reset time in millis) it was told for. */
 data class RelayTold(val periodMillis: Long, val level: RelayLevel)
@@ -145,6 +164,82 @@ class FileRelayAlertMemory(private val file: Path) : RelayAlertMemory {
 }
 
 /**
+ * The quiet-sender alert's memory, in [file] of the data folder. Unreadable or unwritable, it forgets, and may tell
+ * again.
+ */
+class FileQuietAlertMemory(private val file: Path) : QuietAlertMemory {
+    override fun since(): Long? = load().getProperty(SINCE)?.toLongOrNull()
+
+    override fun setSince(atMillis: Long) = update { setProperty(SINCE, atMillis.toString()) }
+
+    override fun read(): Map<DeviceId, Long> {
+        val properties = load()
+        return properties.stringPropertyNames().filter { it.startsWith(TOLD) }.mapNotNull { key ->
+            val id = runCatching { DeviceId(key.removePrefix(TOLD)) }.getOrNull() ?: return@mapNotNull null
+            properties.getProperty(key)?.toLongOrNull()?.let { id to it }
+        }.toMap()
+    }
+
+    override fun write(id: DeviceId, lastSyncMillis: Long) =
+        update { setProperty(TOLD + id.hex, lastSyncMillis.toString()) }
+
+    private fun load(): Properties = runCatching {
+        Properties().apply { if (Files.isRegularFile(file)) Files.newBufferedReader(file).use(::load) }
+    }.getOrDefault(Properties())
+
+    private fun update(change: Properties.() -> Unit) {
+        runCatching {
+            val properties = load().apply(change)
+            Files.createDirectories(file.parent)
+            Files.newBufferedWriter(file).use { properties.store(it, null) }
+        }
+    }
+
+    private companion object {
+        const val SINCE = "since_millis"
+        const val TOLD = "told."
+    }
+}
+
+/**
+ * The quiet senders of a receiving computer (see [quietSenders]), for the user to be told of once each quiet spell.
+ * Nothing while this computer sends, or while the alert is off in *Settings*. The first check starts the count for
+ * computers paired before it. A computer is remembered as told only once its notice is emitted, with notifications on.
+ */
+class QuietSenderAlerts(
+    /** The quiet spell in days, while the alert applies; see [quietDaysIfAlerting]. */
+    private val daysIfAlerting: suspend () -> Int?,
+    private val peers: suspend () -> List<Peer>,
+    private val memory: QuietAlertMemory,
+    private val enabled: () -> Boolean,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    /** The notices to show now. */
+    suspend fun check(): List<DesktopNotice.QuietSender> {
+        val days = daysIfAlerting() ?: return emptyList()
+        val nowMillis = now()
+        val since = memory.since() ?: nowMillis.also(memory::setSince)
+        return quietSenders(peers(), nowMillis, days, memory.read(), since).mapNotNull { sender ->
+            if (!enabled()) return@mapNotNull null
+            memory.write(sender.id, sender.lastSyncMillis)
+            DesktopNotice.QuietSender(sender.name, days, ((nowMillis - sender.lastSyncMillis) / DAY_MILLIS).toInt())
+        }
+    }
+}
+
+/** The quiet spell to alert about, in days, while this computer receives and the alert is on; else `null`. */
+suspend fun SettingsRepository.quietDaysIfAlerting(): Int? =
+    if (role.first() == DeviceRole.CONSUMER && quietAlert.first()) quietAlertDays.first() else null
+
+/** [alerts]' notices now and then once every [every] (a day), for as long as the flow is collected. */
+fun quietSenderNotices(alerts: QuietSenderAlerts, every: Duration = 24.hours): Flow<DesktopNotice> = flow {
+    while (true) {
+        alerts.check().forEach { emit(it) }
+        delay(every)
+    }
+}
+
+/**
  * Turns what the computer does into [DesktopNotice]s: a sync that sent or received photos and videos, a failed sync,
  * and the relay allowance running low. Each event is told once: a sync by its outcome, a session by its id, a relay
  * level once a month. While [enabled] is off nothing is emitted, and nothing that happened meanwhile is told later.
@@ -155,6 +250,8 @@ class DesktopNotifier(
     private val peerName: () -> String?,
     private val enabled: () -> Boolean,
     private val relayMemory: RelayAlertMemory,
+    /** The quiet senders' notices, from [quietSenderNotices]; nothing if none are checked. */
+    private val quiet: Flow<DesktopNotice> = emptyFlow(),
 ) {
     private var lastFailure: SyncFailure? = null
     private var sessionsSeen = false
@@ -165,6 +262,7 @@ class DesktopNotifier(
     fun notices(): Flow<DesktopNotice> = merge(
         sender.map { onSender(it) },
         receiver.map { onReceiver(it) },
+        quiet,
     ).filterNotNull().flowOn(Dispatchers.IO) // Reads the database and the files: off the UI thread.
 
     /** The notice for a sender's new [state], if any. A failure is told once until a sync succeeds. */
@@ -257,3 +355,6 @@ private const val OFF_FILE = "notifications-off"
 
 /** The relay levels told last, in the data folder. */
 internal const val RELAY_TOLD_FILE = "relay-alerts.properties"
+
+/** The quiet senders told last, in the data folder. */
+internal const val QUIET_TOLD_FILE = "quiet-alerts.properties"

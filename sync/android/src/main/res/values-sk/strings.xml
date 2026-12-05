@@ -8,6 +8,19 @@
     <string name="relay_nearly_used_up_text">Synchronizácia cez internet prestane relé tento mesiac používať pri %1$s GB, aby zostalo zadarmo. Zariadenia, ktoré sa môžu pripojiť priamo, a Wi-Fi sa synchronizujú ďalej.</string>
     <string name="relay_used_up_title">Limit relé je vyčerpaný</string>
     <string name="relay_used_up_text">Do budúceho mesiaca, keď sa začne znova, sa zariadenia, ktoré sa nemôžu pripojiť priamo, synchronizujú len cez Wi-Fi.</string>
+    <string name="quiet_senders_channel">Zariadenia, ktoré prestali synchronizovať</string>
+    <plurals name="quiet_senders_title">
+        <item quantity="one">Bez synchronizácie %d deň</item>
+        <item quantity="few">Bez synchronizácie %d dni</item>
+        <item quantity="many">Bez synchronizácie %d dní</item>
+        <item quantity="other">Bez synchronizácie %d dní</item>
+    </plurals>
+    <plurals name="quiet_senders_text">
+        <item quantity="one">%1$s sa nesynchronizuje %2$d deň.</item>
+        <item quantity="few">%1$s sa nesynchronizuje %2$d dni.</item>
+        <item quantity="many">%1$s sa nesynchronizuje %2$d dní.</item>
+        <item quantity="other">%1$s sa nesynchronizuje %2$d dní.</item>
+    </plurals>
     <string name="sync_notification_sending">Odosielanie fotiek a videí</string>
     <string name="sync_notification_sending_to">Odosielanie na %1$s</string>
     <string name="sync_notification_ready">Pripravené prijímať fotky a videá</string>

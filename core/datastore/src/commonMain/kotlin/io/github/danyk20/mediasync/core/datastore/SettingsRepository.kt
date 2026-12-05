@@ -118,6 +118,28 @@ interface SettingsRepository {
     val dismissedPrompts: Flow<Set<SetupPrompt>>
 
     suspend fun dismissPrompt(prompt: SetupPrompt)
+
+    /**
+     * A receiving computer or phone: whether it tells the user when a paired sending phone hasn't synced for
+     * [quietAlertDays] days; on at first.
+     */
+    val quietAlert: Flow<Boolean>
+
+    suspend fun setQuietAlert(on: Boolean)
+
+    /** The quiet spell [quietAlert] counts, one of [QuietAlert.DAY_CHOICES]; [QuietAlert.DEFAULT_DAYS] until chosen. */
+    val quietAlertDays: Flow<Int>
+
+    suspend fun setQuietAlertDays(days: Int)
+}
+
+/** The quiet-sender alert's choices, in days. */
+object QuietAlert {
+    val DAY_CHOICES = listOf(3, 7, 14)
+    const val DEFAULT_DAYS = 7
+
+    /** [days] when it is one of [DAY_CHOICES], else the default. */
+    fun coerce(days: Int): Int = days.takeIf { it in DAY_CHOICES } ?: DEFAULT_DAYS
 }
 
 /** A home-screen card that asks the user to allow something background syncs need (docs/PLAN.md §10.3). */

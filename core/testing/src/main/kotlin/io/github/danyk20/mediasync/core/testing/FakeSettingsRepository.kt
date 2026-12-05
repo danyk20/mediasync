@@ -4,6 +4,7 @@
  */
 package io.github.danyk20.mediasync.core.testing
 
+import io.github.danyk20.mediasync.core.datastore.QuietAlert
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.core.datastore.SetupPrompt
 import io.github.danyk20.mediasync.core.model.DeviceRole
@@ -136,6 +137,22 @@ class FakeSettingsRepository(
 
     override suspend fun setManualSyncOnly(on: Boolean) {
         manualSyncOnlyState.value = on
+    }
+
+    private val quietAlertState = MutableStateFlow(true)
+
+    override val quietAlert: StateFlow<Boolean> = quietAlertState
+
+    override suspend fun setQuietAlert(on: Boolean) {
+        quietAlertState.value = on
+    }
+
+    private val quietAlertDaysState = MutableStateFlow(QuietAlert.DEFAULT_DAYS)
+
+    override val quietAlertDays: StateFlow<Int> = quietAlertDaysState
+
+    override suspend fun setQuietAlertDays(days: Int) {
+        quietAlertDaysState.value = QuietAlert.coerce(days)
     }
 
     private val diagnosticsLogBytesState = MutableStateFlow(LogSize.DEFAULT_BYTES)

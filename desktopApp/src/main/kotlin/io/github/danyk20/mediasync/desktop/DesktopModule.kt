@@ -524,18 +524,28 @@ interface DesktopModule {
         /** The system notifications of what this computer sends or receives; see [DesktopNotifier]. */
         @Provides
         @SingleIn(AppScope::class)
+        @Suppress("LongParameterList") // Collaborators, one each, as the constructor takes them.
         fun provideDesktopNotifier(
             sync: ProducerSync,
             receiver: ConsumerReceiver,
             peers: PeerStore,
             setting: DesktopNotificationsSetting,
             paths: AppPaths,
+            settings: SettingsRepository,
         ): DesktopNotifier = DesktopNotifier(
             sender = sync.state,
             receiver = receiver.state,
             peerName = { peers.consumer()?.name },
             enabled = setting::isOn,
             relayMemory = FileRelayAlertMemory(paths.root.resolve(RELAY_TOLD_FILE)),
+            quiet = quietSenderNotices(
+                QuietSenderAlerts(
+                    daysIfAlerting = { settings.quietDaysIfAlerting() },
+                    peers = { peers.observeAll().first() },
+                    memory = FileQuietAlertMemory(paths.root.resolve(QUIET_TOLD_FILE)),
+                    enabled = setting::isOn,
+                ),
+            ),
         )
 
         /** The test file, kept under the app's data folder; the sending and the receiving side share it. */

@@ -8,11 +8,13 @@ package io.github.danyk20.mediasync.feature.diagnostics
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -53,6 +56,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import io.github.danyk20.mediasync.core.datastore.QuietAlert
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopLayout
 import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
@@ -90,6 +94,9 @@ import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.setti
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_intro
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_switch
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_notifications_title
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_quiet_days
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_quiet_description
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_quiet_title
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_reset_intro
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_reset_intro_computer
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_reset_title
@@ -108,6 +115,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 data class SettingsUiState(
@@ -121,12 +129,18 @@ data class SettingsUiState(
     val sendAnimation: Boolean = true,
     /** A sending device syncs only when the user asks: no scheduled or folder-change syncs. */
     val manualSyncOnly: Boolean = false,
+    /** A receiving device tells the user when a paired sending phone hasn't synced for [quietAlertDays] days. */
+    val quietAlert: Boolean = true,
+    /** The quiet spell the alert counts: one of [QuietAlert.DAY_CHOICES]. */
+    val quietAlertDays: Int = QuietAlert.DEFAULT_DAYS,
     /** Installed from GitHub only: from Google Play, Play updates it. */
     val updates: UpdatesUi? = null,
     /** A computer only: whether MediaSync starts at login. `null` where there is no such setting. */
     val startAtLogin: StartAtLoginState? = null,
     /** This device sends (producer role): the start-at-login text says what it sends. */
     val sends: Boolean = false,
+    /** This device receives (consumer role): the quiet-sender alert is for it. */
+    val receives: Boolean = false,
     /** A computer only: whether it shows notifications. `null` where there is no such setting. */
     val notifications: Boolean? = null,
 ) {
@@ -181,10 +195,18 @@ class SettingsViewModel(
         viewModelScope.launch {
             settings.manualSyncOnly.collect { on -> state.update { it.copy(manualSyncOnly = on) } }
         }
+        viewModelScope.launch {
+            settings.quietAlert.collect { on -> state.update { it.copy(quietAlert = on) } }
+        }
+        viewModelScope.launch {
+            settings.quietAlertDays.collect { days -> state.update { it.copy(quietAlertDays = days) } }
+        }
         viewModelScope.launch { state.update { it.copy(startAtLogin = startup.state()) } }
         viewModelScope.launch { state.update { it.copy(notifications = notificationsSetting.enabled()) } }
         viewModelScope.launch {
-            settings.role.collect { role -> state.update { it.copy(sends = role == DeviceRole.PRODUCER) } }
+            settings.role.collect { role ->
+                state.update { it.copy(sends = role == DeviceRole.PRODUCER, receives = role == DeviceRole.CONSUMER) }
+            }
         }
     }
 
@@ -204,6 +226,16 @@ class SettingsViewModel(
     fun onManualSyncOnlyChange(on: Boolean) {
         state.update { it.copy(manualSyncOnly = on) }
         viewModelScope.launch { settings.setManualSyncOnly(on) }
+    }
+
+    fun onQuietAlertChange(on: Boolean) {
+        state.update { it.copy(quietAlert = on) }
+        viewModelScope.launch { settings.setQuietAlert(on) }
+    }
+
+    fun onQuietAlertDaysChange(days: Int) {
+        state.update { it.copy(quietAlertDays = days) }
+        viewModelScope.launch { settings.setQuietAlertDays(days) }
     }
 
     fun onLogSizeChange(text: String) {
@@ -253,6 +285,8 @@ fun SettingsRoute(onDone: () -> Unit, modifier: Modifier = Modifier, viewModel: 
         onSaveLogSize = viewModel::saveLogSize,
         onSendAnimation = viewModel::onSendAnimationChange,
         onManualSyncOnly = viewModel::onManualSyncOnlyChange,
+        onQuietAlert = viewModel::onQuietAlertChange,
+        onQuietAlertDays = viewModel::onQuietAlertDaysChange,
         onStartAtLogin = viewModel::onStartAtLoginChange,
         onNotifications = viewModel::onNotificationsChange,
         onCheckUpdates = viewModel::checkForUpdates,
@@ -280,6 +314,8 @@ fun SettingsScreen(
     onOpenRelease: (String) -> Unit = {},
     onSendAnimation: (Boolean) -> Unit = {},
     onManualSyncOnly: (Boolean) -> Unit = {},
+    onQuietAlert: (Boolean) -> Unit = {},
+    onQuietAlertDays: (Int) -> Unit = {},
     onStartAtLogin: (Boolean) -> Unit = {},
     onNotifications: (Boolean) -> Unit = {},
 ) {
@@ -310,6 +346,10 @@ fun SettingsScreen(
             if (state.sends) {
                 HorizontalDivider()
                 ManualSyncOnlySection(state.manualSyncOnly, onManualSyncOnly)
+            }
+            if (state.receives) {
+                HorizontalDivider()
+                QuietAlertSection(state.quietAlert, state.quietAlertDays, onQuietAlert, onQuietAlertDays)
             }
             // The animation plays over a phone's send only: a computer has none to play it over.
             if (!LocalIsComputer.current) {
@@ -392,6 +432,35 @@ private fun ManualSyncOnlySection(on: Boolean, onChange: (Boolean) -> Unit) {
         trailingContent = { Switch(checked = on, onCheckedChange = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
+}
+
+/** A receiving device's *Tell me when a device stops syncing*: on, and how many quiet days count. */
+@Composable
+private fun QuietAlertSection(on: Boolean, days: Int, onChange: (Boolean) -> Unit, onDaysChange: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListItem(
+            // The whole row toggles, and reads out as one switch.
+            modifier = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+            headlineContent = { Text(stringResource(Res.string.settings_quiet_title)) },
+            supportingContent = { Text(stringResource(Res.string.settings_quiet_description)) },
+            trailingContent = { Switch(checked = on, onCheckedChange = null) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+        if (on) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.selectableGroup(),
+            ) {
+                QuietAlert.DAY_CHOICES.forEach { choice ->
+                    FilterChip(
+                        selected = choice == days,
+                        onClick = { onDaysChange(choice) },
+                        label = { Text(pluralStringResource(Res.plurals.settings_quiet_days, choice, choice)) },
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** The sending animation (docs/PLAN.md §3.3): a paper airplane for each file a sync the user started sends. */

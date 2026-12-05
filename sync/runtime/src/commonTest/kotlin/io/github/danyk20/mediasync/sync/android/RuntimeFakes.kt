@@ -34,6 +34,8 @@ internal class FakePeers(var current: Peer? = null) : PeerBook {
     override fun keepOnlyConsumer(id: DeviceId) = Unit
 
     override fun recordConsumer(id: DeviceId, facts: ConsumerFacts) = Unit
+
+    override fun recordSession(id: DeviceId, atMillis: Long) = Unit
 }
 
 /** Left-out fingerprints in memory. */

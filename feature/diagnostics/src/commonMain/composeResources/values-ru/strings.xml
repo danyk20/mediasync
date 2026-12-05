@@ -26,6 +26,14 @@
     <string name="settings_login_switch">Запускать MediaSync при входе в систему</string>
     <string name="settings_login_intro">MediaSync запускается скрытым в трее, чтобы отправляющие устройства всегда могли связаться с этим компьютером.</string>
     <string name="settings_login_not_installed">Запускаться при входе может только установленный MediaSync. Эта копия запущена из инструментов сборки.</string>
+    <string name="settings_quiet_title">Сообщать, когда устройство перестаёт синхронизироваться</string>
+    <string name="settings_quiet_description">Уведомляет, если сопряжённое устройство не синхронизировалось столько дней.</string>
+    <plurals name="settings_quiet_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
     <string name="settings_updates_title">Обновления</string>
     <string name="settings_updates_installed">MediaSync %1$s, установлен с GitHub.</string>
     <string name="settings_updates_check">Проверить обновления</string>

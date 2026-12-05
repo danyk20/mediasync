@@ -79,6 +79,8 @@ class PeerStore(private val dao: PeerDao) : PeerBook {
         }
     }
 
+    override fun recordSession(id: DeviceId, atMillis: Long) = blocking { dao.recordSeen(id.hex, atMillis) }
+
     /** Consumer side: the secret shared with [producer], made on first use; `null` if it isn't paired. */
     override fun pairSecret(producer: DeviceId): ByteString? = pairSecretLock.withLock {
         val peer = blocking { dao.get(producer.hex) } ?: return@withLock null

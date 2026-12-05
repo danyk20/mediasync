@@ -26,6 +26,13 @@
     <string name="settings_login_switch">Iniciar o MediaSync ao fazer login</string>
     <string name="settings_login_intro">O MediaSync inicia oculto na bandeja, para que os seus dispositivos que enviam sempre consigam acessar este computador.</string>
     <string name="settings_login_not_installed">Só um MediaSync instalado pode iniciar no login. Esta cópia foi iniciada pelas ferramentas de build.</string>
+    <string name="settings_quiet_title">Avisar quando um dispositivo parar de sincronizar</string>
+    <string name="settings_quiet_description">Avisa quando um dispositivo pareado não sincroniza há tantos dias.</string>
+    <plurals name="settings_quiet_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
     <string name="settings_updates_title">Atualizações</string>
     <string name="settings_updates_installed">MediaSync %1$s, instalado pelo GitHub.</string>
     <string name="settings_updates_check">Verificar atualizações</string>

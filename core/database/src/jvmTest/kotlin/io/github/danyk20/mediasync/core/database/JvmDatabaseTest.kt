@@ -7,9 +7,11 @@ package io.github.danyk20.mediasync.core.database
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import io.github.danyk20.mediasync.core.model.DeviceId
 import io.kotest.matchers.shouldBe
 import java.io.File
 import java.nio.file.Path
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -32,6 +34,23 @@ class JvmDatabaseTest {
 
             database.peerDao().get("ab")?.name shouldBe "Pixel"
             database.peerDao().get("cd") shouldBe null
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun aSyncRecordsWhenThePeerWasLastSeen() {
+        val database = Room.inMemoryDatabaseBuilder<MediaSyncDatabase>()
+            .setDriver(BundledSQLiteDriver())
+            .build()
+        try {
+            val id = DeviceId("ab".repeat(32))
+            runBlocking { database.peerDao().upsert(PeerEntity(id.hex, "Pixel", "PRODUCER", 1)) }
+
+            PeerStore(database.peerDao()).recordSession(id, 42L)
+
+            runBlocking { database.peerDao().get(id.hex)?.lastSeenMillis } shouldBe 42L
         } finally {
             database.close()
         }

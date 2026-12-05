@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 // Flow methods feed the UI.
 
 @Dao
+@Suppress("TooManyFunctions") // One query per question the pairing screen, sync engine and receiver ask.
 interface PeerDao {
     @Query("SELECT * FROM peers ORDER BY pairedAtMillis")
     fun observeAll(): Flow<List<PeerEntity>>
@@ -36,6 +37,9 @@ interface PeerDao {
 
     @Query("UPDATE peers SET lastAddress = :address, lastSeenMillis = :seenAtMillis WHERE deviceId = :deviceId")
     suspend fun recordAddress(deviceId: String, address: String, seenAtMillis: Long)
+
+    @Query("UPDATE peers SET lastSeenMillis = :at WHERE deviceId = :deviceId")
+    suspend fun recordSeen(deviceId: String, at: Long)
 
     @Query("UPDATE peers SET schedule = :schedule WHERE deviceId = :deviceId")
     suspend fun recordSchedule(deviceId: String, schedule: String?)

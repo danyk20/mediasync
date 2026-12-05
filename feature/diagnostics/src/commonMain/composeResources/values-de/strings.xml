@@ -26,6 +26,12 @@
     <string name="settings_login_switch">MediaSync starten, wenn du dich anmeldest</string>
     <string name="settings_login_intro">MediaSync startet versteckt im Infobereich, damit deine sendenden Geräte diesen Computer immer erreichen können.</string>
     <string name="settings_login_not_installed">Nur eine installierte Version von MediaSync kann beim Anmelden starten. Diese Kopie wurde über die Build-Werkzeuge gestartet.</string>
+    <string name="settings_quiet_title">Benachrichtigen, wenn ein Gerät nicht mehr synchronisiert</string>
+    <string name="settings_quiet_description">Benachrichtigt dich, wenn ein gekoppeltes Gerät so viele Tage lang nicht synchronisiert hat.</string>
+    <plurals name="settings_quiet_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
     <string name="settings_updates_title">Updates</string>
     <string name="settings_updates_installed">MediaSync %1$s, von GitHub installiert.</string>
     <string name="settings_updates_check">Nach Updates suchen</string>
