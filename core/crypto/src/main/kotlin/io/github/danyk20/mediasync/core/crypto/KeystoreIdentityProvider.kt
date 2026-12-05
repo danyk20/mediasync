@@ -29,8 +29,9 @@ import javax.security.auth.x500.X500Principal
  *
  * The EC P-256 key is generated once, in StrongBox when the phone has one, otherwise in the TEE. It never
  * leaves secure hardware: TLS handshakes ask the keystore to sign. The keystore issues the self-signed
- * certificate whose hash is this device's id. Keystore keys are excluded from backups, so a restored or new
- * phone gets a new identity and has to be paired again.
+ * certificate whose hash is this device's id. Keystore keys are excluded from backups, and so are the database
+ * and settings (app/src/main/res/xml/data_extraction_rules.xml and backup_rules.xml). A restored or new phone
+ * therefore gets a new identity and has to be paired again.
  */
 @ExercisedOnDevice(coveredBy = "core:crypto KeystoreIdentityTest")
 @SingleIn(AppScope::class)

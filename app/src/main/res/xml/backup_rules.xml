@@ -1,3 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 10–11 backup rules; keep in sync with data_extraction_rules.xml. -->
-<full-backup-content />
+<!-- Android 10–11 backup rules; keep in sync with data_extraction_rules.xml. Pairing keys live in the
+     hardware keystore and are never backed up, so the peer book, ledgers, role and settings are excluded
+     too: a restored phone must not look paired (docs/PLAN.md §5.6, §11). -->
+<full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="datastore/" />
+</full-backup-content>

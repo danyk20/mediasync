@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ backup rules. Everything is backed up for now; pairing keys live in the hardware
-     keystore and are never part of a backup (docs/PLAN.md §5.6). -->
+<!-- Android 12+ backup rules. Pairing keys live in the hardware keystore and are never backed up or
+     transferred, so a restored or new phone gets a new identity. The peer book, ledgers, role and settings
+     must not be restored either, or the phone would look paired while every peer rejects it
+     (docs/PLAN.md §5.6, §11). Exclude the Room database (domain "database"), the shared preferences and the
+     settings DataStore (files/datastore/settings.preferences_pb). The root domain is deliberately not excluded. -->
 <data-extraction-rules>
-    <cloud-backup />
-    <device-transfer />
+    <cloud-backup>
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="datastore/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="datastore/" />
+    </device-transfer>
 </data-extraction-rules>
