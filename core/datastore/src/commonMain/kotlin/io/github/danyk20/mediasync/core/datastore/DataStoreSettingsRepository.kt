@@ -8,6 +8,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -155,6 +156,21 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         dataStore.edit { it[ManualSyncOnlyKey] = on }
     }
 
+    override val quietAlert: Flow<Boolean> =
+        dataStore.data.map { it[QuietAlertKey] ?: true }.distinctUntilChanged()
+
+    override suspend fun setQuietAlert(on: Boolean) {
+        dataStore.edit { it[QuietAlertKey] = on }
+    }
+
+    override val quietAlertDays: Flow<Int> = dataStore.data
+        .map { preferences -> preferences[QuietAlertDaysKey]?.let(QuietAlert::coerce) ?: QuietAlert.DEFAULT_DAYS }
+        .distinctUntilChanged()
+
+    override suspend fun setQuietAlertDays(days: Int) {
+        dataStore.edit { it[QuietAlertDaysKey] = QuietAlert.coerce(days) }
+    }
+
     override val diagnosticsLogBytes: Flow<Long> = dataStore.data
         .map { preferences -> preferences[DiagnosticsLogBytesKey]?.let(LogSize::clamp) ?: LogSize.DEFAULT_BYTES }
         .distinctUntilChanged()
@@ -198,6 +214,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         val SimpleFileNamesKey = booleanPreferencesKey("simple_file_names")
         val SendAnimationKey = booleanPreferencesKey("send_animation")
         val ManualSyncOnlyKey = booleanPreferencesKey("manual_sync_only")
+        val QuietAlertKey = booleanPreferencesKey("quiet_alert")
+        val QuietAlertDaysKey = intPreferencesKey("quiet_alert_days")
         val BackupFolderKey = stringPreferencesKey("backup_folder")
         val MobileDataCapKey = longPreferencesKey("mobile_data_cap_bytes")
         val DiagnosticsLogBytesKey = longPreferencesKey("diagnostics_log_bytes")

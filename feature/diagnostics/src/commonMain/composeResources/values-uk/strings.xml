@@ -26,6 +26,14 @@
     <string name="settings_login_switch">Запускати MediaSync під час входу</string>
     <string name="settings_login_intro">MediaSync запускається прихованим у системному лотку, щоб ваші пристрої-відправники завжди могли звернутися до цього комп’ютера.</string>
     <string name="settings_login_not_installed">Під час входу запускається лише встановлений MediaSync. Цю копію запущено з інструментів збирання.</string>
+    <string name="settings_quiet_title">Повідомляти, коли пристрій перестає синхронізуватися</string>
+    <string name="settings_quiet_description">Повідомляє, якщо спарений пристрій не синхронізувався стільки днів.</string>
+    <plurals name="settings_quiet_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
     <string name="settings_updates_title">Оновлення</string>
     <string name="settings_updates_installed">MediaSync %1$s, встановлено з GitHub.</string>
     <string name="settings_updates_check">Перевірити оновлення</string>

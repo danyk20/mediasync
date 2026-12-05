@@ -233,6 +233,37 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun theQuietAlertIsOnAtFirstAndCanBeTurnedOff() = runTest {
+        val dataStore = dataStore()
+        DataStoreSettingsRepository(dataStore).quietAlert.first() shouldBe true
+
+        DataStoreSettingsRepository(dataStore).setQuietAlert(false)
+
+        DataStoreSettingsRepository(dataStore).quietAlert.first() shouldBe false
+    }
+
+    @Test
+    fun theQuietAlertCountsSevenDaysAtFirstAndKeepsAChosenChoice() = runTest {
+        val repository = DataStoreSettingsRepository(dataStore())
+        repository.quietAlertDays.first() shouldBe 7
+
+        repository.setQuietAlertDays(14)
+
+        repository.quietAlertDays.first() shouldBe 14
+    }
+
+    @Test
+    fun aQuietAlertDaysValueOffTheChoicesCountsAsSeven() = runTest {
+        val dataStore = dataStore()
+        dataStore.edit { it[DataStoreSettingsRepository.QuietAlertDaysKey] = 5 }
+        DataStoreSettingsRepository(dataStore).quietAlertDays.first() shouldBe 7
+
+        DataStoreSettingsRepository(dataStore).setQuietAlertDays(9)
+
+        DataStoreSettingsRepository(dataStore).quietAlertDays.first() shouldBe 7
+    }
+
+    @Test
     fun internetSyncHasNoWorkerAndStaysOffMobileDataUntilSetUp() = runTest {
         val repository = DataStoreSettingsRepository(dataStore())
         repository.rendezvousUrl.first() shouldBe null

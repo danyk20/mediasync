@@ -69,6 +69,9 @@ interface PeerBook : PeerRegistry {
 
     /** Producer side: keeps what it learned about the consumer in a session. */
     fun recordConsumer(id: DeviceId, facts: ConsumerFacts)
+
+    /** Receiver side: a paired phone completed a sync with this phone at [atMillis]. */
+    fun recordSession(id: DeviceId, atMillis: Long)
 }
 
 /** The fingerprints of the photos and videos the user left out; Room-backed on Android. */

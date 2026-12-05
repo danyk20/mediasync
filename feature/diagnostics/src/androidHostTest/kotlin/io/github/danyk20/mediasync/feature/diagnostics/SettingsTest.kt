@@ -151,6 +151,56 @@ class SettingsTest {
     }
 
     @Test
+    fun theQuietAlertIsOnForSevenDaysUntilTheUserChangesIt() = runTest {
+        val viewModel = viewModel()
+        viewModel.uiState.value.quietAlert shouldBe true
+        viewModel.uiState.value.quietAlertDays shouldBe 7
+
+        viewModel.onQuietAlertChange(false)
+        viewModel.onQuietAlertDaysChange(14)
+
+        settings.quietAlert.value shouldBe false
+        settings.quietAlertDays.value shouldBe 14
+        viewModel.uiState.value.quietAlertDays shouldBe 14
+    }
+
+    @Test
+    fun aReceivingDeviceIsToldWhatItReceives() = runTest {
+        val viewModel = viewModel()
+        viewModel.uiState.value.receives shouldBe false
+
+        settings.setRole(DeviceRole.CONSUMER)
+
+        viewModel.uiState.value.receives shouldBe true
+    }
+
+    @Test
+    fun theQuietAlertRowIsHiddenOnASendingDevice() {
+        show(SettingsUiState("1", "1", sends = true))
+
+        composeRule.onAllNodesWithText("Tell me when a device stops syncing").assertCountEquals(0)
+    }
+
+    @Test
+    fun theQuietAlertRowTogglesItOnAReceivingDevice() {
+        show(SettingsUiState("1", "1", receives = true, quietAlert = true))
+
+        composeRule.onNodeWithText("Tell me when a device stops syncing").performScrollTo().assertIsOn().performClick()
+        events shouldBe listOf("quiet false")
+    }
+
+    @Test
+    fun theQuietDayChoicesShowOnlyWhileTheAlertIsOn() {
+        show(SettingsUiState("1", "1", receives = true, quietAlert = false))
+        composeRule.onAllNodesWithText("7 days").assertCountEquals(0)
+
+        show(SettingsUiState("1", "1", receives = true, quietAlert = true, quietAlertDays = 7))
+        composeRule.onNodeWithText("3 days").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("14 days").performClick()
+        events shouldBe listOf("days 14")
+    }
+
+    @Test
     fun theWholeAnimationRowTogglesIt() {
         show(SettingsUiState("1", "1", sendAnimation = true))
 
@@ -368,6 +418,8 @@ class SettingsTest {
                         onOpenRelease = { events += "open $it" },
                         onSendAnimation = { events += "animation $it" },
                         onManualSyncOnly = { events += "manual $it" },
+                        onQuietAlert = { events += "quiet $it" },
+                        onQuietAlertDays = { events += "days $it" },
                     )
                 }
             }

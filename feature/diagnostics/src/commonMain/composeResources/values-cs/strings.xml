@@ -26,6 +26,13 @@
     <string name="settings_login_switch">Spustit MediaSync při přihlášení</string>
     <string name="settings_login_intro">MediaSync se spustí skrytě v oznamovací oblasti, aby se na tento počítač mohla kdykoli dostat vaše odesílající zařízení.</string>
     <string name="settings_login_not_installed">Při přihlášení se spustí jen nainstalovaný MediaSync. Tato kopie byla spuštěna z nástrojů pro sestavení.</string>
+    <string name="settings_quiet_title">Upozornit, když zařízení přestane synchronizovat</string>
+    <string name="settings_quiet_description">Upozorní vás, když spárované zařízení nesynchronizuje tolik dní.</string>
+    <plurals name="settings_quiet_days">
+        <item quantity="one">%1$d den</item>
+        <item quantity="few">%1$d dny</item>
+        <item quantity="other">%1$d dní</item>
+    </plurals>
     <string name="settings_updates_title">Aktualizace</string>
     <string name="settings_updates_installed">MediaSync %1$s, nainstalovaný z GitHubu.</string>
     <string name="settings_updates_check">Zkontrolovat aktualizace</string>

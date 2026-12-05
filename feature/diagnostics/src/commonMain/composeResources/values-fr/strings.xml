@@ -26,6 +26,13 @@
     <string name="settings_login_switch">Lancer MediaSync à la connexion</string>
     <string name="settings_login_intro">MediaSync démarre masqué dans la zone de notification, pour que vos appareils émetteurs puissent toujours atteindre cet ordinateur.</string>
     <string name="settings_login_not_installed">Seule une copie installée de MediaSync peut démarrer à la connexion. Celle-ci a été lancée depuis les outils de compilation.</string>
+    <string name="settings_quiet_title">Me prévenir quand un appareil ne synchronise plus</string>
+    <string name="settings_quiet_description">Vous prévient lorsqu'un appareil associé n'a pas synchronisé depuis ce nombre de jours.</string>
+    <plurals name="settings_quiet_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
     <string name="settings_updates_title">Mises à jour</string>
     <string name="settings_updates_installed">MediaSync %1$s, installée depuis GitHub.</string>
     <string name="settings_updates_check">Rechercher des mises à jour</string>

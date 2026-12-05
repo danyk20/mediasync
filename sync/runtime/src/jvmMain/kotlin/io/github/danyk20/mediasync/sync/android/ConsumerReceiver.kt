@@ -469,30 +469,35 @@ class ConsumerReceiver(
     }
 
     /** Session [id] with [producer] ended with [result] (`null`: dropped). */
-    private fun sessionEnded(id: Long, producer: DeviceId, result: ServeResult?) = synchronized(tally) {
-        // Its bytes stay in the producer's total: they move from its session to what ended.
-        sessions.remove(id)?.let { (_, last) -> endedBytes.merge(producer, last.bytesMoved, Long::plus) }
-        if (sessions.values.none { it.first == producer }) quietSince[producer] = System.nanoTime()
-        val transfers = transfers()
-        val synced = result as? ServeResult.Synced
-        val ended = synced?.let {
-            ReceivedSession(
-                id = id,
-                producerName = peers.producers().firstOrNull { it.id == producer }?.name,
-                received = it.received,
-                atMillis = System.currentTimeMillis(),
-            )
+    private fun sessionEnded(id: Long, producer: DeviceId, result: ServeResult?) {
+        val synced = synchronized(tally) {
+            // Its bytes stay in the producer's total: they move from its session to what ended.
+            sessions.remove(id)?.let { (_, last) -> endedBytes.merge(producer, last.bytesMoved, Long::plus) }
+            if (sessions.values.none { it.first == producer }) quietSince[producer] = System.nanoTime()
+            val transfers = transfers()
+            val synced = result as? ServeResult.Synced
+            val ended = synced?.let {
+                ReceivedSession(
+                    id = id,
+                    producerName = peers.producers().firstOrNull { it.id == producer }?.name,
+                    received = it.received,
+                    atMillis = System.currentTimeMillis(),
+                )
+            }
+            _state.update { state ->
+                state.copy(
+                    transfers = transfers,
+                    speeds = speeds(transfers),
+                    lastPaired = (result as? ServeResult.Paired)?.peer ?: state.lastPaired,
+                    lastActivityMillis = activeNow(),
+                    waitingForSpace = synced?.waitingForSpace ?: state.waitingForSpace,
+                    lastSession = ended ?: state.lastSession,
+                )
+            }
+            synced
         }
-        _state.update { state ->
-            state.copy(
-                transfers = transfers,
-                speeds = speeds(transfers),
-                lastPaired = (result as? ServeResult.Paired)?.peer ?: state.lastPaired,
-                lastActivityMillis = activeNow(),
-                waitingForSpace = synced?.waitingForSpace ?: state.waitingForSpace,
-                lastSession = ended ?: state.lastSession,
-            )
-        }
+        // Outside the lock: recording the session writes to the peer database.
+        if (synced != null) peers.recordSession(producer, System.currentTimeMillis())
     }
 
     /** Session [id] from [producer] got this far. */

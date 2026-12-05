@@ -26,6 +26,13 @@
     <string name="settings_login_switch">Avvia MediaSync quando accedi</string>
     <string name="settings_login_intro">MediaSync si avvia nascosto nell'area di notifica, così i tuoi dispositivi di invio possono sempre raggiungere questo computer.</string>
     <string name="settings_login_not_installed">Solo una versione installata di MediaSync può avviarsi all'accesso. Questa copia è stata avviata dagli strumenti di build.</string>
+    <string name="settings_quiet_title">Avvisami quando un dispositivo smette di sincronizzare</string>
+    <string name="settings_quiet_description">Ti avvisa quando un dispositivo abbinato non sincronizza da così tanti giorni.</string>
+    <plurals name="settings_quiet_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="many">%1$d giorni</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
     <string name="settings_updates_title">Aggiornamenti</string>
     <string name="settings_updates_installed">MediaSync %1$s, installato da GitHub.</string>
     <string name="settings_updates_check">Controlla aggiornamenti</string>
