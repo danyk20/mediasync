@@ -31,7 +31,7 @@ python3 scripts/check-translations.py --strict # missing translations are errors
 It reports, with the file and line:
 
 - **Errors** (the exit code is 1): a key the English file doesn't have; a placeholder that differs from English (a placeholder missing or added, or one whose type changed); a placeholder without an index (`%s` instead of `%1$s`); an escaped apostrophe or quote (`\'`, `\"`) in a Compose resource; a plural form the language doesn't use (see below); a `<plurals>` without `other`; a plural form listed twice; an empty translation; a file that doesn't parse; a duplicate key; a `values-xx` folder for a language the script doesn't know.
-- **Warnings**: a key the translation lacks (English shows instead), and a plural form the language uses but the translation omits (`other` shows instead). A warning doesn't fail the check; `--strict` makes them errors.
+- **Warnings**: a key the translation lacks (English shows instead), and a plural form the language uses but the translation omits (`other` shows instead). A warning doesn't fail the check; `--strict` makes them errors.  The release workflow runs it with `--strict`, so a release fails if any translation is missing.
 
 Plural forms are checked against the forms each language uses: Czech, Russian, Slovak and Ukrainian have `one`, `few`, `many` and `other`; Spanish, French, Italian and Brazilian Portuguese have `one`, `many` and `other`; German has `one` and `other`. Each form is compared with the English form of the same name, or with English `other` when English has no such form.
 

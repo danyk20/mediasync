@@ -12,4 +12,13 @@
     <string name="onboarding_how_pair">Pareie cada dispositivo que envia com ele uma vez, lendo um código ou colando um link.</string>
     <string name="onboarding_how_sync">Fotos e vídeos novos são enviados todas as noites enquanto os dispositivos carregam ou estão conectados, ou na hora com Sincronizar agora. Eles vão direto de dispositivo para dispositivo, criptografados e sem conta.</string>
     <string name="onboarding_change_later">Para mudar a função deste telefone depois, escolha Redefinir MediaSync no menu ⋮.</string>
+    <string name="onboarding_computer_question">Como você vai usar este computador?</string>
+    <string name="onboarding_computer_producer_title">Este computador envia</string>
+    <string name="onboarding_computer_producer_description">Envia as fotos e os vídeos das pastas que você escolher para o seu dispositivo que recebe.</string>
+    <string name="onboarding_computer_consumer_title">Este computador recebe</string>
+    <string name="onboarding_computer_consumer_description">Reúne fotos e vídeos dos seus telefones e de outros computadores e os copia para uma pasta que você escolher.</string>
+    <string name="onboarding_computer_how_receive">Escolha um dispositivo para receber. Um computador ou telefone que fique ligado e em casa funciona melhor.</string>
+    <string name="onboarding_computer_how_pair">Pareie cada dispositivo que envia com ele uma vez, lendo o código dele ou colando o link.</string>
+    <string name="onboarding_computer_how_sync">Fotos e vídeos novos são enviados conforme a programação, ou na hora com Sincronizar agora. Eles vão direto de dispositivo para dispositivo, criptografados e sem conta.</string>
+    <string name="onboarding_computer_change_later">Para mudar a função deste computador depois, escolha Redefinir MediaSync no menu ⋮. O MediaSync fecha e pergunta de novo quando você o abrir.</string>
 </resources>

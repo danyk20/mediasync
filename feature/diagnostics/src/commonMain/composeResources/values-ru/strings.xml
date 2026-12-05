@@ -22,6 +22,10 @@
     <string name="settings_manual_only_title">Только ручная синхронизация</string>
     <string name="settings_manual_only_description">Этот телефон отправляет только тогда, когда вы нажимаете «Синхронизировать сейчас» или делитесь фото с MediaSync. Расписание принимающего устройства он не учитывает.</string>
     <string name="settings_manual_only_description_computer">Этот компьютер отправляет только тогда, когда вы выбираете «Синхронизировать сейчас» или перетаскиваете на него файлы. Расписание принимающего устройства он не учитывает.</string>
+    <string name="settings_login_title">Запуск при входе</string>
+    <string name="settings_login_switch">Запускать MediaSync при входе в систему</string>
+    <string name="settings_login_intro">MediaSync запускается скрытым в трее, чтобы отправляющие устройства всегда могли связаться с этим компьютером.</string>
+    <string name="settings_login_not_installed">Запускаться при входе может только установленный MediaSync. Эта копия запущена из инструментов сборки.</string>
     <string name="settings_updates_title">Обновления</string>
     <string name="settings_updates_installed">MediaSync %1$s, установлен с GitHub.</string>
     <string name="settings_updates_check">Проверить обновления</string>
@@ -62,4 +66,13 @@
     <string name="diagnostics_test_file_over_turbo">Turbo</string>
     <string name="diagnostics_test_file_over_internet">интернет</string>
     <string name="diagnostics_test_file_over_relay">интернет, через ретранслятор</string>
+    <string name="diagnostics_intro_computer">Если MediaSync работает не так, как ожидается, поделитесь этим журналом с тем, кто вам помогает. Он остаётся на этом компьютере, пока вы им не поделитесь. В нём перечислено, что делал MediaSync и как настроен этот компьютер, но нет фото, имён файлов и мест.</string>
+    <string name="settings_log_intro_computer">Сколько журнала MediaSync хранит на этом компьютере. Когда журнал заполнен, самые старые записи уступают место новым.</string>
+    <string name="settings_reset_intro_computer">Этот компьютер забывает свою роль, сопряжённые устройства, настройки и историю, и MediaSync закрывается. Фото и видео остаются.</string>
+    <string name="settings_login_intro_computer">MediaSync запускается скрытым в трее, чтобы телефоны и компьютеры, которые отправляют ему данные, всегда могли связаться с этим компьютером.</string>
+    <string name="settings_login_intro_sender">Включено: MediaSync запускается при входе скрытым в трее, чтобы ваши фото отправлялись по расписанию без открытия приложения. Отправляющий компьютер сам это не включает.</string>
+    <string name="diagnostics_link_test_intro_computer">Измеряет, как быстро этот компьютер может отправлять данные на %1$s, пока на нём открыт MediaSync. Занимает около 10 секунд.</string>
+    <string name="settings_notifications_title">Уведомления</string>
+    <string name="settings_notifications_switch">Показывать уведомления</string>
+    <string name="settings_notifications_intro">Сообщать, когда синхронизация отправляет или получает фото и видео, завершается с ошибкой или когда заканчивается лимит интернет-ретрансляции.</string>
 </resources>

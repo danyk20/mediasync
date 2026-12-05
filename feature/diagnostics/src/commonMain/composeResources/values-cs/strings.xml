@@ -22,6 +22,10 @@
     <string name="settings_manual_only_title">Jen ruční synchronizace</string>
     <string name="settings_manual_only_description">Tento telefon odesílá jen tehdy, když klepnete na Synchronizovat teď, nebo když fotky sdílíte do MediaSync. Plán přijímajícího zařízení ignoruje.</string>
     <string name="settings_manual_only_description_computer">Tento počítač odesílá jen tehdy, když zvolíte Synchronizovat teď, nebo když na něj přetáhnete soubory. Plán přijímajícího zařízení ignoruje.</string>
+    <string name="settings_login_title">Spustit při přihlášení</string>
+    <string name="settings_login_switch">Spustit MediaSync při přihlášení</string>
+    <string name="settings_login_intro">MediaSync se spustí skrytě v oznamovací oblasti, aby se na tento počítač mohla kdykoli dostat vaše odesílající zařízení.</string>
+    <string name="settings_login_not_installed">Při přihlášení se spustí jen nainstalovaný MediaSync. Tato kopie byla spuštěna z nástrojů pro sestavení.</string>
     <string name="settings_updates_title">Aktualizace</string>
     <string name="settings_updates_installed">MediaSync %1$s, nainstalovaný z GitHubu.</string>
     <string name="settings_updates_check">Zkontrolovat aktualizace</string>
@@ -62,4 +66,13 @@
     <string name="diagnostics_test_file_over_turbo">Turbo</string>
     <string name="diagnostics_test_file_over_internet">internet</string>
     <string name="diagnostics_test_file_over_relay">internet, přes relay</string>
+    <string name="diagnostics_intro_computer">Pokud MediaSync nefunguje, jak byste čekali, sdílejte tento záznam s tím, kdo vám pomůže. Zůstane na tomto počítači, dokud ho nesdílíte. Obsahuje, co MediaSync dělal a jak je tento počítač nastaven, bez fotek, názvů souborů a míst.</string>
+    <string name="settings_log_intro_computer">Kolik záznamu MediaSync uchovává na tomto počítači. Když je plný, nejstarší položky uvolní místo novým.</string>
+    <string name="settings_reset_intro_computer">Tento počítač zapomene svou roli, spárovaná zařízení, nastavení a historii a MediaSync se zavře. Fotky a videa zůstanou.</string>
+    <string name="settings_login_intro_computer">MediaSync se spustí skrytě v oznamovací oblasti, aby se na tento počítač mohly kdykoli dostat telefony a počítače, které do něj odesílají.</string>
+    <string name="settings_login_intro_sender">Zapnuto: MediaSync se při přihlášení spustí skrytě v oznamovací oblasti, takže se vaše fotky odesílají podle plánu, aniž ho musíte otevírat. Odesílající počítač to sám nezapne.</string>
+    <string name="diagnostics_link_test_intro_computer">Změří, jak rychle může tento počítač odesílat na %1$s, když je MediaSync otevřený. Trvá asi 10 sekund.</string>
+    <string name="settings_notifications_title">Oznámení</string>
+    <string name="settings_notifications_switch">Zobrazovat oznámení</string>
+    <string name="settings_notifications_intro">Dát vědět, když synchronizace odešle nebo přijme fotky a videa, selže, nebo když dochází přenosový limit přes internetové relé.</string>
 </resources>

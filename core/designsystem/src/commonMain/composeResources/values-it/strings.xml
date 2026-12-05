@@ -25,6 +25,7 @@
     <string name="reset_mediasync">Reimposta MediaSync</string>
     <string name="reset_title">Reimpostare MediaSync?</string>
     <string name="reset_body">Questo telefono dimentica il suo ruolo, i dispositivi abbinati, le impostazioni e la cronologia, e MediaSync ricomincia da zero, come appena installato. Foto e video restano dove sono. Un Worker Cloudflare che hai configurato resta nel tuo account Cloudflare.</string>
+    <string name="reset_body_computer">Questo computer dimentica il suo ruolo, i dispositivi abbinati, le impostazioni e la cronologia. Poi MediaSync si chiude e ti chiede di nuovo quando lo apri. Foto e video già ricevuti restano dove sono: nella cartella di ricezione e nella cartella di backup.</string>
     <string name="reset_confirm">Reimposta</string>
     <string name="reset_cancel">Annulla</string>
     <string name="setup_notifications_title">Controlla come vanno le sincronizzazioni</string>

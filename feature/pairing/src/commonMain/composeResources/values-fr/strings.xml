@@ -10,6 +10,7 @@
     <string name="pairing_share_link">Partager le lien d'association</string>
     <string name="pairing_share_chooser">Envoyez le lien d'association à l'appareil qui enverra des photos</string>
     <string name="pairing_no_network_title">Connectez-vous au Wi-Fi</string>
+    <string name="pairing_no_network_title_computer">Connectez-vous à un réseau</string>
     <string name="pairing_no_network_body">Ce téléphone doit être sur le Wi-Fi pour afficher un code d'association.</string>
     <string name="pairing_approve_title">Autoriser %1$s ?</string>
     <string name="pairing_approve_body">Il pourra envoyer ses photos et vidéos vers ce téléphone.</string>
@@ -35,4 +36,15 @@
     <string name="pairing_problem_unreachable">Impossible de joindre l'appareil récepteur. Vérifiez que les deux appareils sont sur le même réseau.</string>
     <string name="pairing_problem_connection_lost">La connexion a été interrompue. Veuillez réessayer.</string>
     <string name="pairing_problem_incompatible">Les appareils utilisent des versions différentes de MediaSync. Mettez l'appli à jour sur les deux.</string>
+    <string name="pairing_consumer_instructions_computer">Sur l'appareil qui enverra les photos, ouvrez MediaSync et scannez ce code. Un ordinateur sans caméra : copiez le lien ci-dessous et collez-le là-bas.</string>
+    <string name="pairing_copy_link">Copier le lien</string>
+    <string name="pairing_link_copied">Lien copié</string>
+    <string name="pairing_no_network_body_computer">Cet ordinateur doit être connecté à un réseau pour afficher un code d'association.</string>
+    <string name="pairing_approve_body_computer">Il pourra envoyer ses photos et vidéos à cet ordinateur.</string>
+    <string name="pairing_producer_instructions_computer">Sur l'appareil récepteur, ouvrez MediaSync, choisissez Ajouter un appareil émetteur, puis Copier le lien (sur un téléphone : Partager le lien d'association, et envoyez-le à cet ordinateur). Collez ensuite le lien ici.</string>
+    <string name="pairing_paste_link_computer">Collez le lien du récepteur</string>
+    <string name="pairing_not_a_link_computer">Le presse-papiers ne contient aucun lien d'association MediaSync. Copiez-le d'abord sur l'appareil récepteur.</string>
+    <string name="pairing_confirm_body_computer">Continuez uniquement si %1$s est bien votre appareil récepteur : cet ordinateur lui enverra ses photos et vidéos.</string>
+    <string name="pairing_problem_declined_computer">L'appareil récepteur n'a pas autorisé cet ordinateur.</string>
+    <string name="pairing_problem_expired_computer">Ce lien a expiré ou a déjà été utilisé. Copiez-en un nouveau sur l'appareil récepteur.</string>
 </resources>

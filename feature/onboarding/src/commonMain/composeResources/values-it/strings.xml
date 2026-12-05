@@ -12,4 +12,13 @@
     <string name="onboarding_how_pair">Abbina una volta ogni dispositivo di invio, scansionando un codice o incollando un link.</string>
     <string name="onboarding_how_sync">Le nuove foto e i nuovi video vengono inviati ogni notte mentre i dispositivi sono in carica o collegati, oppure subito con Sincronizza ora. Passano direttamente da dispositivo a dispositivo, cifrati, senza account.</string>
     <string name="onboarding_change_later">Per cambiare in seguito il ruolo di questo telefono, scegli Reimposta MediaSync nel menu ⋮.</string>
+    <string name="onboarding_computer_question">Come userai questo computer?</string>
+    <string name="onboarding_computer_producer_title">Questo computer invia</string>
+    <string name="onboarding_computer_producer_description">Invia le foto e i video nelle cartelle che scegli al tuo dispositivo che riceve.</string>
+    <string name="onboarding_computer_consumer_title">Questo computer riceve</string>
+    <string name="onboarding_computer_consumer_description">Raccoglie foto e video dai tuoi telefoni e da altri computer e li copia in una cartella che scegli.</string>
+    <string name="onboarding_computer_how_receive">Scegli un dispositivo che riceve. Funziona meglio un computer o un telefono acceso e a casa.</string>
+    <string name="onboarding_computer_how_pair">Abbina una volta ogni dispositivo di invio, scansionando il suo codice o incollando il suo link.</string>
+    <string name="onboarding_computer_how_sync">Le nuove foto e i nuovi video vengono inviati secondo una pianificazione, oppure subito con Sincronizza ora. Vanno direttamente da dispositivo a dispositivo, cifrati, senza account.</string>
+    <string name="onboarding_computer_change_later">Per cambiare in seguito il ruolo di questo computer, scegli Reimposta MediaSync nel menu ⋮. MediaSync si chiude e ti chiede di nuovo quando lo apri.</string>
 </resources>

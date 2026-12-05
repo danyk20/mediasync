@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Backup na nuvem</string>
+    <string name="backup_title_computer">Backup</string>
     <string name="backup_done">Concluído</string>
     <string name="backup_intro">Tudo o que este telefone recebe fica na pasta MediaSync dele. Um app de backup neste telefone pode enviar tudo a partir dela.</string>
     <string name="backup_none">Esta versão do MediaSync não tem backup para configurar.</string>
@@ -29,4 +30,14 @@
     <string name="backup_free_up_storage_settings">Configurações de armazenamento</string>
     <string name="backup_never_deletes">O MediaSync nunca apaga esses arquivos por conta própria.</string>
     <string name="backup_stop">Parar o backup</string>
+    <string name="backup_folder_intro">Tudo o que este computador recebe é guardado primeiro na pasta do próprio MediaSync e depois copiado para a pasta que você escolher, como um disco ou um compartilhamento de rede.</string>
+    <string name="backup_folder_title">Pasta de backup</string>
+    <string name="backup_folder_none">Nenhuma pasta escolhida ainda: as fotos e os vídeos recebidos aguardam na pasta do próprio MediaSync.</string>
+    <string name="backup_folder_choose">Escolher pasta</string>
+    <string name="backup_folder_change">Trocar pasta</string>
+    <string name="backup_folder_stop">Parar a cópia</string>
+    <string name="backup_folder_unreachable">Não é possível acessar a pasta. O disco ou o compartilhamento de rede está conectado? O MediaSync tenta de novo a cada poucos minutos.</string>
+    <string name="backup_folder_today">%1$s copiados hoje</string>
+    <string name="backup_folder_copied">%1$s copiados no total</string>
+    <string name="backup_folder_waiting">%1$s recebidos, ainda não copiados</string>
 </resources>

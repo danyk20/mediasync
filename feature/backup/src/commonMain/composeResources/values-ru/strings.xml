@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Резервное копирование в облако</string>
+    <string name="backup_title_computer">Резервное копирование</string>
     <string name="backup_done">Готово</string>
     <string name="backup_intro">Всё, что получает этот телефон, сохраняется в его папке MediaSync. Приложение для резервного копирования на этом телефоне может загрузить их оттуда.</string>
     <string name="backup_none">В этой версии MediaSync нет резервного копирования для настройки.</string>
@@ -29,4 +30,14 @@
     <string name="backup_free_up_storage_settings">Настройки хранилища</string>
     <string name="backup_never_deletes">MediaSync сам никогда не удаляет эти файлы.</string>
     <string name="backup_stop">Остановить резервное копирование</string>
+    <string name="backup_folder_intro">Всё, что получает этот компьютер, сначала сохраняется в собственной папке MediaSync, а затем копируется в выбранную вами папку, например на диск или сетевой ресурс.</string>
+    <string name="backup_folder_title">Папка резервного копирования</string>
+    <string name="backup_folder_none">Папка ещё не выбрана: полученные фото и видео ждут в собственной папке MediaSync.</string>
+    <string name="backup_folder_choose">Выбрать папку</string>
+    <string name="backup_folder_change">Сменить папку</string>
+    <string name="backup_folder_stop">Остановить копирование</string>
+    <string name="backup_folder_unreachable">Папка недоступна. Подключён ли диск или сетевой ресурс? MediaSync пробует снова каждые несколько минут.</string>
+    <string name="backup_folder_today">Сегодня скопировано: %1$s</string>
+    <string name="backup_folder_copied">Всего скопировано: %1$s</string>
+    <string name="backup_folder_waiting">Получено: %1$s, ещё не скопировано</string>
 </resources>

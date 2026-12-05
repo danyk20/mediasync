@@ -22,6 +22,10 @@
     <string name="settings_manual_only_title">Solo sincronizzazione manuale</string>
     <string name="settings_manual_only_description">Questo telefono invia solo quando tocchi Sincronizza ora o condividi foto con MediaSync. Ignora la pianificazione del dispositivo che riceve.</string>
     <string name="settings_manual_only_description_computer">Questo computer invia solo quando scegli Sincronizza ora o vi trascini dei file. Ignora la pianificazione del dispositivo che riceve.</string>
+    <string name="settings_login_title">Avvia all'accesso</string>
+    <string name="settings_login_switch">Avvia MediaSync quando accedi</string>
+    <string name="settings_login_intro">MediaSync si avvia nascosto nell'area di notifica, così i tuoi dispositivi di invio possono sempre raggiungere questo computer.</string>
+    <string name="settings_login_not_installed">Solo una versione installata di MediaSync può avviarsi all'accesso. Questa copia è stata avviata dagli strumenti di build.</string>
     <string name="settings_updates_title">Aggiornamenti</string>
     <string name="settings_updates_installed">MediaSync %1$s, installato da GitHub.</string>
     <string name="settings_updates_check">Controlla aggiornamenti</string>
@@ -62,4 +66,13 @@
     <string name="diagnostics_test_file_over_turbo">Turbo</string>
     <string name="diagnostics_test_file_over_internet">internet</string>
     <string name="diagnostics_test_file_over_relay">internet, attraverso il relay</string>
+    <string name="diagnostics_intro_computer">Se MediaSync non funziona come previsto, condividi questo registro con chi ti aiuta. Resta su questo computer finché non lo condividi. Elenca ciò che MediaSync ha fatto e come è configurato questo computer, senza foto, nomi di file o luoghi.</string>
+    <string name="settings_log_intro_computer">Quanto registro MediaSync conserva su questo computer. Quando è pieno, le voci più vecchie lasciano posto a quelle nuove.</string>
+    <string name="settings_reset_intro_computer">Questo computer dimentica il suo ruolo, i dispositivi abbinati, le impostazioni e la cronologia, e MediaSync si chiude. Foto e video restano.</string>
+    <string name="settings_login_intro_computer">MediaSync si avvia nascosto nell'area di notifica, così i telefoni e i computer che gli inviano possono sempre raggiungere questo computer.</string>
+    <string name="settings_login_intro_sender">Attivo: MediaSync si avvia nascosto nell'area di notifica all'accesso, così le tue foto vengono inviate secondo la pianificazione senza doverlo aprire. Un computer che invia non lo attiva da solo.</string>
+    <string name="diagnostics_link_test_intro_computer">Misura quanto velocemente questo computer può inviare a %1$s, con MediaSync aperto. Richiede circa 10 secondi.</string>
+    <string name="settings_notifications_title">Notifiche</string>
+    <string name="settings_notifications_switch">Mostra notifiche</string>
+    <string name="settings_notifications_intro">Avvisami quando una sincronizzazione invia o riceve foto e video, non riesce, o il limite del relay internet sta per esaurirsi.</string>
 </resources>

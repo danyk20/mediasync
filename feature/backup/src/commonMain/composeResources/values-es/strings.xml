@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Copia de seguridad en la nube</string>
+    <string name="backup_title_computer">Copia de seguridad</string>
     <string name="backup_done">Listo</string>
     <string name="backup_intro">Todo lo que recibe este teléfono se guarda en su carpeta de MediaSync. Una app de copia de seguridad de este teléfono puede subirlo desde ahí.</string>
     <string name="backup_none">Esta versión de MediaSync no tiene ninguna copia de seguridad que configurar.</string>
@@ -29,4 +30,14 @@
     <string name="backup_free_up_storage_settings">Ajustes de almacenamiento</string>
     <string name="backup_never_deletes">MediaSync nunca borra estos archivos por sí mismo.</string>
     <string name="backup_stop">Dejar de hacer copias</string>
+    <string name="backup_folder_intro">Todo lo que recibe este ordenador se guarda primero en la carpeta propia de MediaSync y luego se copia en la carpeta que elijas, como un disco o una carpeta compartida de red.</string>
+    <string name="backup_folder_title">Carpeta de copia de seguridad</string>
+    <string name="backup_folder_none">Todavía no has elegido carpeta: las fotos y los vídeos recibidos esperan en la carpeta propia de MediaSync.</string>
+    <string name="backup_folder_choose">Elegir carpeta</string>
+    <string name="backup_folder_change">Cambiar carpeta</string>
+    <string name="backup_folder_stop">Dejar de copiar</string>
+    <string name="backup_folder_unreachable">No se puede acceder a la carpeta. ¿Está conectado el disco o la carpeta compartida de red? MediaSync lo vuelve a intentar cada pocos minutos.</string>
+    <string name="backup_folder_today">%1$s copiados hoy</string>
+    <string name="backup_folder_copied">%1$s copiados en total</string>
+    <string name="backup_folder_waiting">%1$s recibidos, aún sin copiar</string>
 </resources>

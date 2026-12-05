@@ -11,6 +11,7 @@
     <string name="pairing_share_link">Compartilhar link de pareamento</string>
     <string name="pairing_share_chooser">Envie o link de pareamento para o dispositivo que vai enviar fotos</string>
     <string name="pairing_no_network_title">Conecte-se ao Wi-Fi</string>
+    <string name="pairing_no_network_title_computer">Conecte-se a uma rede</string>
     <string name="pairing_no_network_body">Este telefone precisa estar no Wi-Fi para mostrar um código de pareamento.</string>
     <string name="pairing_approve_title">Permitir %1$s?</string>
     <string name="pairing_approve_body">Ele vai poder enviar as fotos e os vídeos dele para este telefone.</string>
@@ -37,4 +38,15 @@
     <string name="pairing_problem_unreachable">Não foi possível acessar o dispositivo que recebe. Verifique se os dois estão na mesma rede.</string>
     <string name="pairing_problem_connection_lost">A conexão caiu. Tente de novo.</string>
     <string name="pairing_problem_incompatible">Os dispositivos usam versões diferentes do MediaSync. Atualize o app nos dois.</string>
+    <string name="pairing_consumer_instructions_computer">No dispositivo que vai enviar as fotos, abra o MediaSync e leia este código. Um computador sem câmera: copie o link abaixo e cole ali.</string>
+    <string name="pairing_copy_link">Copiar link</string>
+    <string name="pairing_link_copied">Link copiado</string>
+    <string name="pairing_no_network_body_computer">Este computador precisa estar em uma rede para mostrar um código de pareamento.</string>
+    <string name="pairing_approve_body_computer">Ele vai poder enviar as fotos e os vídeos dele para este computador.</string>
+    <string name="pairing_producer_instructions_computer">No dispositivo que recebe, abra o MediaSync, escolha Adicionar dispositivo que envia e depois Copiar link (em um telefone: Compartilhar link de pareamento, e envie para este computador). Depois cole o link aqui.</string>
+    <string name="pairing_paste_link_computer">Cole o link do dispositivo que recebe</string>
+    <string name="pairing_not_a_link_computer">A área de transferência não tem nenhum link de pareamento do MediaSync. Copie-o primeiro no dispositivo que recebe.</string>
+    <string name="pairing_confirm_body_computer">Continue só se %1$s for o seu dispositivo que recebe: este computador vai enviar as fotos e os vídeos para ele.</string>
+    <string name="pairing_problem_declined_computer">O dispositivo que recebe não permitiu este computador.</string>
+    <string name="pairing_problem_expired_computer">Este link expirou ou já foi usado. Copie um novo no dispositivo que recebe.</string>
 </resources>

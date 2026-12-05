@@ -45,6 +45,8 @@
     <string name="consumer_backup_row_off">Vypnuté: prijaté fotky zostávajú len v tomto telefóne</string>
     <string name="consumer_backup_row_on">Zálohuje aplikácia %1$s · dnes odovzdané: %2$s</string>
     <string name="consumer_backup_row_open">Otvoriť</string>
+    <string name="consumer_backup_row_folder">Skopírované do %1$s · dnes %2$s</string>
+    <string name="consumer_backup_row_folder_unreachable">K %1$s sa nedá pripojiť: kopírovanie počká, kým sa to podarí</string>
     <string name="consumer_names_row_title">Jednoduché názvy súborov</string>
     <string name="consumer_names_row_on">Zapnuté: názov si ponechá len poslednú bodku, aby Google Photos súbor zobrazil. VID_1234.LS.mp4 sa uloží ako VID_1234_LS.mp4</string>
     <string name="consumer_names_row_off">Vypnuté: názvy zostanú nezmenené. Google Photos nemusí zobrazovať súbory ako VID_1234.LS.mp4</string>
@@ -94,6 +96,7 @@
     <string name="consumer_cloudflare_token_shown">Rozbalené</string>
     <string name="consumer_cloudflare_token_hidden">Zbalené</string>
     <string name="consumer_cloudflare_progress_sign_in">Prihlasujem sa do Cloudflare…</string>
+    <string name="consumer_cloudflare_cancel_sign_in">Zrušiť prihlásenie</string>
     <string name="consumer_cloudflare_sign_in_cancelled">Prihlásenie bolo zrušené, takže sa nič nenastavilo. Keď budete pripravení, prihláste sa znova.</string>
     <string name="consumer_cloudflare_sign_in_mismatch">Toto prihlásenie nespustila aplikácia MediaSync, preto bolo ignorované. Prihláste sa znova.</string>
     <string name="consumer_cloudflare_sign_in_refused">Cloudflare prihlásenie nedokončil: %1$s. Prihláste sa znova alebo použite token API.</string>
@@ -133,6 +136,10 @@
     <string name="consumer_schedule_time_cancel">Zrušiť</string>
     <string name="consumer_schedule_window_hint">Keď sa nabíja, tento telefón sa pripraví na príjem 5 minút pred každým časom a zostane pripravený, kým vaše odosielajúce zariadenia nedokončia.</string>
     <string name="consumer_schedule_open_hint">Keď je MediaSync otvorený, môžu sa vaše odosielajúce zariadenia s týmto telefónom synchronizovať kedykoľvek.</string>
+    <string name="consumer_schedule_intro_computer">Vaše odosielajúce zariadenia sa s týmto počítačom synchronizujú v týchto časoch, keď sa nabíjajú alebo sú pripojené. Zariadenie, ktoré sa práve nenabíja, sa synchronizuje hneď, ako ho pripojíte.</string>
+    <string name="consumer_schedule_while_charging_description_computer">Odosielajúce zariadenia sa synchronizujú hneď, ako sa nabíjajú alebo sú pripojené a majú nové fotky. Tento počítač prijíma, kedykoľvek beží MediaSync.</string>
+    <string name="consumer_schedule_window_hint_computer">Tento počítač prijíma, kedykoľvek beží MediaSync, takže je pripravený v každom z týchto časov.</string>
+    <string name="consumer_schedule_open_hint_computer">Kým je MediaSync otvorený, vaše odosielajúce zariadenia sa môžu s týmto počítačom synchronizovať kedykoľvek.</string>
 
     <string name="consumer_turbo_title">Odosielajúce zariadenie si vyžiadalo prenos Turbo</string>
     <string name="consumer_turbo_body">Povoľte MediaSync pripájanie k okolitým zariadeniam, aby sa obe zariadenia mohli prepojiť priamo. Potom na odosielajúcom zariadení znova spustite Turbo. MediaSync nepoužíva vašu polohu.</string>
@@ -154,4 +161,22 @@
     <string name="consumer_cloudflare_wake_ups_failing">Odosielajúce zariadenia však tento telefón nedokážu zobudiť, takže cez internet ho zastihnú, len keď je tu otvorený MediaSync. Dôvod: %1$s</string>
     <string name="consumer_wake_ups_failing_title">Odosielajúce zariadenia nedokážu tento telefón zobudiť</string>
     <string name="consumer_wake_ups_failing_body">Cez internet ho zastihnú, len keď je tu otvorený MediaSync. Pomôcť môže nové nastavenie synchronizácie cez internet. Dôvod: %1$s</string>
+    <string name="consumer_home_title_computer">Tento počítač prijíma</string>
+    <string name="consumer_status_ready_body_computer">Zatiaľ žiadne odosielajúce zariadenia. Pridajte jedno a začnite.</string>
+    <string name="consumer_status_waiting_body_computer">Vaše odosielajúce zariadenia sa s týmto počítačom synchronizujú podľa plánu nižšie. Keď beží MediaSync, môžu sa synchronizovať aj kedykoľvek.</string>
+    <string name="consumer_status_offline_body_computer">Pripojte tento počítač k sieti, aby mohol prijímať fotky.</string>
+    <string name="consumer_add_producer_computer">Pridať odosielajúce zariadenie</string>
+    <string name="consumer_producers_heading_computer">Odosielajúce zariadenia</string>
+    <string name="consumer_producer_remove_body_computer">Prestane sa synchronizovať s týmto počítačom. Fotky a videá, ktoré už odoslalo, zostanú tu. Aby sa znova synchronizovalo, spárujte ho znova.</string>
+    <string name="consumer_storage_full_body_computer">Uvoľnite na tomto počítači miesto, aby mohol ďalej prijímať. MediaSync necháva 2 GB voľné pre vaše ostatné programy.</string>
+    <plurals name="consumer_received_count_computer">
+        <item quantity="one">Zatiaľ prijatá: %1$d fotka alebo video. Je uložená v priečinku prijatých v MediaSync a skopíruje sa do zálohovacieho priečinka, ak ste nejaký vybrali.</item>
+        <item quantity="few">Zatiaľ prijaté: %1$d fotky alebo videá. Sú uložené v priečinku prijatých v MediaSync a skopírujú sa do zálohovacieho priečinka, ak ste nejaký vybrali.</item>
+        <item quantity="many">Zatiaľ prijatých: %1$d fotiek a videí. Sú uložené v priečinku prijatých v MediaSync a skopírujú sa do zálohovacieho priečinka, ak ste nejaký vybrali.</item>
+        <item quantity="other">Zatiaľ prijatých: %1$d fotiek a videí. Sú uložené v priečinku prijatých v MediaSync a skopírujú sa do zálohovacieho priečinka, ak ste nejaký vybrali.</item>
+    </plurals>
+    <string name="consumer_backup_row_title_computer">Zálohovací priečinok</string>
+    <string name="consumer_backup_row_off_computer">Nie je vybratý: prijaté fotky zostávajú v priečinku prijatých v MediaSync</string>
+    <string name="consumer_backup_row_choose">Vybrať</string>
+    <string name="consumer_schedule_manual_description_computer">Nič nebeží podľa plánu. Zariadenia sa synchronizujú, keď o to požiadate, kým na tomto počítači beží MediaSync.</string>
 </resources>

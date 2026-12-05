@@ -22,6 +22,10 @@
     <string name="settings_manual_only_title">Лише ручна синхронізація</string>
     <string name="settings_manual_only_description">Цей телефон надсилає лише тоді, коли ви натискаєте «Синхронізувати зараз» або надсилаєте фото в MediaSync. Розклад пристрою-отримувача він ігнорує.</string>
     <string name="settings_manual_only_description_computer">Цей комп'ютер надсилає лише тоді, коли ви обираєте «Синхронізувати зараз» або перетягуєте на нього файли. Розклад пристрою-отримувача він ігнорує.</string>
+    <string name="settings_login_title">Запуск під час входу</string>
+    <string name="settings_login_switch">Запускати MediaSync під час входу</string>
+    <string name="settings_login_intro">MediaSync запускається прихованим у системному лотку, щоб ваші пристрої-відправники завжди могли звернутися до цього комп’ютера.</string>
+    <string name="settings_login_not_installed">Під час входу запускається лише встановлений MediaSync. Цю копію запущено з інструментів збирання.</string>
     <string name="settings_updates_title">Оновлення</string>
     <string name="settings_updates_installed">MediaSync %1$s, встановлено з GitHub.</string>
     <string name="settings_updates_check">Перевірити оновлення</string>
@@ -62,4 +66,13 @@
     <string name="diagnostics_test_file_over_turbo">Turbo</string>
     <string name="diagnostics_test_file_over_internet">інтернет</string>
     <string name="diagnostics_test_file_over_relay">інтернет, через ретранслятор</string>
+    <string name="diagnostics_intro_computer">Якщо MediaSync працює не так, як очікувалось, надішліть цей журнал тому, хто вам допоможе. Він залишається на цьому комп’ютері, доки ви його не надішлете. Журнал містить, що робив MediaSync і як налаштовано цей комп’ютер, без фото, назв файлів і місць.</string>
+    <string name="settings_log_intro_computer">Скільки журналу MediaSync зберігає на цьому комп’ютері. Коли він заповнений, найстаріші записи звільняють місце для нових.</string>
+    <string name="settings_reset_intro_computer">Цей комп’ютер забуде свою роль, спарені пристрої, налаштування та історію, а MediaSync закриється. Фото й відео залишаться.</string>
+    <string name="settings_login_intro_computer">MediaSync запускається прихованим у системному лотку, щоб телефони й комп’ютери, які надсилають на цей комп’ютер, завжди могли до нього звернутися.</string>
+    <string name="settings_login_intro_sender">Увімкнено: MediaSync запускається прихованим у системному лотку під час входу, тож ваші фото надсилаються за розкладом без відкриття застосунку. Комп’ютер-відправник сам цього не вмикає.</string>
+    <string name="diagnostics_link_test_intro_computer">Вимірює, наскільки швидко цей комп’ютер може надсилати на %1$s, поки MediaSync відкрито. Займає близько 10 секунд.</string>
+    <string name="settings_notifications_title">Сповіщення</string>
+    <string name="settings_notifications_switch">Показувати сповіщення</string>
+    <string name="settings_notifications_intro">Повідомляти, коли синхронізація надсилає або отримує фото й відео, завершується помилкою або коли закінчується ліміт трафіку через інтернет-ретранслятор.</string>
 </resources>

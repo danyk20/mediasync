@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Sauvegarde dans le cloud</string>
+    <string name="backup_title_computer">Sauvegarde</string>
     <string name="backup_done">Terminé</string>
     <string name="backup_intro">Tout ce que ce téléphone reçoit est conservé dans son dossier MediaSync. Une appli de sauvegarde sur ce téléphone peut le téléverser depuis là.</string>
     <string name="backup_none">Cette version de MediaSync n'a aucune sauvegarde à configurer.</string>
@@ -26,4 +27,14 @@
     <string name="backup_free_up_storage_settings">Réglages de stockage</string>
     <string name="backup_never_deletes">MediaSync ne supprime jamais ces fichiers lui-même.</string>
     <string name="backup_stop">Arrêter la sauvegarde</string>
+    <string name="backup_folder_intro">Tout ce que reçoit cet ordinateur est d'abord conservé dans le dossier de MediaSync, puis copié dans le dossier de votre choix, comme un disque ou un partage réseau.</string>
+    <string name="backup_folder_title">Dossier de sauvegarde</string>
+    <string name="backup_folder_none">Aucun dossier choisi pour l'instant : les photos et vidéos reçues attendent dans le dossier de MediaSync.</string>
+    <string name="backup_folder_choose">Choisir le dossier</string>
+    <string name="backup_folder_change">Changer de dossier</string>
+    <string name="backup_folder_stop">Arrêter la copie</string>
+    <string name="backup_folder_unreachable">Le dossier est inaccessible. Le disque ou le partage réseau est-il connecté ? MediaSync réessaie toutes les quelques minutes.</string>
+    <string name="backup_folder_today">%1$s copiés aujourd'hui</string>
+    <string name="backup_folder_copied">%1$s copiés au total</string>
+    <string name="backup_folder_waiting">%1$s reçus, pas encore copiés</string>
 </resources>

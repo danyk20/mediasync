@@ -12,4 +12,13 @@
     <string name="onboarding_how_pair">Koppele jedes sendende Gerät einmal damit, indem du einen Code scannst oder einen Link einfügst.</string>
     <string name="onboarding_how_sync">Neue Fotos und Videos werden nachts übertragen, während die Geräte laden oder angesteckt sind, oder sofort mit Jetzt synchronisieren. Sie gehen direkt von Gerät zu Gerät, verschlüsselt und ohne Konto.</string>
     <string name="onboarding_change_later">Um die Rolle dieses Telefons später zu ändern, wähle im ⋮-Menü MediaSync zurücksetzen.</string>
+    <string name="onboarding_computer_question">Wofür nutzt du diesen Computer?</string>
+    <string name="onboarding_computer_producer_title">Dieser Computer sendet</string>
+    <string name="onboarding_computer_producer_description">Sendet die Fotos und Videos aus den Ordnern, die du wählst, an dein empfangendes Gerät.</string>
+    <string name="onboarding_computer_consumer_title">Dieser Computer empfängt</string>
+    <string name="onboarding_computer_consumer_description">Sammelt Fotos und Videos von deinen Telefonen und anderen Computern und kopiert sie in einen Ordner, den du wählst.</string>
+    <string name="onboarding_computer_how_receive">Wähle ein Gerät zum Empfangen. Ein Computer oder Telefon, der eingeschaltet und zu Hause bleibt, eignet sich am besten.</string>
+    <string name="onboarding_computer_how_pair">Koppele jedes sendende Gerät einmal damit, indem du seinen Code scannst oder seinen Link einfügst.</string>
+    <string name="onboarding_computer_how_sync">Neue Fotos und Videos werden nach Zeitplan übertragen oder sofort mit Jetzt synchronisieren. Sie gehen direkt von Gerät zu Gerät, verschlüsselt und ohne Konto.</string>
+    <string name="onboarding_computer_change_later">Um die Rolle dieses Computers später zu ändern, wähle im ⋮-Menü MediaSync zurücksetzen. MediaSync schließt sich und fragt beim nächsten Öffnen erneut.</string>
 </resources>

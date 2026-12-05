@@ -22,6 +22,10 @@
     <string name="settings_manual_only_title">Solo sincronización manual</string>
     <string name="settings_manual_only_description">Este teléfono envía solo cuando tocas Sincronizar ahora o compartes fotos con MediaSync. Ignora el horario del dispositivo que recibe.</string>
     <string name="settings_manual_only_description_computer">Este ordenador envía solo cuando eliges Sincronizar ahora o sueltas archivos en él. Ignora el horario del dispositivo que recibe.</string>
+    <string name="settings_login_title">Iniciar al iniciar sesión</string>
+    <string name="settings_login_switch">Iniciar MediaSync al iniciar sesión</string>
+    <string name="settings_login_intro">MediaSync se inicia oculto en la bandeja del sistema, para que tus dispositivos que envían siempre puedan llegar a este ordenador.</string>
+    <string name="settings_login_not_installed">Solo una copia instalada de MediaSync puede iniciarse al iniciar sesión. Esta se abrió desde las herramientas de compilación.</string>
     <string name="settings_updates_title">Actualizaciones</string>
     <string name="settings_updates_installed">MediaSync %1$s, instalada desde GitHub.</string>
     <string name="settings_updates_check">Buscar actualizaciones</string>
@@ -62,4 +66,13 @@
     <string name="diagnostics_test_file_over_turbo">Turbo</string>
     <string name="diagnostics_test_file_over_internet">internet</string>
     <string name="diagnostics_test_file_over_relay">internet, a través del relay</string>
+    <string name="diagnostics_intro_computer">Si MediaSync no funciona como esperas, comparte este registro con quien te ayude. Se queda en este ordenador hasta que lo compartas. Recoge lo que hizo MediaSync y cómo está configurado este ordenador, sin fotos, nombres de archivo ni lugares.</string>
+    <string name="settings_log_intro_computer">Cuánto del registro guarda MediaSync en este ordenador. Cuando se llena, las entradas más antiguas dejan sitio a las nuevas.</string>
+    <string name="settings_reset_intro_computer">Este ordenador olvida su función, sus dispositivos emparejados, sus ajustes y su historial, y MediaSync se cierra. Las fotos y los vídeos se quedan.</string>
+    <string name="settings_login_intro_computer">MediaSync se inicia oculto en la bandeja del sistema, para que los teléfonos y ordenadores que le envían siempre puedan llegar a este ordenador.</string>
+    <string name="settings_login_intro_sender">Activado: MediaSync se inicia oculto en la bandeja al iniciar sesión, para que tus fotos se envíen según el horario sin que tengas que abrirlo. Un ordenador que envía no lo activa por sí mismo.</string>
+    <string name="diagnostics_link_test_intro_computer">Mide la velocidad a la que este ordenador puede enviar a %1$s, con MediaSync abierto en él. Tarda unos 10 segundos.</string>
+    <string name="settings_notifications_title">Notificaciones</string>
+    <string name="settings_notifications_switch">Mostrar notificaciones</string>
+    <string name="settings_notifications_intro">Avísame cuando una sincronización envíe o reciba fotos y vídeos, falle, o el cupo del relay de internet se esté acabando.</string>
 </resources>

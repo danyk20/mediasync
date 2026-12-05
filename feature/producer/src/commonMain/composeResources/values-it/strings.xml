@@ -34,6 +34,7 @@
     <string name="producer_failure_unreachable">Impossibile trovare %1$s. Controlla che entrambi i dispositivi siano sulla stessa rete e che MediaSync sia aperto su quello.</string>
     <string name="producer_failure_unreachable_internet">Impossibile raggiungere %1$s, via Wi-Fi o Internet. Apri MediaSync su di esso o attendi la sua sincronizzazione programmata.</string>
     <string name="producer_failure_connection_lost">La connessione con %1$s si è interrotta. Non si perde nulla: la prossima sincronizzazione riprende da dove questa si è fermata.</string>
+    <string name="producer_failure_no_media_access">Nessun accesso alle foto. Consenti a MediaSync di leggerle nelle Impostazioni, poi sincronizza di nuovo.</string>
     <string name="producer_failure_not_allowed">%1$s non riconosce più questo telefono: è stato rimosso lì. Disabbinalo qui, poi abbinali di nuovo.</string>
     <string name="producer_receiving_phone_title">Dispositivo che riceve</string>
     <string name="producer_unpair">Disabbina</string>
@@ -107,6 +108,7 @@
     <string name="producer_turbo_title">Trasferimento Turbo</string>
     <string name="producer_turbo_suggestion_title">%1$s in attesa: prova il trasferimento Turbo</string>
     <string name="producer_turbo_body">Invia direttamente a %1$s tramite una connessione Wi-Fi diretta, senza il router. Più veloce per arretrati grandi. Tieni i due dispositivi vicini.</string>
+    <string name="producer_turbo_computer_wifi">Durante Turbo, questo computer si disconnette dal Wi-Fi. Ethernet non è interessato.</string>
     <string name="producer_turbo_start">Avvia Turbo</string>
     <string name="producer_turbo_battery_low">La batteria è scarica: collega questo telefono, perché Turbo consuma di più.</string>
     <string name="producer_turbo_location_off">Attiva prima la posizione: prima di Android 13 le connessioni Wi-Fi dirette la richiedono. MediaSync non usa la tua posizione.</string>
@@ -167,6 +169,7 @@
     <string name="producer_sources_until">%1$s, fino al %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>
     <string name="producer_folders_empty">Non ci sono ancora foto o video su questo telefono.</string>
+    <string name="producer_folders_empty_computer">Nessuna cartella aggiunta. Aggiungi una cartella con le tue foto e i tuoi video.</string>
     <plurals name="producer_folders_items">
         <item quantity="one">%1$s elemento</item>
         <item quantity="many">%1$s elementi</item>
@@ -186,6 +189,7 @@
     <string name="producer_waiting_to_sync">Da sincronizzare · %1$d</string>
     <string name="producer_waiting_left_out">Esclusi · %1$d</string>
     <string name="producer_waiting_to_sync_hint">La prossima sincronizzazione invia questi elementi. Tieni premuti quelli da non sincronizzare.</string>
+    <string name="producer_waiting_to_sync_hint_computer">La prossima sincronizzazione invia questi. Tieni premuto su quelli da non sincronizzare.</string>
     <string name="producer_waiting_left_out_hint">Hai scelto di non sincronizzarli: restano solo su questo telefono. Tieni premuti quelli da sincronizzare comunque.</string>
     <string name="producer_waiting_to_sync_empty">Niente di nuovo da sincronizzare.</string>
     <string name="producer_waiting_left_out_empty">Nessun elemento escluso. Qui compaiono le foto e i video che scegli di non sincronizzare.</string>
@@ -224,6 +228,33 @@
     <string name="producer_plane_sending">Invio di %1$s</string>
     <string name="producer_plane_test_file">Invio del file di prova</string>
     <string name="producer_status_sending_test_file">Prima il file di prova · %1$s di %2$s</string>
+    <string name="producer_folders_intro_computer">Scegli le cartelle da inviare. Tutto ciò che è in una cartella e nelle sottocartelle viene inviato una volta.</string>
+    <string name="producer_folders_add">Aggiungi cartella…</string>
+    <string name="producer_home_title_computer">Questo computer invia</string>
+    <string name="producer_status_not_paired_body_computer">Sul dispositivo che riceve, apri MediaSync e scegli Aggiungi dispositivo di invio, poi Copia link. Qui scegli Abbina con il dispositivo che riceve e incolla il link.</string>
+    <string name="producer_pair_computer">Abbina con il dispositivo che riceve</string>
+    <string name="producer_status_connecting_body_computer">Entrambi i dispositivi devono essere sulla stessa rete, con MediaSync aperto.</string>
+    <string name="producer_failure_unreachable_computer">Impossibile trovare %1$s. Controlla che entrambi i dispositivi siano sulla stessa rete e che MediaSync sia aperto su di esso.</string>
+    <string name="producer_failure_not_allowed_computer">%1$s non riconosce più questo computer: è stato rimosso lì. Annulla l'abbinamento qui, poi abbinali di nuovo.</string>
+    <string name="producer_failure_incompatible_computer">%1$s usa una versione diversa di MediaSync. Aggiorna l'app su entrambi i dispositivi.</string>
+    <string name="producer_receiving_phone_title_computer">Dispositivo che riceve</string>
+    <string name="producer_unpair_body_computer">Questo computer smette di inviare a %1$s. Poi puoi abbinarlo a un altro dispositivo che riceve, oppure di nuovo a questo. Foto e video già inviati restano su %1$s.</string>
+    <string name="producer_missed_no_wifi_computer">Questo computer non era collegato a una rete. Riproverà presto.</string>
+    <string name="producer_missed_unreachable_computer">Impossibile trovare %1$s sulla rete. Questo computer riproverà presto.</string>
+    <string name="producer_missed_connection_lost_computer">La connessione a %1$s si è interrotta. Questo computer riproverà presto e riprenderà da dove si era fermato.</string>
+    <string name="producer_missed_unknown_computer">Le sincronizzazioni avvengono mentre questo computer è acceso e collegato. Se in quel momento era in sospensione o spento, MediaSync sincronizza appena si risveglia.</string>
+    <string name="producer_next_sync_computer">Prossima sincronizzazione %1$s, mentre è collegato.</string>
+    <string name="producer_sync_while_charging_computer">Sincronizza appena questo computer è collegato e ha nuove foto.</string>
+    <string name="producer_sync_manual_computer">Sincronizza solo quando scegli Sincronizza ora.</string>
+    <string name="producer_details_intro_computer">Foto e video contengono dettagli: dove sono stati scattati, con quale fotocamera, didascalie. Scegli cosa invia questo computer a %1$s.</string>
+    <string name="producer_details_intro_unpaired_computer">Foto e video contengono dettagli: dove sono stati scattati, con quale fotocamera, didascalie. Scegli cosa invia questo computer.</string>
+    <string name="producer_details_keep_all_description_computer">Foto e video arrivano esattamente come sono su questo computer.</string>
+    <string name="producer_details_remove_all_description_computer">Posizione, fotocamera, didascalie, album e preferiti vengono rimossi. Data, orientamento e colori restano.</string>
+    <string name="producer_order_videos_first_description_computer">Prima tutti i video, poi tutte le foto. Se il dispositivo che riceve è quasi pieno, ci entrano meno elementi.</string>
+    <string name="producer_order_note_computer">Il dispositivo che riceve ordina comunque tutto per data.</string>
+    <string name="producer_range_backup_note_computer">Ciò che è fuori da questi giorni non viene sottoposto a backup tramite MediaSync. Ciò che è già stato inviato resta sul dispositivo che riceve.</string>
+    <string name="producer_waiting_left_out_hint_computer">Hai scelto di non sincronizzare questi: restano solo su questo computer. Tieni premuto su quelli da sincronizzare comunque.</string>
+    <string name="producer_waiting_no_viewer_computer">Nessun programma su questo computer può aprirli.</string>
 
     <!-- Dropping photos and videos on the window (MediaDropTarget). -->
     <string name="drop_hint_title">Trascina qui foto e video per inviarli subito</string>

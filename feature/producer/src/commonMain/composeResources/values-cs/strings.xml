@@ -39,6 +39,7 @@
     <string name="producer_failure_unreachable">Nepodařilo se najít %1$s. Zkontrolujte, zda jsou obě zařízení na stejné síti a zda je na %1$s otevřený MediaSync.</string>
     <string name="producer_failure_unreachable_internet">Nepodařilo se spojit s %1$s, přes Wi-Fi ani internet. Otevřete na něm MediaSync, nebo počkejte na jeho naplánovanou synchronizaci.</string>
     <string name="producer_failure_connection_lost">Spojení s %1$s se přerušilo. Nic se neztratilo: příští synchronizace naváže tam, kde tato skončila.</string>
+    <string name="producer_failure_no_media_access">Nemá přístup k fotkám. Povolte MediaSync čtení v nastavení a pak synchronizujte znovu.</string>
     <string name="producer_failure_not_allowed">%1$s tento telefon už nepozná: byl tam odstraněn. Zrušte zde párování a pak je spárujte znovu.</string>
     <string name="producer_receiving_phone_title">Přijímající zařízení</string>
     <string name="producer_unpair">Zrušit párování</string>
@@ -119,6 +120,7 @@
     <string name="producer_turbo_title">Přenos Turbo</string>
     <string name="producer_turbo_suggestion_title">%1$s čeká: zkuste přenos Turbo</string>
     <string name="producer_turbo_body">Odešle přímo na %1$s přes přímé Wi-Fi spojení, bez routeru. Rychlejší pro velké množství. Držte obě zařízení blízko u sebe.</string>
+    <string name="producer_turbo_computer_wifi">Tento počítač se během Turbo odpojí od Wi-Fi. Ethernet zůstane beze změny.</string>
     <string name="producer_turbo_start">Spustit Turbo</string>
     <string name="producer_turbo_battery_low">Baterie je slabá: připojte tento telefon k nabíječce, protože Turbo spotřebovává víc energie.</string>
     <string name="producer_turbo_location_off">Nejdřív zapněte polohu: před Androidem 13 ji přímé Wi-Fi spojení vyžaduje. MediaSync vaši polohu nepoužívá.</string>
@@ -181,6 +183,7 @@
     <string name="producer_sources_until">%1$s, do %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>
     <string name="producer_folders_empty">Na tomto telefonu zatím nejsou žádné fotky ani videa.</string>
+    <string name="producer_folders_empty_computer">Zatím žádné složky. Přidejte složku se svými fotkami a videi.</string>
     <plurals name="producer_folders_items">
         <item quantity="one">%1$s položka</item>
         <item quantity="few">%1$s položky</item>
@@ -202,6 +205,7 @@
     <string name="producer_waiting_to_sync">K synchronizaci · %1$d</string>
     <string name="producer_waiting_left_out">Vynechané · %1$d</string>
     <string name="producer_waiting_to_sync_hint">Tyto pošle příští synchronizace. Podržte ty, které se synchronizovat nemají.</string>
+    <string name="producer_waiting_to_sync_hint_computer">Příští synchronizace odešle tyto. Podržte ty, které se synchronizovat nemají.</string>
     <string name="producer_waiting_left_out_hint">Tyto jste se rozhodli nesynchronizovat: zůstanou jen v tomto telefonu. Podržte ty, které se přece jen synchronizovat mají.</string>
     <string name="producer_waiting_to_sync_empty">Nic nového k synchronizaci.</string>
     <string name="producer_waiting_left_out_empty">Nic není vynechané. Zde se zobrazí fotky a videa, které se rozhodnete nesynchronizovat.</string>
@@ -243,6 +247,33 @@
     <string name="producer_plane_sending">Odesílá se %1$s</string>
     <string name="producer_plane_test_file">Odesílá se testovací soubor</string>
     <string name="producer_status_sending_test_file">Nejdřív testovací soubor · %1$s z %2$s</string>
+    <string name="producer_folders_intro_computer">Vyberte složky k odeslání. Vše ve složce i v jejích podsložkách se odešle jednou.</string>
+    <string name="producer_folders_add">Přidat složku…</string>
+    <string name="producer_home_title_computer">Tento počítač odesílá</string>
+    <string name="producer_status_not_paired_body_computer">Na přijímajícím zařízení otevřete MediaSync a vyberte Přidat odesílající zařízení, pak Kopírovat odkaz. Zde zvolte Spárovat s přijímajícím zařízením a vložte odkaz.</string>
+    <string name="producer_pair_computer">Spárovat s přijímajícím zařízením</string>
+    <string name="producer_status_connecting_body_computer">Obě zařízení musí být ve stejné síti a MediaSync musí být otevřený.</string>
+    <string name="producer_failure_unreachable_computer">Nelze najít %1$s. Zkontrolujte, zda jsou obě zařízení ve stejné síti a zda je na něm otevřený MediaSync.</string>
+    <string name="producer_failure_not_allowed_computer">%1$s tento počítač už nepoznává: tam byl odebrán. Zde ho odpárujte a pak je spárujte znovu.</string>
+    <string name="producer_failure_incompatible_computer">%1$s používá jinou verzi MediaSync. Aktualizujte aplikaci na obou zařízeních.</string>
+    <string name="producer_receiving_phone_title_computer">Přijímající zařízení</string>
+    <string name="producer_unpair_body_computer">Tento počítač přestane odesílat na %1$s. Pak ho můžete spárovat s jiným přijímajícím zařízením, nebo znovu s tímto. Fotky a videa, která už byla odeslána, zůstanou na %1$s.</string>
+    <string name="producer_missed_no_wifi_computer">Tento počítač nebyl připojen k síti. Brzy to zkusí znovu.</string>
+    <string name="producer_missed_unreachable_computer">%1$s se v síti nepodařilo najít. Tento počítač to brzy zkusí znovu.</string>
+    <string name="producer_missed_connection_lost_computer">Spojení s %1$s se přerušilo. Tento počítač to brzy zkusí znovu a naváže tam, kde přestal.</string>
+    <string name="producer_missed_unknown_computer">Synchronizace probíhají, když je tento počítač zapnutý a připojený k napájení. Pokud byl v tu dobu uspaný nebo vypnutý, MediaSync se synchronizuje, jakmile se probudí.</string>
+    <string name="producer_next_sync_computer">Příští synchronizace %1$s, když je připojený k napájení.</string>
+    <string name="producer_sync_while_charging_computer">Synchronizuje se, kdykoli je tento počítač připojen k napájení a má nové fotky.</string>
+    <string name="producer_sync_manual_computer">Synchronizuje se jen po výběru Synchronizovat teď.</string>
+    <string name="producer_details_intro_computer">Fotky a videa nesou údaje: kde byly pořízeny, kterým fotoaparátem, popisky. Vyberte, co tento počítač odešle na %1$s.</string>
+    <string name="producer_details_intro_unpaired_computer">Fotky a videa nesou údaje: kde byly pořízeny, kterým fotoaparátem, popisky. Vyberte, co tento počítač odešle.</string>
+    <string name="producer_details_keep_all_description_computer">Fotky a videa dorazí přesně tak, jak jsou na tomto počítači.</string>
+    <string name="producer_details_remove_all_description_computer">Poloha, fotoaparát, popisky, album a oblíbené se odeberou. Datum, orientace a barvy zůstanou.</string>
+    <string name="producer_order_videos_first_description_computer">Nejdřív všechna videa, pak všechny fotky. Pokud má přijímající zařízení málo místa, vejde se méně položek.</string>
+    <string name="producer_order_note_computer">Přijímající zařízení stejně všechno řadí podle data.</string>
+    <string name="producer_range_backup_note_computer">To, co je mimo tyto dny, se přes MediaSync nezálohuje. Co už bylo odesláno, zůstane na přijímajícím zařízení.</string>
+    <string name="producer_waiting_left_out_hint_computer">Tyto jste se rozhodli nesynchronizovat: zůstanou jen na tomto počítači. Podržte ty, které se přece jen mají synchronizovat.</string>
+    <string name="producer_waiting_no_viewer_computer">Žádný program na tomto počítači je neumí otevřít.</string>
 
     <!-- Dropping photos and videos on the window (MediaDropTarget). -->
     <string name="drop_hint_title">Přetáhněte sem fotky a videa, hned se odešlou</string>

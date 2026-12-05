@@ -42,6 +42,8 @@
     <string name="consumer_backup_row_off">Desativado: as fotos recebidas ficam só neste telefone</string>
     <string name="consumer_backup_row_on">Backup feito pelo app %1$s · %2$s entregues hoje</string>
     <string name="consumer_backup_row_open">Abrir</string>
+    <string name="consumer_backup_row_folder">Copiado para %1$s · %2$s hoje</string>
+    <string name="consumer_backup_row_folder_unreachable">Não é possível acessar %1$s: a cópia aguarda até ele voltar</string>
     <string name="consumer_names_row_title">Nomes de arquivo simples</string>
     <string name="consumer_names_row_on">Ativada: um nome mantém só o último ponto, para que o Google Fotos mostre o arquivo. VID_1234.LS.mp4 é salvo como VID_1234_LS.mp4</string>
     <string name="consumer_names_row_off">Desativada: os nomes permanecem como enviados. O Google Fotos pode não mostrar arquivos como VID_1234.LS.mp4</string>
@@ -91,6 +93,7 @@
     <string name="consumer_cloudflare_token_shown">Expandido</string>
     <string name="consumer_cloudflare_token_hidden">Recolhido</string>
     <string name="consumer_cloudflare_progress_sign_in">Entrando na Cloudflare…</string>
+    <string name="consumer_cloudflare_cancel_sign_in">Cancelar login</string>
     <string name="consumer_cloudflare_sign_in_cancelled">O login foi cancelado, então nada foi configurado. Entre de novo quando estiver pronto.</string>
     <string name="consumer_cloudflare_sign_in_mismatch">Este login não é o que o MediaSync iniciou, então foi ignorado. Entre de novo.</string>
     <string name="consumer_cloudflare_sign_in_refused">A Cloudflare não concluiu o login: %1$s. Entre de novo ou use um token de API.</string>
@@ -129,6 +132,10 @@
     <string name="consumer_schedule_window_hint">Enquanto estiver carregando, este telefone se prepara para receber 5 minutos antes de cada horário e continua pronto até que seus dispositivos terminem.</string>
     <string name="consumer_schedule_open_hint">Com o MediaSync aberto, seus dispositivos podem sincronizar com este telefone a qualquer momento.</string>
 
+    <string name="consumer_schedule_intro_computer">Seus dispositivos que enviam sincronizam com este computador nestes horários, enquanto estão carregando ou conectados. Um que não estiver nessa condição sincroniza assim que for conectado.</string>
+    <string name="consumer_schedule_while_charging_description_computer">Os dispositivos que enviam sincronizam assim que estão carregando ou conectados e têm fotos novas. Este computador recebe sempre que o MediaSync estiver em execução.</string>
+    <string name="consumer_schedule_window_hint_computer">Este computador recebe sempre que o MediaSync estiver em execução, então está pronto em cada um desses horários.</string>
+    <string name="consumer_schedule_open_hint_computer">Enquanto o MediaSync estiver aberto, seus dispositivos que enviam podem sincronizar com este computador a qualquer momento.</string>
     <string name="consumer_turbo_title">Um dispositivo que envia pediu o Turbo</string>
     <string name="consumer_turbo_body">Permita que o MediaSync se conecte a dispositivos próximos, para que os dois dispositivos possam se unir diretamente. Depois, inicie o Turbo de novo no dispositivo que envia. O MediaSync não usa sua localização.</string>
     <string name="consumer_turbo_allow">Permitir</string>
@@ -149,4 +156,21 @@
     <string name="consumer_cloudflare_wake_ups_failing">Mas os dispositivos que enviam não conseguem acordar este telefone: pela internet, eles só o alcançam enquanto o MediaSync estiver aberto aqui. Motivo: %1$s</string>
     <string name="consumer_wake_ups_failing_title">Os dispositivos que enviam não conseguem acordar este telefone</string>
     <string name="consumer_wake_ups_failing_body">Pela internet, eles só o alcançam enquanto o MediaSync estiver aberto aqui. Configurar a sincronização pela internet de novo pode resolver. Motivo: %1$s</string>
+    <string name="consumer_home_title_computer">Este computador recebe</string>
+    <string name="consumer_status_ready_body_computer">Ainda não há dispositivos que enviam. Adicione um para começar.</string>
+    <string name="consumer_status_waiting_body_computer">Seus dispositivos que enviam sincronizam com este computador conforme a programação abaixo. Enquanto o MediaSync estiver em execução, eles também podem sincronizar a qualquer momento.</string>
+    <string name="consumer_status_offline_body_computer">Conecte este computador à sua rede para receber fotos.</string>
+    <string name="consumer_add_producer_computer">Adicionar dispositivo que envia</string>
+    <string name="consumer_producers_heading_computer">Dispositivos que enviam</string>
+    <string name="consumer_producer_remove_body_computer">Ele deixa de sincronizar com este computador. As fotos e os vídeos que já enviou continuam aqui. Para sincronizar de novo, pareie-o outra vez.</string>
+    <string name="consumer_storage_full_body_computer">Libere espaço neste computador para continuar recebendo. O MediaSync deixa 2 GB livres para os seus outros programas.</string>
+    <plurals name="consumer_received_count_computer">
+        <item quantity="one">%1$d foto ou vídeo recebido até agora. Ele fica na caixa de entrada do MediaSync e é copiado para a sua pasta de backup, se você tiver escolhido uma.</item>
+        <item quantity="many">%1$d fotos e vídeos recebidos até agora. Eles ficam na caixa de entrada do MediaSync e são copiados para a sua pasta de backup, se você tiver escolhido uma.</item>
+        <item quantity="other">%1$d fotos e vídeos recebidos até agora. Eles ficam na caixa de entrada do MediaSync e são copiados para a sua pasta de backup, se você tiver escolhido uma.</item>
+    </plurals>
+    <string name="consumer_backup_row_title_computer">Pasta de backup</string>
+    <string name="consumer_backup_row_off_computer">Não escolhida: as fotos recebidas ficam na caixa de entrada do MediaSync</string>
+    <string name="consumer_backup_row_choose">Escolher</string>
+    <string name="consumer_schedule_manual_description_computer">Nada roda em um horário programado. Os dispositivos sincronizam quando você pedir, enquanto o MediaSync estiver em execução aqui.</string>
 </resources>

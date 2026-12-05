@@ -37,6 +37,8 @@
     <string name="consumer_backup_row_off">Aus: Empfangene Fotos bleiben nur auf diesem Telefon</string>
     <string name="consumer_backup_row_on">Gesichert von der App %1$s · heute %2$s übergeben</string>
     <string name="consumer_backup_row_open">Öffnen</string>
+    <string name="consumer_backup_row_folder">Kopiert nach %1$s · heute %2$s</string>
+    <string name="consumer_backup_row_folder_unreachable">%1$s nicht erreichbar: Kopieren wartet, bis er wieder da ist</string>
     <string name="consumer_names_row_title">Einfache Dateinamen</string>
     <string name="consumer_names_row_on">An: Ein Name behält nur seinen letzten Punkt, damit Google Fotos die Datei anzeigt. VID_1234.LS.mp4 wird als VID_1234_LS.mp4 gespeichert</string>
     <string name="consumer_names_row_off">Aus: Namen bleiben unverändert. Google Fotos zeigt Dateien wie VID_1234.LS.mp4 unter Umständen nicht an</string>
@@ -86,6 +88,7 @@
     <string name="consumer_cloudflare_token_shown">Ausgeklappt</string>
     <string name="consumer_cloudflare_token_hidden">Eingeklappt</string>
     <string name="consumer_cloudflare_progress_sign_in">Anmeldung bei Cloudflare…</string>
+    <string name="consumer_cloudflare_cancel_sign_in">Anmeldung abbrechen</string>
     <string name="consumer_cloudflare_sign_in_cancelled">Die Anmeldung wurde abgebrochen, daher wurde nichts eingerichtet. Melde dich erneut an, wenn du bereit bist.</string>
     <string name="consumer_cloudflare_sign_in_mismatch">Diese Anmeldung wurde nicht von MediaSync gestartet und daher ignoriert. Melde dich erneut an.</string>
     <string name="consumer_cloudflare_sign_in_refused">Cloudflare hat die Anmeldung nicht abgeschlossen: %1$s. Melde dich erneut an oder verwende ein API-Token.</string>
@@ -121,6 +124,10 @@
     <string name="consumer_schedule_time_cancel">Abbrechen</string>
     <string name="consumer_schedule_window_hint">Während es lädt, macht sich dieses Telefon 5 Minuten vor jeder Zeit bereit und bleibt bereit, bis deine sendenden Geräte fertig sind.</string>
     <string name="consumer_schedule_open_hint">Solange MediaSync geöffnet ist, können deine sendenden Geräte jederzeit mit diesem Telefon synchronisieren.</string>
+    <string name="consumer_schedule_intro_computer">Deine sendenden Geräte synchronisieren mit diesem Computer zu diesen Zeiten, während sie laden oder angesteckt sind. Ein Gerät, das dann nicht lädt, synchronisiert, sobald es angesteckt wird.</string>
+    <string name="consumer_schedule_while_charging_description_computer">Sendende Geräte synchronisieren, sobald sie laden oder angesteckt sind und neue Fotos haben. Dieser Computer empfängt, solange MediaSync läuft.</string>
+    <string name="consumer_schedule_window_hint_computer">Dieser Computer empfängt, solange MediaSync läuft, und ist deshalb zu jeder dieser Zeiten bereit.</string>
+    <string name="consumer_schedule_open_hint_computer">Solange MediaSync geöffnet ist, können deine sendenden Geräte jederzeit mit diesem Computer synchronisieren.</string>
     <string name="consumer_turbo_title">Ein sendendes Gerät hat Turbo-Übertragung angefordert</string>
     <string name="consumer_turbo_body">Erlaube MediaSync, sich mit Geräten in der Nähe zu verbinden, damit sich die beiden Geräte direkt verbinden können. Starte dann Turbo auf dem sendenden Gerät erneut. MediaSync verwendet deinen Standort nicht.</string>
     <string name="consumer_turbo_allow">Erlauben</string>
@@ -141,4 +148,20 @@
     <string name="consumer_cloudflare_wake_ups_failing">Aber sendende Geräte können dieses Telefon nicht wecken, über das Internet erreichen sie es also nur, solange MediaSync hier geöffnet ist. Grund: %1$s</string>
     <string name="consumer_wake_ups_failing_title">Sendende Geräte können dieses Telefon nicht wecken</string>
     <string name="consumer_wake_ups_failing_body">Über das Internet erreichen sie es nur, solange MediaSync hier geöffnet ist. Die Internet-Synchronisierung erneut einzurichten, kann das beheben. Grund: %1$s</string>
+    <string name="consumer_home_title_computer">Dieser Computer empfängt</string>
+    <string name="consumer_status_ready_body_computer">Noch keine sendenden Geräte. Füge eins hinzu, um zu beginnen.</string>
+    <string name="consumer_status_waiting_body_computer">Deine sendenden Geräte synchronisieren mit diesem Computer nach dem unten stehenden Zeitplan. Solange MediaSync läuft, können sie auch jederzeit synchronisieren.</string>
+    <string name="consumer_status_offline_body_computer">Verbinde diesen Computer mit deinem Netzwerk, um Fotos zu empfangen.</string>
+    <string name="consumer_add_producer_computer">Sendendes Gerät hinzufügen</string>
+    <string name="consumer_producers_heading_computer">Sendende Geräte</string>
+    <string name="consumer_producer_remove_body_computer">Es synchronisiert nicht mehr mit diesem Computer. Bereits gesendete Fotos und Videos bleiben hier. Um wieder zu synchronisieren, koppele es erneut.</string>
+    <string name="consumer_storage_full_body_computer">Gib Speicherplatz auf diesem Computer frei, um weiter zu empfangen. MediaSync lässt 2 GB für deine anderen Programme frei.</string>
+    <plurals name="consumer_received_count_computer">
+        <item quantity="one">%1$d Foto oder Video bisher empfangen. Es wird im Eingangsordner von MediaSync gespeichert und in deinen Sicherungsordner kopiert, falls du einen gewählt hast.</item>
+        <item quantity="other">%1$d Fotos und Videos bisher empfangen. Sie werden im Eingangsordner von MediaSync gespeichert und in deinen Sicherungsordner kopiert, falls du einen gewählt hast.</item>
+    </plurals>
+    <string name="consumer_backup_row_title_computer">Sicherungsordner</string>
+    <string name="consumer_backup_row_off_computer">Nicht gewählt: Empfangene Fotos bleiben im Eingangsordner von MediaSync</string>
+    <string name="consumer_backup_row_choose">Wählen</string>
+    <string name="consumer_schedule_manual_description_computer">Nichts läuft nach einem Zeitplan. Geräte synchronisieren, wenn du es verlangst, während MediaSync hier läuft.</string>
 </resources>

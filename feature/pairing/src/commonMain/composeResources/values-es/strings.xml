@@ -11,6 +11,7 @@
     <string name="pairing_share_link">Compartir enlace de emparejamiento</string>
     <string name="pairing_share_chooser">Envía el enlace de emparejamiento al dispositivo que enviará fotos</string>
     <string name="pairing_no_network_title">Conéctate a Wi-Fi</string>
+    <string name="pairing_no_network_title_computer">Conéctate a una red</string>
     <string name="pairing_no_network_body">Este teléfono necesita estar en Wi-Fi para mostrar un código de emparejamiento.</string>
     <string name="pairing_approve_title">¿Permitir a %1$s?</string>
     <string name="pairing_approve_body">Podrá enviar sus fotos y vídeos a este teléfono.</string>
@@ -37,4 +38,15 @@
     <string name="pairing_problem_unreachable">No se pudo contactar con el dispositivo que recibe. Comprueba que ambos estén en la misma red.</string>
     <string name="pairing_problem_connection_lost">Se cortó la conexión. Inténtalo de nuevo.</string>
     <string name="pairing_problem_incompatible">Los dispositivos tienen versiones distintas de MediaSync. Actualiza la app en ambos.</string>
+    <string name="pairing_consumer_instructions_computer">En el dispositivo que enviará las fotos, abre MediaSync y escanea este código. Un ordenador sin cámara: copia el enlace de abajo y pégalo allí.</string>
+    <string name="pairing_copy_link">Copiar enlace</string>
+    <string name="pairing_link_copied">Enlace copiado</string>
+    <string name="pairing_no_network_body_computer">Este ordenador necesita estar en una red para mostrar un código de emparejamiento.</string>
+    <string name="pairing_approve_body_computer">Podrá enviar sus fotos y vídeos a este ordenador.</string>
+    <string name="pairing_producer_instructions_computer">En el dispositivo que recibe, abre MediaSync, elige Añadir dispositivo que envía y luego Copiar enlace (en un teléfono: Compartir enlace de emparejamiento, y envíalo a este ordenador). Después pega el enlace aquí.</string>
+    <string name="pairing_paste_link_computer">Pega el enlace del receptor</string>
+    <string name="pairing_not_a_link_computer">El portapapeles no tiene ningún enlace de emparejamiento de MediaSync. Cópialo primero en el dispositivo que recibe.</string>
+    <string name="pairing_confirm_body_computer">Continúa solo si %1$s es tu propio dispositivo que recibe: este ordenador le enviará sus fotos y vídeos.</string>
+    <string name="pairing_problem_declined_computer">El dispositivo que recibe no permitió este ordenador.</string>
+    <string name="pairing_problem_expired_computer">Este enlace ha caducado o ya se usó. Copia uno nuevo en el dispositivo que recibe.</string>
 </resources>

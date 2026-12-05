@@ -29,6 +29,7 @@
     <string name="reset_mediasync">Сбросить MediaSync</string>
     <string name="reset_title">Сбросить MediaSync?</string>
     <string name="reset_body">Этот телефон забудет свою роль, сопряжённые устройства, настройки и историю, и MediaSync начнёт работу заново, как после установки. Фото и видео останутся на месте. Настроенный вами Worker в Cloudflare останется в вашем аккаунте Cloudflare.</string>
+    <string name="reset_body_computer">Этот компьютер забудет свою роль, сопряжённые устройства, настройки и историю. Затем MediaSync закроется и при следующем открытии снова спросит, что это за устройство. Уже полученные фото и видео останутся на месте: во входящих и в папке резервного копирования.</string>
     <string name="reset_confirm">Сбросить</string>
     <string name="reset_cancel">Отмена</string>
 

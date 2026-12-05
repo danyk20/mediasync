@@ -34,6 +34,7 @@
     <string name="producer_failure_unreachable">%1$s introuvable. Vérifiez que les deux appareils sont sur le même réseau et que MediaSync est ouvert dessus.</string>
     <string name="producer_failure_unreachable_internet">%1$s est injoignable, par Wi-Fi ou Internet. Ouvrez MediaSync dessus, ou attendez sa synchronisation programmée.</string>
     <string name="producer_failure_connection_lost">La connexion avec %1$s a été interrompue. Rien n'est perdu : la prochaine synchro reprend là où celle-ci s'est arrêtée.</string>
+    <string name="producer_failure_no_media_access">Pas d'accès aux photos. Autorisez MediaSync à les lire dans les réglages, puis synchronisez à nouveau.</string>
     <string name="producer_failure_not_allowed">%1$s ne reconnaît plus ce téléphone : il y a été supprimé. Dissociez-le ici, puis associez-les de nouveau.</string>
     <string name="producer_receiving_phone_title">Appareil récepteur</string>
     <string name="producer_unpair">Dissocier</string>
@@ -107,6 +108,7 @@
     <string name="producer_turbo_title">Transfert Turbo</string>
     <string name="producer_turbo_suggestion_title">%1$s en attente : essayez le transfert Turbo</string>
     <string name="producer_turbo_body">Envoie directement vers %1$s par une liaison Wi-Fi directe, sans le routeur. Plus rapide pour de gros retards. Gardez les deux appareils proches l'un de l'autre.</string>
+    <string name="producer_turbo_computer_wifi">Cet ordinateur quitte son Wi-Fi pendant Turbo. L'Ethernet n'est pas affecté.</string>
     <string name="producer_turbo_start">Démarrer Turbo</string>
     <string name="producer_turbo_battery_low">La batterie est faible : branchez ce téléphone, car Turbo consomme davantage.</string>
     <string name="producer_turbo_location_off">Activez d'abord la position : avant Android 13, les liaisons Wi-Fi directes en ont besoin. MediaSync n'utilise pas votre position.</string>
@@ -167,6 +169,7 @@
     <string name="producer_sources_until">%1$s, au %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>
     <string name="producer_folders_empty">Aucune photo ni vidéo sur ce téléphone pour le moment.</string>
+    <string name="producer_folders_empty_computer">Aucun dossier ajouté pour l'instant. Ajoutez un dossier contenant vos photos et vidéos.</string>
     <plurals name="producer_folders_items">
         <item quantity="one">%1$s élément</item>
         <item quantity="many">%1$s éléments</item>
@@ -186,6 +189,7 @@
     <string name="producer_waiting_to_sync">À synchroniser · %1$d</string>
     <string name="producer_waiting_left_out">Exclus · %1$d</string>
     <string name="producer_waiting_to_sync_hint">La prochaine synchro envoie tout ceci. Appuyez de manière prolongée sur ce qui ne doit pas être synchronisé.</string>
+    <string name="producer_waiting_to_sync_hint_computer">La prochaine synchronisation enverra ceux-ci. Cliquez et maintenez sur ceux à ne pas synchroniser.</string>
     <string name="producer_waiting_left_out_hint">Vous avez choisi de ne pas synchroniser ceci : cela reste sur ce téléphone uniquement. Appuyez de manière prolongée sur ce qui doit être synchronisé malgré tout.</string>
     <string name="producer_waiting_to_sync_empty">Rien de nouveau à synchroniser.</string>
     <string name="producer_waiting_left_out_empty">Rien n'est exclu. Les photos et vidéos que vous choisissez de ne pas synchroniser s'affichent ici.</string>
@@ -226,6 +230,33 @@
     <string name="producer_status_sending_test_file">D'abord le fichier de test · %1$s sur %2$s</string>
 
     <!-- Dropping photos and videos on the window (MediaDropTarget). -->
+    <string name="producer_folders_intro_computer">Choisissez les dossiers à envoyer. Tout ce qui se trouve dans un dossier et ses sous-dossiers est envoyé, une seule fois.</string>
+    <string name="producer_folders_add">Ajouter un dossier…</string>
+    <string name="producer_home_title_computer">Cet ordinateur envoie</string>
+    <string name="producer_status_not_paired_body_computer">Sur l'appareil récepteur, ouvrez MediaSync, choisissez Ajouter un appareil émetteur, puis Copier le lien. Ici, choisissez Associer à l'appareil récepteur et collez le lien.</string>
+    <string name="producer_pair_computer">Associer à l'appareil récepteur</string>
+    <string name="producer_status_connecting_body_computer">Les deux appareils doivent être sur le même réseau, avec MediaSync ouvert.</string>
+    <string name="producer_failure_unreachable_computer">%1$s est introuvable. Vérifiez que les deux appareils sont sur le même réseau et que MediaSync est ouvert dessus.</string>
+    <string name="producer_failure_not_allowed_computer">%1$s ne reconnaît plus cet ordinateur : il y a été supprimé. Dissociez-le ici, puis associez-les de nouveau.</string>
+    <string name="producer_failure_incompatible_computer">%1$s utilise une autre version de MediaSync. Mettez l'application à jour sur les deux appareils.</string>
+    <string name="producer_receiving_phone_title_computer">Appareil récepteur</string>
+    <string name="producer_unpair_body_computer">Cet ordinateur n'envoie plus rien à %1$s. Vous pourrez ensuite l'associer à un autre appareil récepteur, ou à celui-ci à nouveau. Les photos et vidéos déjà envoyées restent sur %1$s.</string>
+    <string name="producer_missed_no_wifi_computer">Cet ordinateur n'était pas connecté à un réseau. Il réessaiera bientôt.</string>
+    <string name="producer_missed_unreachable_computer">%1$s est introuvable sur le réseau. Cet ordinateur réessaiera bientôt.</string>
+    <string name="producer_missed_connection_lost_computer">La connexion à %1$s a été interrompue. Cet ordinateur réessaiera bientôt et reprendra là où il s'est arrêté.</string>
+    <string name="producer_missed_unknown_computer">Les synchronisations ont lieu pendant que cet ordinateur est allumé et branché. S'il était en veille ou éteint à ce moment-là, MediaSync se synchronise dès son réveil.</string>
+    <string name="producer_next_sync_computer">Prochaine synchronisation %1$s, pendant qu'il est branché.</string>
+    <string name="producer_sync_while_charging_computer">Synchronise dès que cet ordinateur est branché et a de nouvelles photos.</string>
+    <string name="producer_sync_manual_computer">Synchronise uniquement quand vous choisissez Synchroniser maintenant.</string>
+    <string name="producer_details_intro_computer">Les photos et vidéos contiennent des informations : lieu de prise de vue, appareil photo, légendes. Choisissez ce que cet ordinateur envoie à %1$s.</string>
+    <string name="producer_details_intro_unpaired_computer">Les photos et vidéos contiennent des informations : lieu de prise de vue, appareil photo, légendes. Choisissez ce que cet ordinateur envoie.</string>
+    <string name="producer_details_keep_all_description_computer">Les photos et vidéos arrivent exactement telles qu'elles sont sur cet ordinateur.</string>
+    <string name="producer_details_remove_all_description_computer">Le lieu, l'appareil photo, les légendes, l'album et les favoris sont supprimés. La date, l'orientation et les couleurs sont conservées.</string>
+    <string name="producer_order_videos_first_description_computer">Toutes les vidéos, puis toutes les photos. Si l'appareil récepteur est presque plein, moins d'éléments tiennent.</string>
+    <string name="producer_order_note_computer">L'appareil récepteur trie de toute façon tout par date.</string>
+    <string name="producer_range_backup_note_computer">Ce qui se trouve en dehors de ces jours n'est pas sauvegardé par MediaSync. Ce qui a déjà été envoyé reste sur l'appareil récepteur.</string>
+    <string name="producer_waiting_left_out_hint_computer">Vous avez choisi de ne pas synchroniser ceux-ci : ils restent uniquement sur cet ordinateur. Cliquez et maintenez sur ceux à synchroniser finalement.</string>
+    <string name="producer_waiting_no_viewer_computer">Aucun programme de cet ordinateur ne peut l'ouvrir.</string>
     <string name="drop_hint_title">Glissez ici des photos et vidéos pour les envoyer maintenant</string>
     <string name="drop_hint_body">Les dossiers sont envoyés avec tout ce qu'ils contiennent, une seule fois.</string>
     <plurals name="drop_queued">
