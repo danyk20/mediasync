@@ -10,8 +10,8 @@ The iPhone app's internet sync uses WebRTC (https://webrtc.org), licensed under 
 Swift package https://github.com/stasel/WebRTC (version 158.0.0), which builds it for Apple platforms.
 
 The Android app's internet sync uses WebRTC (https://webrtc.org), licensed under the BSD 3-Clause License, through the
-Maven package io.github.webrtc-sdk:android (version 150.7871.08). Its Java wrapper, https://github.com/webrtc-sdk/android,
+Maven package io.github.webrtc-sdk:android (version 150.7871.09). Its Java wrapper, https://github.com/webrtc-sdk/android,
 is licensed under the MIT License.
 
 The desktop app's internet sync uses webrtc-java (https://github.com/devopvoid/webrtc-java), licensed under the Apache
-License 2.0, through the Maven package dev.onvoid.webrtc:webrtc-java (version 1.0.1).
+License 2.0, through the Maven package dev.onvoid.webrtc:webrtc-java (version 1.0.2).

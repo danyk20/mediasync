@@ -2,7 +2,7 @@
  * Copyright 2026 The MediaSync Authors
  * SPDX-License-Identifier: Apache-2.0
  */
-@file:Suppress("DEPRECATION") // The current APIs are not in Compose Multiplatform Material3 (desktop) yet.
+@file:Suppress("DEPRECATION") // PasswordVisualTransformation is deprecated; BasicSecureTextField isn't used yet.
 
 package io.github.danyk20.mediasync.feature.consumer
 

@@ -24,18 +24,30 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android phone
+        - macOS
+        - Windows
+        - Linux
+        - iPhone
+    validations:
+      required: true
+  - type: dropdown
     id: role
     attributes:
       label: Device role
       options:
-        - Producer (sends)
-        - Consumer (receives)
+        - Sending device
+        - Receiving device
         - Both / not sure
   - type: input
     id: device
     attributes:
-      label: Phone model and Android version
-      placeholder: e.g. Pixel 2 XL, Android 11
+      label: Device model and OS version
+      placeholder: e.g. Pixel 2 XL, Android 11 · MacBook Air M2, macOS 15 · iPhone 15, iOS 18
     validations:
       required: true
   - type: textarea
