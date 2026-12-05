@@ -2,7 +2,7 @@
 # Copyright 2026 The MediaSync Authors
 # SPDX-License-Identifier: Apache-2.0
 #
-# ./gradlew with its arguments, on CI: run again, up to 3 times, when it failed only because a download failed.
+# ./gradlew with its arguments, on CI: run again, up to 4 times, when it failed only because a download failed.
 #
 # A repository that doesn't answer for a moment (Maven Central, Google's Maven, the Gradle Plugin Portal) once failed
 # a nightly run before any test ran: "Plugin [id: 'io.gitlab.arturbosch.detekt', …] was not found". Gradle retries a
@@ -11,8 +11,8 @@
 # nothing is hidden by running it again.
 set -uo pipefail
 
-ATTEMPTS=3
-WAIT_SECONDS=${GRADLEW_RETRY_WAIT_SECONDS:-60} # Each wait longer: 60 s, then 120 s.
+ATTEMPTS=4
+WAIT_SECONDS=${GRADLEW_RETRY_WAIT_SECONDS:-30} # The first wait; each wait doubles: 30 s, 60 s, 120 s.
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 
@@ -31,7 +31,8 @@ for attempt in $(seq 1 "$ATTEMPTS"); do
     exit "$status"
   fi
   if [ "$attempt" -lt "$ATTEMPTS" ]; then
-    wait=$((attempt * WAIT_SECONDS))
+    # Random 0-15 s on top, so the matrix jobs that hit the same repository don't all retry at the same moment.
+    wait=$((WAIT_SECONDS * (1 << (attempt - 1)) + RANDOM % 16))
     echo "::warning::A download failed (attempt $attempt of $ATTEMPTS); running Gradle again in ${wait} s."
     sleep "$wait"
   fi

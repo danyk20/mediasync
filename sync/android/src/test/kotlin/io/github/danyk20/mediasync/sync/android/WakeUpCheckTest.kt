@@ -26,11 +26,15 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import org.junit.After
@@ -166,6 +170,7 @@ class WakeUpCheckTest {
 
         check.checkIfDue(WORKER)
         awaitChecks(1)
+        awaitStatus(check) { it?.working == true }
         check.checkIfDue(WORKER) // The same day: not again.
         now = now.plusSeconds(TimeUnit.HOURS.toSeconds(23))
         check.checkIfDue(WORKER)
@@ -176,10 +181,12 @@ class WakeUpCheckTest {
         synchronized(answers) { answers += RendezvousException("push_failed", 502, "FCM didn't accept the wake-up") }
         check.checkIfDue(WORKER)
         awaitChecks(2)
+        awaitStatus(check) { it?.working == false }
         check.status.value?.working shouldBe false
         now = now.plusSeconds(TimeUnit.MINUTES.toSeconds(61)) // It failed: checked again an hour later.
         check.checkIfDue(WORKER)
         awaitChecks(3)
+        awaitStatus(check) { it?.working == true }
         check.status.value?.working shouldBe true
     }
 
@@ -187,8 +194,12 @@ class WakeUpCheckTest {
     private fun awaitChecks(count: Int) {
         val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
         while (checked.size < count && System.nanoTime() < end) Thread.sleep(10)
-        Thread.sleep(SETTLE_MILLIS) // Its result is recorded just after.
         checked.size shouldBe count
+    }
+
+    /** The check's result is published (not just the call made) once its status matches. */
+    private fun awaitStatus(check: WakeUpCheck, predicate: (WakeUpStatus?) -> Boolean) {
+        runBlocking { withTimeout(5.seconds) { check.status.first(predicate) } }
     }
 
     private companion object {
