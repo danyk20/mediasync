@@ -438,6 +438,37 @@ class SyncSessionTest {
     }
 
     @Test
+    fun `files a cancelled sync doesn't send are done and deferred`() {
+        val producer = Producer(List(3) { media("item$it", 1000) })
+        val consumer = Consumer()
+        var allowed = 2
+        val updates = GuardedList<TransferProgress>()
+        val connection = ConnectionPair(producerId, consumerId)
+
+        val (sent, _) = runBothSides(
+            producer = {
+                ProducerSession(
+                    local,
+                    producer.source,
+                    producer.ledger,
+                    progress = { updates += it },
+                    shouldContinue = { allowed-- > 0 },
+                ).sync(connection.producerEnd)
+            },
+            consumer = {
+                ConsumerSession(local, consumer.registry, consumer.ledger, consumer.sink, FakePairingGate(TOKEN))
+                    .serve(connection.consumerEnd)
+            },
+        )
+
+        sent.getOrThrow().cancelled shouldBe true
+        sent.getOrThrow().sent shouldBe 1
+        sent.getOrThrow().deferred shouldBe 2
+        val last = updates.maxWith(compareBy({ it.bytesDone }, { it.itemsDone }))
+        last shouldBe TransferProgress(3, 3, 3000, 3000, last.currentItem, bytesSkipped = 2000, sending = last.sending)
+    }
+
+    @Test
     fun `progress reaches the totals`() {
         val media = listOf(media("a", 2 * MIB), media("b", 500))
         val producer = Producer(media)

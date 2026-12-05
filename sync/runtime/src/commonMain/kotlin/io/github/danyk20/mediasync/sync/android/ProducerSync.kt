@@ -267,15 +267,28 @@ class ProducerSync(
         turbo: Boolean = false,
         manual: Boolean = false,
     ): ProducerState {
-        val running = launchSync(pauseWhen, turbo, manual)
+        val running = launchSync(pauseWhen, turbo, manual, waiter = true)
         try {
             running.join()
         } catch (e: CancellationException) {
-            cancel()
+            // Only the last waiter leaving stops the sync, and never one the user asked for (or joined by asking).
+            // The sync we joined may have finished and a new one started since: then the count is not ours to change.
+            val lastWaiter = launchLock.withLock {
+                if (job === running && syncing) {
+                    waiters--
+                    waiters <= 0 && !this.manual
+                } else {
+                    false
+                }
+            }
+            if (lastWaiter) cancel()
             throw e
         }
         return _state.value
     }
+
+    /** Guarded by [launchLock]: the [syncAndWait] calls waiting for the sync running now. */
+    private var waiters = 0
 
     /** The speed and time left of the sync running now: progress stops coming while a link stalls. */
     private val estimator = TransferEstimator()
@@ -310,12 +323,13 @@ class ProducerSync(
     /** Guards the start of a sync: two callers at once must not both start one. */
     private val launchLock = Lock()
 
-    private fun launchSync(pauseWhen: () -> Boolean, turbo: Boolean, manual: Boolean): Job =
-        launchLock.withLock { launchSyncLocked(pauseWhen, turbo, manual) }
+    private fun launchSync(pauseWhen: () -> Boolean, turbo: Boolean, manual: Boolean, waiter: Boolean = false): Job =
+        launchLock.withLock { launchSyncLocked(pauseWhen, turbo, manual, waiter) }
 
     // Not inline: a return inside withLock would not leave the function, so the body keeps its early returns here.
-    private fun launchSyncLocked(pauseWhen: () -> Boolean, turbo: Boolean, manual: Boolean): Job {
+    private fun launchSyncLocked(pauseWhen: () -> Boolean, turbo: Boolean, manual: Boolean, waiter: Boolean): Job {
         job?.takeIf { syncing }?.let { running ->
+            if (waiter) waiters++
             if (manual) {
                 this.manual = true
                 _state.update { state -> if (state is ProducerState.Syncing) state.copy(manual = true) else state }
@@ -324,6 +338,7 @@ class ProducerSync(
         }
         syncing = true
         cancelled = false
+        waiters = if (waiter) 1 else 0
         this.manual = manual
         this.pauseWhen = pauseWhen
         estimator.reset()
