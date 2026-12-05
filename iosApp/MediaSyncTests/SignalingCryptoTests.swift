@@ -42,7 +42,7 @@ final class SignalingCryptoTests: XCTestCase {
 
     func testASealedSignalWithTheFixedNonceMatchesTheVector() throws {
         let vector = try vector()
-        let sealed = try SignalingCrypto.seal(
+        let sealed = try SignalingCrypto.sealV1(
             Data(GoldenVectors.string(vector, "plaintextUtf8").utf8),
             pairSecret: GoldenVectors.hex(GoldenVectors.string(vector, "pairSecretHex")),
             pairId: GoldenVectors.string(vector, "pairId"),
@@ -227,11 +227,11 @@ final class SignalingCryptoTests: XCTestCase {
         }
     }
 
-    func testARandomSealOpensAgain() throws {
+    func testARandomSealOpensAgainAsItsProducerRole() throws {
         let secret = Data(repeating: 7, count: 32)
         let sealed = try SignalingCrypto.seal(Data("offer".utf8), pairSecret: secret, pairId: "pair")
-        XCTAssertEqual(sealed.count, 1 + 12 + 5 + 16)
-        XCTAssertEqual(sealed.first, 1)
+        XCTAssertEqual(sealed.count, 1 + 8 + 12 + 5 + 16)
+        XCTAssertEqual(sealed.first, 2)
         XCTAssertEqual(
             try SignalingCrypto.open(
                 sealed,
@@ -242,6 +242,20 @@ final class SignalingCryptoTests: XCTestCase {
             ),
             Data("offer".utf8)
         )
+    }
+
+    func testARandomSealDoesNotOpenAsTheConsumerRole() throws {
+        let secret = Data(repeating: 7, count: 32)
+        let sealed = try SignalingCrypto.seal(Data("offer".utf8), pairSecret: secret, pairId: "pair")
+        XCTAssertThrowsError(try SignalingCrypto.open(
+            sealed,
+            pairSecret: secret,
+            pairId: "pair",
+            expectedSenderRole: .consumer,
+            replays: SignalingReplayGuard()
+        )) { error in
+            XCTAssertEqual(error as? SignalingCrypto.Failure, .checkFailed)
+        }
     }
 
     /// A distinct 12-byte nonce for `index`.

@@ -45,8 +45,9 @@ sealed interface Signal {
 
 /** Seals and opens [Signal]s with the pair's [cipher]. */
 class SignalCodec(private val cipher: SignalingCipher) {
-    fun seal(signal: Signal): ByteArray =
-        cipher.seal(JSON.encodeToString(Signal.serializer(), signal).encodeToByteArray())
+    /** Seals [signal] as [senderRole], the role of the phone that sends it. */
+    fun seal(signal: Signal, senderRole: SignalingRole): ByteArray =
+        cipher.seal(JSON.encodeToString(Signal.serializer(), signal).encodeToByteArray(), senderRole)
 
     /**
      * Opens a signal that [expectedSenderRole] sealed for this pair.

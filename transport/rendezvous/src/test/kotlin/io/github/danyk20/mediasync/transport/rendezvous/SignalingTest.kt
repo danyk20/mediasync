@@ -44,10 +44,11 @@ class SignalingTest {
         val cipher = SignalingCipher(secret, "pair-a")
         val offer = "v=0 offer".encodeToByteArray()
 
-        val sealed = cipher.seal(offer)
+        val sealed = cipher.seal(offer, SignalingRole.PRODUCER)
 
         SignalingCipher(secret, "pair-a").open(sealed, SignalingRole.PRODUCER).decodeToString() shouldBe "v=0 offer"
-        sealed.toByteString() shouldNotBe cipher.seal(offer).toByteString() // A fresh nonce each time.
+        // A fresh nonce each time.
+        sealed.toByteString() shouldNotBe cipher.seal(offer, SignalingRole.PRODUCER).toByteString()
         // Replayed into another pair.
         shouldThrow<IOException> { SignalingCipher(secret, "pair-b").open(sealed, SignalingRole.PRODUCER) }
         shouldThrow<IOException> {
@@ -69,11 +70,16 @@ class SignalingTest {
             Signal.Bye("s1"),
         )
 
-        signals.map { codec.open(codec.seal(it), SignalingRole.PRODUCER) } shouldBe signals
+        signals.map { codec.open(codec.seal(it, SignalingRole.PRODUCER), SignalingRole.PRODUCER) } shouldBe signals
         shouldThrow<IOException> {
-            SignalCodec(SignalingCipher(secret, "pair-b")).open(codec.seal(signals[0]), SignalingRole.PRODUCER)
+            SignalCodec(
+                SignalingCipher(secret, "pair-b"),
+            ).open(codec.seal(signals[0], SignalingRole.PRODUCER), SignalingRole.PRODUCER)
         }
-        val unknown = SignalingCipher(secret, "pair-a").seal("""{"type":"later","session":"s"}""".encodeToByteArray())
+        val unknown = SignalingCipher(
+            secret,
+            "pair-a",
+        ).seal("""{"type":"later","session":"s"}""".encodeToByteArray(), SignalingRole.PRODUCER)
         shouldThrow<IOException> { codec.open(unknown, SignalingRole.PRODUCER) }
     }
 
