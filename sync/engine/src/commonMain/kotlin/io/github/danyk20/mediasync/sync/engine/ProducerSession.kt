@@ -28,6 +28,7 @@ import io.github.danyk20.mediasync.transport.PeerConnection
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import okio.BufferedSource
 import okio.ByteString
@@ -218,6 +219,7 @@ class ProducerSession(
                 throw failure ?: e // The replies' side usually knows why: the consumer ended or the link dropped.
             } finally {
                 finished = true
+                repliesScope.cancel() // No more replies are read; a reader still blocked ends with the connection.
             }
             return lock.withLock {
                 SyncResult(
@@ -261,9 +263,10 @@ class ProducerSession(
                 skip(prepared.item)
                 completeItem(prepared.item)
             }
-            for (want in response.want) {
+            for ((i, want) in response.want.withIndex()) {
                 if (!shouldContinue()) {
                     cancelled = true
+                    abandonWanted(response, from = i, offered)
                     return
                 }
                 val prepared =
@@ -275,6 +278,21 @@ class ProducerSession(
                 }
             }
             count { deferred += offered.size - response.want.size - response.have.size }
+        }
+
+        /**
+         * The sync was cancelled: the wanted files from index [from] on aren't sent. Done without moving, and deferred
+         * like the unanswered offers.
+         */
+        private fun abandonWanted(response: OfferResponse, from: Int, offered: Map<Int, Prepared>) {
+            val rest = response.want.drop(from)
+            rest.forEach { w ->
+                offered[w.offerId]?.let {
+                    skip(it.item)
+                    completeItem(it.item)
+                }
+            }
+            count { deferred += rest.size + (offered.size - response.want.size - response.have.size) }
         }
 
         /**
