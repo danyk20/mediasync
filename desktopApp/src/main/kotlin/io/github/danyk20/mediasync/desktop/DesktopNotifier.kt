@@ -10,6 +10,26 @@ import dev.zacsweers.metro.Inject
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.core.model.DeviceId
 import io.github.danyk20.mediasync.core.model.DeviceRole
+import io.github.danyk20.mediasync.desktop.generated.resources.Res
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_failure_connection_lost
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_failure_incompatible
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_failure_no_media_access
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_failure_not_allowed
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_failure_not_paired
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_failure_turbo_not_set_up
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_failure_turbo_unreachable
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_failure_unreachable
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_notice_failed_title
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_notice_finished_title
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_notice_received
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_notice_sent
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_peer_unknown
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_high_text
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_high_title
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_nearly_text
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_nearly_title
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_used_up_text
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_used_up_title
 import io.github.danyk20.mediasync.feature.diagnostics.NotificationsSetting
 import io.github.danyk20.mediasync.sync.android.Peer
 import io.github.danyk20.mediasync.sync.android.ProducerState
@@ -37,6 +57,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 
 /** Something the computer tells its user by a system notification (docs/desktop.md). */
 sealed interface DesktopNotice {
@@ -65,57 +87,52 @@ sealed interface DesktopNotice {
     data class QuietSender(val name: String, val days: Int, val quietDays: Int) : DesktopNotice
 }
 
-/** The title and the message of this notice, in English. */
-fun DesktopNotice.text(): Pair<String, String> = when (this) {
-    is DesktopNotice.Sent -> "Sync finished" to "Sent ${photosAndVideos(count)} to ${peerName(receiver)}."
+/** The title and the message of this notice, in the computer's language (the resources of this module). */
+suspend fun DesktopNotice.text(): Pair<String, String> = when (this) {
+    is DesktopNotice.Sent ->
+        getString(Res.string.desktop_notice_finished_title) to
+            getPluralString(Res.plurals.desktop_notice_sent, count, count, peerName(receiver))
 
-    is DesktopNotice.Received -> "Sync finished" to "Received ${photosAndVideos(count)} from ${peerName(sender)}."
+    is DesktopNotice.Received ->
+        getString(Res.string.desktop_notice_finished_title) to
+            getPluralString(Res.plurals.desktop_notice_received, count, count, peerName(sender))
 
-    is DesktopNotice.SyncFailed -> "Sync failed" to failureText(reason, peer)
+    is DesktopNotice.SyncFailed -> getString(Res.string.desktop_notice_failed_title) to failureText(reason, peer)
 
     is DesktopNotice.RelayLow -> when (level) {
         RelayLevel.NEARLY_USED_UP ->
-            "The relay allowance is nearly used up" to
-                "Internet sync stops using the relay at ${gigabytes(limitBytes)} GB this month, so it stays free. " +
-                "Computers that can connect directly, and Wi-Fi, still sync."
+            getString(Res.string.desktop_relay_nearly_title) to
+                getString(Res.string.desktop_relay_nearly_text, gigabytes(limitBytes))
 
         RelayLevel.USED_UP ->
-            "The relay allowance is used up" to
-                "Until it starts over next month, computers that can't connect directly sync over Wi-Fi only."
+            getString(Res.string.desktop_relay_used_up_title) to getString(Res.string.desktop_relay_used_up_text)
 
         else ->
-            "80% of the relay allowance used" to
-                "Internet sync used ${gigabytes(usedBytes)} GB of the ${gigabytes(freeBytes)} GB Cloudflare's relay " +
-                "carries for free this month. Wi-Fi and direct connections don't count."
+            getString(Res.string.desktop_relay_high_title) to
+                getString(Res.string.desktop_relay_high_text, gigabytes(usedBytes), gigabytes(freeBytes))
     }
 
     is DesktopNotice.QuietSender ->
-        "Not synced for $days days" to "$name hasn't synced in $quietDays days."
+        getPluralString(Res.plurals.desktop_quiet_title, days, days) to
+            getPluralString(Res.plurals.desktop_quiet_text, quietDays, name, quietDays)
 }
 
-private fun photosAndVideos(count: Int): String = if (count == 1) "1 photo or video" else "$count photos and videos"
+/** The other computer's name, or "the other device" when it isn't known (the other end may be a phone). */
+private suspend fun peerName(name: String?): String = name ?: getString(Res.string.desktop_peer_unknown)
 
-private fun peerName(name: String?): String = name ?: "the other computer"
-
-/** The failure wording of the phone's home screens, for a computer. */
-private fun failureText(reason: SyncFailure, peer: String?): String {
-    val name = peerName(peer)
-    return when (reason) {
-        SyncFailure.NOT_PAIRED -> "No receiving computer is paired yet."
-
-        SyncFailure.UNREACHABLE ->
-            "Couldn't find $name. Check that both computers are on the same network and MediaSync is open on it."
-
-        SyncFailure.CONNECTION_LOST ->
-            "The connection to $name dropped. Nothing is lost: the next sync continues where this one stopped."
-
-        SyncFailure.NOT_ALLOWED ->
-            "$name no longer recognises this computer: it was removed there. Unpair it here, then pair them again."
-
-        SyncFailure.INCOMPATIBLE -> "$name runs a different MediaSync version. Update the app on both computers."
-
-        else -> "Sync failed: ${reason.name.lowercase().replace('_', ' ')}."
-    }
+/**
+ * The failure message for [reason]. The `when` has no `else`: a new [SyncFailure] doesn't compile until it has a
+ * message.
+ */
+private suspend fun failureText(reason: SyncFailure, peer: String?): String = when (reason) {
+    SyncFailure.NOT_PAIRED -> getString(Res.string.desktop_failure_not_paired)
+    SyncFailure.UNREACHABLE -> getString(Res.string.desktop_failure_unreachable, peerName(peer))
+    SyncFailure.CONNECTION_LOST -> getString(Res.string.desktop_failure_connection_lost, peerName(peer))
+    SyncFailure.NOT_ALLOWED -> getString(Res.string.desktop_failure_not_allowed, peerName(peer))
+    SyncFailure.INCOMPATIBLE -> getString(Res.string.desktop_failure_incompatible, peerName(peer))
+    SyncFailure.TURBO_UNREACHABLE -> getString(Res.string.desktop_failure_turbo_unreachable, peerName(peer))
+    SyncFailure.TURBO_NOT_SET_UP -> getString(Res.string.desktop_failure_turbo_not_set_up, peerName(peer))
+    SyncFailure.NO_MEDIA_ACCESS -> getString(Res.string.desktop_failure_no_media_access)
 }
 
 private fun gigabytes(bytes: Long): String = (bytes / BYTES_PER_GB).toString()

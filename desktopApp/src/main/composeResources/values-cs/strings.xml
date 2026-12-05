@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The MediaSync Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="desktop_relay_high_title" formatted="false">Využito 80 % limitu relé</string>
+    <string name="desktop_relay_high_text">Synchronizace přes internet využila %1$s GB z %2$s GB, které relé Cloudflare tento měsíc přenese zdarma. Wi-Fi a přímá připojení se nepočítají.</string>
+    <string name="desktop_relay_nearly_title">Limit relé je téměř vyčerpán</string>
+    <string name="desktop_relay_nearly_text">Synchronizace přes internet přestane relé tento měsíc používat při %1$s GB, aby zůstalo zdarma. Zařízení, která se mohou připojit přímo, a Wi-Fi se synchronizují dál.</string>
+    <string name="desktop_relay_used_up_title">Limit relé je vyčerpán</string>
+    <string name="desktop_relay_used_up_text">Do příštího měsíce, kdy se začne znovu, se zařízení, která se nemohou připojit přímo, synchronizují jen přes Wi-Fi.</string>
+    <string name="desktop_failure_unreachable">Nepodařilo se najít %1$s. Zkontrolujte, zda jsou obě zařízení na stejné síti a zda je na %1$s otevřený MediaSync.</string>
+    <string name="desktop_failure_connection_lost">Spojení s %1$s se přerušilo. Nic se neztratilo: příští synchronizace naváže tam, kde tato skončila.</string>
+    <string name="desktop_failure_incompatible">%1$s má jinou verzi MediaSync. Aktualizujte aplikaci na obou zařízeních.</string>
+    <string name="desktop_failure_turbo_unreachable">%1$s nebyl nalezen, ani na této Wi-Fi, ani přímo. Na %1$s otevřete MediaSync a vyberte Příjem Turbo, pak to zkuste znovu zde.</string>
+    <string name="desktop_failure_turbo_not_set_up">%1$s není na této Wi-Fi. Aby fungovalo Turbo mimo sdílenou Wi-Fi, musí se obě zařízení nejdřív jednou synchronizovat na stejné Wi-Fi.</string>
+    <string name="desktop_notice_finished_title">Synchronizace dokončena</string>
+    <string name="desktop_notice_failed_title">Synchronizace selhala</string>
+    <string name="desktop_peer_unknown">druhé zařízení</string>
+    <string name="desktop_failure_not_paired">Zatím není spárované žádné přijímací zařízení.</string>
+    <string name="desktop_failure_not_allowed">%1$s už tento počítač nepozná: byl tam odstraněn. Zrušte zde párování a pak je spárujte znovu.</string>
+    <string name="desktop_failure_no_media_access">MediaSync nemůže číst složky, které má odeslat. Zkontrolujte, že existují a že je MediaSync smí číst.</string>
+    <plurals name="desktop_notice_sent">
+        <item quantity="one">Odesláno %1$d fotka nebo video pro %2$s.</item>
+        <item quantity="few">Odesláno %1$d fotky nebo videa pro %2$s.</item>
+        <item quantity="many">Odesláno %1$d fotek a videí pro %2$s.</item>
+        <item quantity="other">Odesláno %1$d fotek a videí pro %2$s.</item>
+    </plurals>
+    <plurals name="desktop_notice_received">
+        <item quantity="one">Přijato %1$d fotka nebo video od %2$s.</item>
+        <item quantity="few">Přijato %1$d fotky nebo videa od %2$s.</item>
+        <item quantity="many">Přijato %1$d fotek a videí od %2$s.</item>
+        <item quantity="other">Přijato %1$d fotek a videí od %2$s.</item>
+    </plurals>
+    <plurals name="desktop_quiet_title">
+        <item quantity="one">Bez synchronizace %1$d den</item>
+        <item quantity="few">Bez synchronizace %1$d dny</item>
+        <item quantity="many">Bez synchronizace %1$d dne</item>
+        <item quantity="other">Bez synchronizace %1$d dní</item>
+    </plurals>
+    <plurals name="desktop_quiet_text">
+        <item quantity="one">%1$s se nesynchronizuje %2$d den.</item>
+        <item quantity="few">%1$s se nesynchronizuje %2$d dny.</item>
+        <item quantity="many">%1$s se nesynchronizuje %2$d dne.</item>
+        <item quantity="other">%1$s se nesynchronizuje %2$d dní.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The MediaSync Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="desktop_relay_high_title" formatted="false">Використано 80 % ліміту ретрансляції</string>
+    <string name="desktop_relay_high_text">Синхронізація через інтернет використала %1$s ГБ з %2$s ГБ, які ретрансляція Cloudflare передає безкоштовно цього місяця. Wi-Fi і прямі підключення не враховуються.</string>
+    <string name="desktop_relay_nearly_title">Ліміт ретрансляції майже вичерпано</string>
+    <string name="desktop_relay_nearly_text">Синхронізація через інтернет перестане використовувати ретрансляцію при %1$s ГБ цього місяця, щоб вона залишалася безкоштовною. Пристрої, які можуть з’єднатися напряму, та Wi-Fi і далі синхронізуються.</string>
+    <string name="desktop_relay_used_up_title">Ліміт ретрансляції вичерпано</string>
+    <string name="desktop_relay_used_up_text">До наступного місяця, коли ліміт скинеться, пристрої, які не можуть з’єднатися напряму, синхронізуються лише через Wi-Fi.</string>
+    <string name="desktop_failure_unreachable">Не вдалося знайти %1$s. Перевірте, чи обидва пристрої в одній мережі і чи відкрито на %1$s MediaSync.</string>
+    <string name="desktop_failure_connection_lost">З’єднання з %1$s розірвано. Нічого не втрачено: наступна синхронізація продовжиться з того місця, де ця зупинилася.</string>
+    <string name="desktop_failure_incompatible">На %1$s інша версія MediaSync. Оновіть застосунок на обох пристроях.</string>
+    <string name="desktop_failure_turbo_unreachable">%1$s не знайдено ні в цій мережі Wi-Fi, ні напряму. На %1$s відкрийте MediaSync і виберіть «Прийом Turbo», потім спробуйте знову тут.</string>
+    <string name="desktop_failure_turbo_not_set_up">%1$s немає в цій мережі Wi-Fi. Щоб Turbo працювало поза спільною мережею Wi-Fi, спершу обидва пристрої мають один раз синхронізуватися в одній мережі Wi-Fi.</string>
+    <string name="desktop_notice_finished_title">Синхронізацію завершено</string>
+    <string name="desktop_notice_failed_title">Синхронізація не вдалася</string>
+    <string name="desktop_peer_unknown">інший пристрій</string>
+    <string name="desktop_failure_not_paired">Приймальний пристрій ще не спаровано.</string>
+    <string name="desktop_failure_not_allowed">%1$s більше не розпізнає цей комп’ютер: його там видалено. Скасуйте тут спарювання, потім спаріть знову.</string>
+    <string name="desktop_failure_no_media_access">MediaSync не може прочитати теки, які має надіслати. Перевірте, що вони існують і що MediaSync дозволено їх читати.</string>
+    <plurals name="desktop_notice_sent">
+        <item quantity="one">Надіслано %1$d фото або відео на %2$s.</item>
+        <item quantity="few">Надіслано %1$d фото або відео на %2$s.</item>
+        <item quantity="many">Надіслано %1$d фото і відео на %2$s.</item>
+        <item quantity="other">Надіслано %1$d фото і відео на %2$s.</item>
+    </plurals>
+    <plurals name="desktop_notice_received">
+        <item quantity="one">Отримано %1$d фото або відео від %2$s.</item>
+        <item quantity="few">Отримано %1$d фото або відео від %2$s.</item>
+        <item quantity="many">Отримано %1$d фото і відео від %2$s.</item>
+        <item quantity="other">Отримано %1$d фото і відео від %2$s.</item>
+    </plurals>
+    <plurals name="desktop_quiet_title">
+        <item quantity="one">Без синхронізації %1$d день</item>
+        <item quantity="few">Без синхронізації %1$d дні</item>
+        <item quantity="many">Без синхронізації %1$d днів</item>
+        <item quantity="other">Без синхронізації %1$d дня</item>
+    </plurals>
+    <plurals name="desktop_quiet_text">
+        <item quantity="one">%1$s не синхронізується вже %2$d день.</item>
+        <item quantity="few">%1$s не синхронізується вже %2$d дні.</item>
+        <item quantity="many">%1$s не синхронізується вже %2$d днів.</item>
+        <item quantity="other">%1$s не синхронізується вже %2$d дня.</item>
+    </plurals>
+</resources>

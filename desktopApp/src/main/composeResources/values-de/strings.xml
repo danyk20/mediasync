@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The MediaSync Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="desktop_relay_high_title" formatted="false">80 % des Relay-Kontingents verbraucht</string>
+    <string name="desktop_relay_high_text">Die Internet-Synchronisierung hat diesen Monat %1$s GB von den %2$s GB verbraucht, die Cloudflares Relay kostenlos überträgt. WLAN und direkte Verbindungen zählen nicht.</string>
+    <string name="desktop_relay_nearly_title">Das Relay-Kontingent ist fast aufgebraucht</string>
+    <string name="desktop_relay_nearly_text">Die Internet-Synchronisierung nutzt das Relay diesen Monat nur bis %1$s GB, damit es kostenlos bleibt. Geräte, die direkt verbinden können, und WLAN synchronisieren weiter.</string>
+    <string name="desktop_relay_used_up_title">Das Relay-Kontingent ist aufgebraucht</string>
+    <string name="desktop_relay_used_up_text">Bis es nächsten Monat neu beginnt, synchronisieren Geräte, die nicht direkt verbinden können, nur über WLAN.</string>
+    <string name="desktop_failure_unreachable">%1$s wurde nicht gefunden. Prüfe, ob beide Geräte im selben Netzwerk sind und MediaSync darauf geöffnet ist.</string>
+    <string name="desktop_failure_connection_lost">Die Verbindung zu %1$s ist abgebrochen. Nichts geht verloren: Die nächste Synchronisierung macht dort weiter, wo diese aufgehört hat.</string>
+    <string name="desktop_failure_incompatible">%1$s nutzt eine andere MediaSync-Version. Aktualisiere die App auf beiden Geräten.</string>
+    <string name="desktop_failure_turbo_unreachable">%1$s wurde weder über dieses WLAN noch direkt gefunden. Öffne auf %1$s MediaSync, wähle Turbo-Empfang und versuche es dann hier erneut.</string>
+    <string name="desktop_failure_turbo_not_set_up">%1$s ist nicht in diesem WLAN. Für Turbo außerhalb eines gemeinsamen WLANs müssen sich die beiden Geräte zuerst einmal im selben WLAN synchronisieren.</string>
+    <string name="desktop_notice_finished_title">Synchronisierung abgeschlossen</string>
+    <string name="desktop_notice_failed_title">Synchronisierung fehlgeschlagen</string>
+    <string name="desktop_peer_unknown">das andere Gerät</string>
+    <string name="desktop_failure_not_paired">Noch ist kein Empfangsgerät gekoppelt.</string>
+    <string name="desktop_failure_not_allowed">%1$s erkennt diesen Computer nicht mehr: Er wurde dort entfernt. Hebe hier die Kopplung auf und koppelt beide dann erneut.</string>
+    <string name="desktop_failure_no_media_access">MediaSync kann die Ordner nicht lesen, die gesendet werden sollen. Prüfe, ob sie existieren und MediaSync sie lesen darf.</string>
+    <plurals name="desktop_notice_sent">
+        <item quantity="one">%1$d Foto oder Video an %2$s gesendet.</item>
+        <item quantity="other">%1$d Fotos und Videos an %2$s gesendet.</item>
+    </plurals>
+    <plurals name="desktop_notice_received">
+        <item quantity="one">%1$d Foto oder Video von %2$s empfangen.</item>
+        <item quantity="other">%1$d Fotos und Videos von %2$s empfangen.</item>
+    </plurals>
+    <plurals name="desktop_quiet_title">
+        <item quantity="one">Seit %1$d Tag nicht synchronisiert</item>
+        <item quantity="other">Seit %1$d Tagen nicht synchronisiert</item>
+    </plurals>
+    <plurals name="desktop_quiet_text">
+        <item quantity="one">%1$s hat seit %2$d Tag nicht synchronisiert.</item>
+        <item quantity="other">%1$s hat seit %2$d Tagen nicht synchronisiert.</item>
+    </plurals>
+</resources>

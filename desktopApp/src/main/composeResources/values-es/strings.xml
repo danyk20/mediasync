@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The MediaSync Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="desktop_relay_high_title" formatted="false">Se usó el 80 % de la cuota del relay</string>
+    <string name="desktop_relay_high_text">La sincronización por internet usó %1$s GB de los %2$s GB que el relay de Cloudflare transporta gratis este mes. La Wi-Fi y las conexiones directas no cuentan.</string>
+    <string name="desktop_relay_nearly_title">La cuota del relay está casi agotada</string>
+    <string name="desktop_relay_nearly_text">La sincronización por internet deja de usar el relay en %1$s GB este mes, así se mantiene gratis. Los dispositivos que pueden conectarse directamente, y la Wi-Fi, siguen sincronizando.</string>
+    <string name="desktop_relay_used_up_title">Se agotó la cuota del relay</string>
+    <string name="desktop_relay_used_up_text">Hasta que se reinicie el próximo mes, los dispositivos que no pueden conectarse directamente sincronizan solo por Wi-Fi.</string>
+    <string name="desktop_failure_unreachable">No se encontró %1$s. Comprueba que ambos dispositivos estén en la misma red y que MediaSync esté abierta en él.</string>
+    <string name="desktop_failure_connection_lost">Se perdió la conexión con %1$s. No se pierde nada: la próxima sincronización continúa donde se detuvo esta.</string>
+    <string name="desktop_failure_incompatible">%1$s tiene una versión distinta de MediaSync. Actualiza la app en ambos dispositivos.</string>
+    <string name="desktop_failure_turbo_unreachable">No se encontró %1$s, ni en esta Wi-Fi ni directamente. En %1$s, abre MediaSync y elige Recepción Turbo, y vuelve a intentarlo aquí.</string>
+    <string name="desktop_failure_turbo_not_set_up">%1$s no está en esta Wi-Fi. Para Turbo fuera de una Wi-Fi compartida, los dos dispositivos deben sincronizar una vez en la misma Wi-Fi primero.</string>
+    <string name="desktop_notice_finished_title">Sincronización terminada</string>
+    <string name="desktop_notice_failed_title">La sincronización falló</string>
+    <string name="desktop_peer_unknown">el otro dispositivo</string>
+    <string name="desktop_failure_not_paired">Todavía no hay ningún dispositivo receptor emparejado.</string>
+    <string name="desktop_failure_not_allowed">%1$s ya no reconoce este ordenador: se eliminó allí. Desempáralo aquí y después vuelve a emparejarlos.</string>
+    <string name="desktop_failure_no_media_access">MediaSync no puede leer las carpetas que debe enviar. Comprueba que existen y que MediaSync puede leerlas.</string>
+    <plurals name="desktop_notice_sent">
+        <item quantity="one">Se envió %1$d foto o vídeo a %2$s.</item>
+        <item quantity="many">Se enviaron %1$d fotos y vídeos a %2$s.</item>
+        <item quantity="other">Se enviaron %1$d fotos y vídeos a %2$s.</item>
+    </plurals>
+    <plurals name="desktop_notice_received">
+        <item quantity="one">Se recibió %1$d foto o vídeo de %2$s.</item>
+        <item quantity="many">Se recibieron %1$d fotos y vídeos de %2$s.</item>
+        <item quantity="other">Se recibieron %1$d fotos y vídeos de %2$s.</item>
+    </plurals>
+    <plurals name="desktop_quiet_title">
+        <item quantity="one">Sin sincronizar desde hace %1$d día</item>
+        <item quantity="many">Sin sincronizar desde hace %1$d días</item>
+        <item quantity="other">Sin sincronizar desde hace %1$d días</item>
+    </plurals>
+    <plurals name="desktop_quiet_text">
+        <item quantity="one">%1$s no se sincroniza desde hace %2$d día.</item>
+        <item quantity="many">%1$s no se sincroniza desde hace %2$d días.</item>
+        <item quantity="other">%1$s no se sincroniza desde hace %2$d días.</item>
+    </plurals>
+</resources>

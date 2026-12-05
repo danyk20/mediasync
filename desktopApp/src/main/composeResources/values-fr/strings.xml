@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The MediaSync Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="desktop_relay_high_title" formatted="false">80 % du forfait relais utilisé</string>
+    <string name="desktop_relay_high_text">La synchro par Internet a utilisé %1$s Go sur les %2$s Go que le relais de Cloudflare transporte gratuitement ce mois-ci. Le Wi-Fi et les connexions directes ne comptent pas.</string>
+    <string name="desktop_relay_nearly_title">Le forfait relais est presque épuisé</string>
+    <string name="desktop_relay_nearly_text">La synchro par Internet cesse d'utiliser le relais à %1$s Go ce mois-ci, pour rester gratuite. Les appareils qui peuvent se connecter directement, ainsi que le Wi-Fi, continuent de synchroniser.</string>
+    <string name="desktop_relay_used_up_title">Le forfait relais est épuisé</string>
+    <string name="desktop_relay_used_up_text">Jusqu'à son renouvellement le mois prochain, les appareils qui ne peuvent pas se connecter directement ne se synchronisent que par Wi-Fi.</string>
+    <string name="desktop_failure_unreachable">%1$s introuvable. Vérifiez que les deux appareils sont sur le même réseau et que MediaSync est ouvert dessus.</string>
+    <string name="desktop_failure_connection_lost">La connexion avec %1$s a été interrompue. Rien n'est perdu : la prochaine synchro reprend là où celle-ci s'est arrêtée.</string>
+    <string name="desktop_failure_incompatible">%1$s utilise une autre version de MediaSync. Mettez l'appli à jour sur les deux appareils.</string>
+    <string name="desktop_failure_turbo_unreachable">%1$s introuvable, sur ce Wi-Fi ou directement. Sur %1$s, ouvrez MediaSync et choisissez Réception Turbo, puis réessayez ici.</string>
+    <string name="desktop_failure_turbo_not_set_up">%1$s n'est pas sur ce Wi-Fi. Pour Turbo hors d'un Wi-Fi partagé, les deux appareils doivent d'abord se synchroniser une fois sur le même Wi-Fi.</string>
+    <string name="desktop_notice_finished_title">Synchro terminée</string>
+    <string name="desktop_notice_failed_title">Échec de la synchro</string>
+    <string name="desktop_peer_unknown">l'autre appareil</string>
+    <string name="desktop_failure_not_paired">Aucun appareil récepteur n'est encore associé.</string>
+    <string name="desktop_failure_not_allowed">%1$s ne reconnaît plus cet ordinateur : il en a été retiré. Dissociez-le ici, puis associez-les à nouveau.</string>
+    <string name="desktop_failure_no_media_access">MediaSync ne peut pas lire les dossiers à envoyer. Vérifiez qu'ils existent et que MediaSync est autorisé à les lire.</string>
+    <plurals name="desktop_notice_sent">
+        <item quantity="one">%1$d photo ou vidéo envoyée à %2$s.</item>
+        <item quantity="many">%1$d photos et vidéos envoyées à %2$s.</item>
+        <item quantity="other">%1$d photos et vidéos envoyées à %2$s.</item>
+    </plurals>
+    <plurals name="desktop_notice_received">
+        <item quantity="one">%1$d photo ou vidéo reçue de %2$s.</item>
+        <item quantity="many">%1$d photos et vidéos reçues de %2$s.</item>
+        <item quantity="other">%1$d photos et vidéos reçues de %2$s.</item>
+    </plurals>
+    <plurals name="desktop_quiet_title">
+        <item quantity="one">Pas synchronisé depuis %1$d jour</item>
+        <item quantity="many">Pas synchronisé depuis %1$d jours</item>
+        <item quantity="other">Pas synchronisé depuis %1$d jours</item>
+    </plurals>
+    <plurals name="desktop_quiet_text">
+        <item quantity="one">%1$s n'a pas synchronisé depuis %2$d jour.</item>
+        <item quantity="many">%1$s n'a pas synchronisé depuis %2$d jours.</item>
+        <item quantity="other">%1$s n'a pas synchronisé depuis %2$d jours.</item>
+    </plurals>
+</resources>

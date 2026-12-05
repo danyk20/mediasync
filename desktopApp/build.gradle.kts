@@ -94,6 +94,12 @@ compose.desktop {
     }
 }
 
+// The desktop's own strings (notifications, relay, failure messages): src/main/composeResources. Feature modules keep
+// theirs in their own Res classes, which are internal; the desktop reads its copies from io...desktop.generated.resources.
+compose.resources {
+    packageOfResClass = "io.github.danyk20.mediasync.desktop.generated.resources"
+}
+
 // The Worker that internet sync deploys (DesktopInternetSetup): the committed bundle the Android app carries, copied in
 // as resources so that it is not kept twice in git.
 val workerResources = layout.buildDirectory.dir("generated/worker-resources")
@@ -161,6 +167,7 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(libs.androidx.datastore.preferences.core)
     implementation(libs.compose.multiplatform.material3)
+    implementation(libs.compose.multiplatform.resources) // the desktop's own strings (src/main/composeResources)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.sqlite.bundled)
     implementation(libs.kotlinx.coroutines.core)

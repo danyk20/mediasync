@@ -22,6 +22,7 @@ import io.kotest.matchers.shouldBe
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -31,10 +32,24 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 class DesktopNotifierTest {
+    private val savedLocale: Locale = Locale.getDefault()
+
+    @BeforeEach
+    fun englishFirst() {
+        Locale.setDefault(Locale.ENGLISH)
+    }
+
+    @AfterEach
+    fun restoreLocale() {
+        Locale.setDefault(savedLocale)
+    }
+
     private val resets = kotlin.time.Instant.parse("2026-12-01T00:00:00Z")
     private val nextMonth = kotlin.time.Instant.parse("2027-01-01T00:00:00Z")
 
@@ -152,9 +167,11 @@ class DesktopNotifierTest {
     }
 
     @Test
-    fun `the texts name the other computer and count the photos and videos`() {
+    fun `the texts name the other device and count the photos and videos`() = runBlocking<Unit> {
         DesktopNotice.Sent(1, "Kitchen Mac").text().second shouldBe "Sent 1 photo or video to Kitchen Mac."
-        DesktopNotice.Received(3, null).text().second shouldBe "Received 3 photos and videos from the other computer."
+        DesktopNotice.Sent(3, null).text().second shouldBe "Sent 3 photos and videos to the other device."
+        DesktopNotice.Received(3, null).text().second shouldBe "Received 3 photos and videos from the other device."
+        DesktopNotice.Received(1, "Work PC").text().second shouldBe "Received 1 photo or video from Work PC."
         DesktopNotice.SyncFailed(SyncFailure.CONNECTION_LOST, "Kitchen Mac").text().second shouldBe
             "The connection to Kitchen Mac dropped. Nothing is lost: the next sync continues where this one stopped."
     }
@@ -242,7 +259,7 @@ class DesktopNotifierTest {
     }
 
     @Test
-    fun `the quiet sender text names the computer and counts the days`() {
+    fun `the quiet sender text names the computer and counts the days`() = runBlocking<Unit> {
         DesktopNotice.QuietSender("Work PC", 14, 16).text() shouldBe
             ("Not synced for 14 days" to "Work PC hasn't synced in 16 days.")
     }
@@ -299,6 +316,53 @@ class DesktopNotifierTest {
         override fun write(id: DeviceId, lastSyncMillis: Long) {
             told = told + (id to lastSyncMillis)
         }
+    }
+
+    fun `every failure reason has a real message that names the peer when it takes one`() = runBlocking<Unit> {
+        val named = setOf(
+            SyncFailure.UNREACHABLE,
+            SyncFailure.CONNECTION_LOST,
+            SyncFailure.NOT_ALLOWED,
+            SyncFailure.INCOMPATIBLE,
+            SyncFailure.TURBO_UNREACHABLE,
+            SyncFailure.TURBO_NOT_SET_UP,
+        )
+        for (reason in SyncFailure.entries) {
+            val message = DesktopNotice.SyncFailed(reason, "Kitchen Mac").text().second
+            message.isBlank() shouldBe false
+            // Never the raw enum name, as the old fallback printed it ("turbo unreachable").
+            message.lowercase().contains(reason.name.lowercase().replace('_', ' ')) shouldBe false
+            message.contains("Kitchen Mac") shouldBe (reason in named)
+        }
+    }
+
+    @Test
+    fun `a missing peer name reads naturally`() = runBlocking<Unit> {
+        DesktopNotice.SyncFailed(SyncFailure.UNREACHABLE, null).text().second shouldBe
+            "Couldn't find the other device. Check that both devices are on the same network and " +
+            "MediaSync is open on it."
+        DesktopNotice.SyncFailed(SyncFailure.NOT_PAIRED, null).text().second shouldBe
+            "No receiving device is paired yet."
+    }
+
+    @Test
+    fun `every relay level has a title and a body`() = runBlocking<Unit> {
+        for (level in listOf(RelayLevel.HIGH, RelayLevel.NEARLY_USED_UP, RelayLevel.USED_UP)) {
+            val (title, body) = DesktopNotice.RelayLow(level, HIGH_USED, FREE, LIMIT, 0L).text()
+            title.isBlank() shouldBe false
+            body.isBlank() shouldBe false
+        }
+        DesktopNotice.RelayLow(RelayLevel.NEARLY_USED_UP, HIGH_USED, FREE, LIMIT, 0L).text().second shouldBe
+            "Internet sync stops using the relay at 11 GB this month, so it stays free. " +
+            "Devices that can connect directly, and Wi-Fi, still sync."
+    }
+
+    @Test
+    fun `the texts follow the computer's language`() = runBlocking<Unit> {
+        Locale.setDefault(Locale.GERMAN)
+
+        DesktopNotice.Sent(1, "Kitchen Mac").text().first shouldBe "Synchronisierung abgeschlossen"
+        DesktopNotice.Sent(1, "Kitchen Mac").text().second shouldBe "1 Foto oder Video an Kitchen Mac gesendet."
     }
 
     private fun notifier(

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The MediaSync Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="desktop_relay_high_title" formatted="false">Использовано 80 % лимита ретрансляции</string>
+    <string name="desktop_relay_high_text">Синхронизация через интернет использовала %1$s ГБ из %2$s ГБ, которые ретрансляция Cloudflare передаёт бесплатно в этом месяце. Wi-Fi и прямые подключения не учитываются.</string>
+    <string name="desktop_relay_nearly_title">Лимит ретрансляции почти исчерпан</string>
+    <string name="desktop_relay_nearly_text">Синхронизация через интернет перестанет использовать ретрансляцию при %1$s ГБ в этом месяце, чтобы она оставалась бесплатной. Устройства, которые могут соединиться напрямую, и Wi-Fi по-прежнему синхронизируются.</string>
+    <string name="desktop_relay_used_up_title">Лимит ретрансляции исчерпан</string>
+    <string name="desktop_relay_used_up_text">До следующего месяца, когда лимит обнулится, устройства, которые не могут соединиться напрямую, синхронизируются только по Wi-Fi.</string>
+    <string name="desktop_failure_unreachable">Не удалось найти %1$s. Проверьте, что оба устройства в одной сети и на %1$s открыт MediaSync.</string>
+    <string name="desktop_failure_connection_lost">Соединение с %1$s разорвано. Ничего не потеряно: следующая синхронизация продолжит с того места, где эта остановилась.</string>
+    <string name="desktop_failure_incompatible">На %1$s другая версия MediaSync. Обновите приложение на обоих устройствах.</string>
+    <string name="desktop_failure_turbo_unreachable">%1$s не найден ни в этой сети Wi-Fi, ни напрямую. На %1$s откройте MediaSync и выберите «Приём Turbo», затем попробуйте снова здесь.</string>
+    <string name="desktop_failure_turbo_not_set_up">%1$s нет в этой сети Wi-Fi. Чтобы Turbo работало вне общей сети Wi-Fi, сначала оба устройства должны один раз синхронизироваться в одной сети Wi-Fi.</string>
+    <string name="desktop_notice_finished_title">Синхронизация завершена</string>
+    <string name="desktop_notice_failed_title">Синхронизация не удалась</string>
+    <string name="desktop_peer_unknown">другое устройство</string>
+    <string name="desktop_failure_not_paired">Принимающее устройство ещё не сопряжено.</string>
+    <string name="desktop_failure_not_allowed">%1$s больше не узнаёт этот компьютер: его удалили там. Сначала отмените сопряжение здесь, затем сопрягите их снова.</string>
+    <string name="desktop_failure_no_media_access">MediaSync не может прочитать папки, которые должен отправить. Проверьте, что они существуют и что MediaSync разрешено их читать.</string>
+    <plurals name="desktop_notice_sent">
+        <item quantity="one">Отправлено %1$d фото или видео на %2$s.</item>
+        <item quantity="few">Отправлено %1$d фото или видео на %2$s.</item>
+        <item quantity="many">Отправлено %1$d фото и видео на %2$s.</item>
+        <item quantity="other">Отправлено %1$d фото и видео на %2$s.</item>
+    </plurals>
+    <plurals name="desktop_notice_received">
+        <item quantity="one">Получено %1$d фото или видео от %2$s.</item>
+        <item quantity="few">Получено %1$d фото или видео от %2$s.</item>
+        <item quantity="many">Получено %1$d фото и видео от %2$s.</item>
+        <item quantity="other">Получено %1$d фото и видео от %2$s.</item>
+    </plurals>
+    <plurals name="desktop_quiet_title">
+        <item quantity="one">Нет синхронизации %1$d день</item>
+        <item quantity="few">Нет синхронизации %1$d дня</item>
+        <item quantity="many">Нет синхронизации %1$d дней</item>
+        <item quantity="other">Нет синхронизации %1$d дня</item>
+    </plurals>
+    <plurals name="desktop_quiet_text">
+        <item quantity="one">%1$s не синхронизируется уже %2$d день.</item>
+        <item quantity="few">%1$s не синхронизируется уже %2$d дня.</item>
+        <item quantity="many">%1$s не синхронизируется уже %2$d дней.</item>
+        <item quantity="other">%1$s не синхронизируется уже %2$d дня.</item>
+    </plurals>
+</resources>

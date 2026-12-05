@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The MediaSync Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="desktop_relay_high_title" formatted="false">80% of the relay allowance used</string>
+    <string name="desktop_relay_high_text">Internet sync used %1$s GB of the %2$s GB Cloudflare's relay carries for free this month. Wi-Fi and direct connections don't count.</string>
+    <string name="desktop_relay_nearly_title">The relay allowance is nearly used up</string>
+    <string name="desktop_relay_nearly_text">Internet sync stops using the relay at %1$s GB this month, so it stays free. Devices that can connect directly, and Wi-Fi, still sync.</string>
+    <string name="desktop_relay_used_up_title">The relay allowance is used up</string>
+    <string name="desktop_relay_used_up_text">Until it starts over next month, devices that can't connect directly sync over Wi-Fi only.</string>
+    <string name="desktop_failure_unreachable">Couldn't find %1$s. Check that both devices are on the same network and MediaSync is open on it.</string>
+    <string name="desktop_failure_connection_lost">The connection to %1$s dropped. Nothing is lost: the next sync continues where this one stopped.</string>
+    <string name="desktop_failure_incompatible">%1$s runs a different MediaSync version. Update the app on both devices.</string>
+    <string name="desktop_failure_turbo_unreachable">%1$s wasn't found, on this Wi-Fi or directly. On %1$s, open MediaSync and choose Turbo receive, then try again here.</string>
+    <string name="desktop_failure_turbo_not_set_up">%1$s isn't on this Wi-Fi. For Turbo away from a shared Wi-Fi, the two devices need to sync once on the same Wi-Fi first.</string>
+    <string name="desktop_notice_finished_title">Sync finished</string>
+    <string name="desktop_notice_failed_title">Sync failed</string>
+    <string name="desktop_peer_unknown">the other device</string>
+    <string name="desktop_failure_not_paired">No receiving device is paired yet.</string>
+    <string name="desktop_failure_not_allowed">%1$s no longer recognises this computer: it was removed there. Unpair it here, then pair them again.</string>
+    <string name="desktop_failure_no_media_access">MediaSync can't read the folders it should send. Check that they exist and that MediaSync may read them.</string>
+    <plurals name="desktop_notice_sent">
+        <item quantity="one">Sent %1$d photo or video to %2$s.</item>
+        <item quantity="other">Sent %1$d photos and videos to %2$s.</item>
+    </plurals>
+    <plurals name="desktop_notice_received">
+        <item quantity="one">Received %1$d photo or video from %2$s.</item>
+        <item quantity="other">Received %1$d photos and videos from %2$s.</item>
+    </plurals>
+    <plurals name="desktop_quiet_title">
+        <item quantity="one">Not synced for %1$d day</item>
+        <item quantity="other">Not synced for %1$d days</item>
+    </plurals>
+    <plurals name="desktop_quiet_text">
+        <item quantity="one">%1$s hasn't synced in %2$d day.</item>
+        <item quantity="other">%1$s hasn't synced in %2$d days.</item>
+    </plurals>
+</resources>
