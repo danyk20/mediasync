@@ -21,6 +21,10 @@ kotlin {
         }
     }
     sourceSets {
+        commonTest.dependencies {
+            // Compose UI tests of the iPhone screens' semantics (what VoiceOver reads), see AccessibilityTest.
+            implementation(libs.compose.multiplatform.ui.test)
+        }
         commonMain.dependencies {
             api(projects.platform.ios)
             implementation(projects.sync.runtime)

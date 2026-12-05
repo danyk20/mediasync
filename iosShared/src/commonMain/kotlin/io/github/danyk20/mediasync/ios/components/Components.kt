@@ -28,6 +28,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.danyk20.mediasync.ios.generated.resources.Res
 import io.github.danyk20.mediasync.ios.generated.resources.ios_back
@@ -39,7 +44,11 @@ enum class Tone { INFO, OK, WARNING, ERROR }
 /** A button on a [StatusCard]: its [label] and what [onClick] does. */
 data class CardAction(val label: String, val onClick: () -> Unit)
 
-/** A titled card with a short [body] and, optionally, one [action]. The main element of the home screen. */
+/**
+ * A titled card with a short [body] and, optionally, one [action]. The main element of the home screen. VoiceOver reads
+ * the title and the body as one element; the [action] button stays a separate element. An error card is announced
+ * when it appears.
+ */
 @Composable
 fun StatusCard(title: String, body: String, tone: Tone, modifier: Modifier = Modifier, action: CardAction? = null) {
     Card(
@@ -47,18 +56,26 @@ fun StatusCard(title: String, body: String, tone: Tone, modifier: Modifier = Mod
         colors = CardDefaults.cardColors(containerColor = toneContainer(tone)),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = toneContent(tone))
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = toneContent(tone))
+            Column(
+                Modifier.semantics(mergeDescendants = true) { announceIfError(tone) },
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = toneContent(tone))
+                Text(body, style = MaterialTheme.typography.bodyMedium, color = toneContent(tone))
+            }
             action?.let { Button(onClick = it.onClick) { Text(it.label) } }
         }
     }
 }
 
-/** A banner with one notice in [text], for a notice that does not need a card of its own. */
+/**
+ * A banner with one notice in [text], for a notice that does not need a card of its own. An error notice is announced
+ * when it appears.
+ */
 @Composable
 fun NoticeBanner(text: String, tone: Tone, modifier: Modifier = Modifier) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { announceIfError(tone) },
         colors = CardDefaults.cardColors(containerColor = toneContainer(tone)),
     ) {
         Text(
@@ -70,11 +87,14 @@ fun NoticeBanner(text: String, tone: Tone, modifier: Modifier = Modifier) {
     }
 }
 
-/** A label on the left and its value on the right, as in the settings and the sync details. */
+/**
+ * A label on the left and its value on the right, as in the settings and the sync details. VoiceOver reads the two as
+ * one element.
+ */
 @Composable
 fun LabeledRow(label: String, value: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -101,7 +121,7 @@ fun ScreenScaffold(
         bottomBar = bottomBar,
         topBar = {
             TopAppBar(
-                title = { Text(title) },
+                title = { Text(title, modifier = Modifier.semantics { heading() }) },
                 navigationIcon = {
                     if (onBack != null) TextButton(onClick = onBack) { Text(stringResource(Res.string.ios_back)) }
                 },
@@ -115,6 +135,11 @@ fun ScreenScaffold(
             content()
         }
     }
+}
+
+/** An error is a notice that appears on its own: VoiceOver announces it politely, without interrupting. */
+private fun SemanticsPropertyReceiver.announceIfError(tone: Tone) {
+    if (tone == Tone.ERROR) liveRegion = LiveRegionMode.Polite
 }
 
 /** The background a [Tone] uses. */

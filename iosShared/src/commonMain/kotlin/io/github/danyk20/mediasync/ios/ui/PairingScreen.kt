@@ -5,6 +5,7 @@
 package io.github.danyk20.mediasync.ios.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -21,6 +22,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.danyk20.mediasync.ios.ClipboardReader
 import io.github.danyk20.mediasync.ios.components.CardAction
@@ -149,10 +152,16 @@ private fun ScanPanel(
     onCode: (String) -> Unit,
     onTypeInstead: () -> Unit,
 ) {
+    val scanHint = stringResource(Res.string.ios_pairing_scan_hint)
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(Res.string.ios_pairing_scan_hint), style = MaterialTheme.typography.bodyLarge)
+        Text(scanHint, style = MaterialTheme.typography.bodyLarge)
         if (notAPairingCode) NoticeBanner(stringResource(Res.string.ios_pairing_not_a_code), Tone.ERROR)
-        camera(onCode)
+        // The camera view is one element for VoiceOver, described by the hint above it.
+        Box(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+                contentDescription = scanHint
+            },
+        ) { camera(onCode) }
         OutlinedButton(onClick = onTypeInstead, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.ios_pairing_type_instead))
         }
