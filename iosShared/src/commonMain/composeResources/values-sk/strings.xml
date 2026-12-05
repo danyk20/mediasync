@@ -217,4 +217,18 @@
     <string name="ios_settings_range_choose">Vybrať</string>
     <string name="ios_settings_range_clear">Vymazať</string>
     <string name="ios_settings_range_invalid">Prvý deň nemôže byť po poslednom. Dátum sa nezmenil.</string>
+
+    <string name="ios_home_send_photos">Poslať fotky hneď</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d fotka zaradená do fronty, odošle sa ako prvá.</item>
+        <item quantity="few">%1$d fotky zaradené do fronty, odošlú sa ako prvé.</item>
+        <item quantity="many">%1$d fotiek zaradených do fronty, odošlú sa ako prvé.</item>
+        <item quantity="other">%1$d fotiek zaradených do fronty, odošlú sa ako prvé.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d fotku sa nepodarilo pridať: povoľte prístup k nej v Nastaveniach.</item>
+        <item quantity="few">%1$d fotky sa nepodarilo pridať: povoľte prístup k nim v Nastaveniach.</item>
+        <item quantity="many">%1$d fotiek sa nepodarilo pridať: povoľte prístup k nim v Nastaveniach.</item>
+        <item quantity="other">%1$d fotiek sa nepodarilo pridať: povoľte prístup k nim v Nastaveniach.</item>
+    </plurals>
 </resources>

@@ -217,4 +217,18 @@
     <string name="ios_settings_range_choose">Вибрати</string>
     <string name="ios_settings_range_clear">Очистити</string>
     <string name="ios_settings_range_invalid">Перший день не може бути пізніше за останній. Дату не змінено.</string>
+
+    <string name="ios_home_send_photos">Надіслати фото зараз</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d фото в черзі, буде надіслано першим.</item>
+        <item quantity="few">%1$d фото в черзі, будуть надіслані першими.</item>
+        <item quantity="many">%1$d фото в черзі, будуть надіслані першими.</item>
+        <item quantity="other">%1$d фото в черзі, будуть надіслані першими.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d фото не вдалося додати: дозвольте доступ до нього в Налаштуваннях.</item>
+        <item quantity="few">%1$d фото не вдалося додати: дозвольте доступ до них у Налаштуваннях.</item>
+        <item quantity="many">%1$d фото не вдалося додати: дозвольте доступ до них у Налаштуваннях.</item>
+        <item quantity="other">%1$d фото не вдалося додати: дозвольте доступ до них у Налаштуваннях.</item>
+    </plurals>
 </resources>

@@ -29,6 +29,7 @@ import io.github.danyk20.mediasync.ios.generated.resources.ios_home_allow_access
 import io.github.danyk20.mediasync.ios.generated.resources.ios_home_choose_photos
 import io.github.danyk20.mediasync.ios.generated.resources.ios_home_open_settings
 import io.github.danyk20.mediasync.ios.generated.resources.ios_home_pair_now
+import io.github.danyk20.mediasync.ios.generated.resources.ios_home_send_photos
 import io.github.danyk20.mediasync.ios.generated.resources.ios_home_title
 import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_body
 import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_find
@@ -36,13 +37,17 @@ import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_fou
 import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_not_found
 import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_searching
 import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_send_queued
+import io.github.danyk20.mediasync.ios.generated.resources.ios_send_unreadable
 import io.github.danyk20.mediasync.ios.generated.resources.ios_stop
 import io.github.danyk20.mediasync.ios.generated.resources.ios_sync_now
 import io.github.danyk20.mediasync.ios.generated.resources.ios_try_again
 import io.github.danyk20.mediasync.ios.model.Headline
 import io.github.danyk20.mediasync.ios.model.LocalNetworkModel
 import io.github.danyk20.mediasync.ios.model.LocalNetworkPhase
+import io.github.danyk20.mediasync.ios.model.QueuedPhotos
 import io.github.danyk20.mediasync.ios.model.SenderModel
+import io.github.danyk20.mediasync.ios.model.UiText
 import io.github.danyk20.mediasync.ios.model.headlineBody
 import io.github.danyk20.mediasync.ios.model.headlineOf
 import io.github.danyk20.mediasync.ios.model.headlineTitle
@@ -72,6 +77,9 @@ fun HomeScreen(
     val estimate = (ui.sync as? ProducerState.Syncing)?.estimate
     val syncing = ui.sync is ProducerState.Syncing || ui.sync is ProducerState.Connecting ||
         ui.sync is ProducerState.SettingUpTurbo || ui.sync is ProducerState.LookingForTurboReceive
+    val queued by model.queuedNotice.collectAsState()
+    val canSendNow = ui.receiverName != null &&
+        (ui.photoAccess == PhotoAccess.FULL || ui.photoAccess == PhotoAccess.LIMITED)
     ScreenScaffold(title = stringResource(Res.string.ios_home_title), onBack = null, bottomBar = bottomBar) {
         if (localShown) LocalNetworkCard(phase = localPhase, onFind = localNetwork::find)
         StatusCard(
@@ -85,13 +93,30 @@ fun HomeScreen(
             LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
         }
         homeNotices(ui.pending, ui.cloudOnly, ui.record).forEach { NoticeBanner(it.get(), Tone.INFO) }
+        queued?.let { QueuedNotices(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (syncing) {
                 OutlinedButton(onClick = model::stop) { Text(stringResource(Res.string.ios_stop)) }
             } else {
                 Button(onClick = model::syncNow) { Text(stringResource(Res.string.ios_sync_now)) }
             }
+            OutlinedButton(onClick = { actions.sendPhotosNow(model::sendPicked) }, enabled = canSendNow) {
+                Text(stringResource(Res.string.ios_home_send_photos))
+            }
         }
+    }
+}
+
+/** What "Send photos now" queued, and what it left out because the app could not read those photos. */
+@Composable
+private fun QueuedNotices(queued: QueuedPhotos) {
+    if (queued.queued > 0) {
+        val text = UiText.Plural(Res.plurals.ios_send_queued, queued.queued, listOf(queued.queued))
+        NoticeBanner(text.get(), Tone.INFO)
+    }
+    if (queued.unreadable > 0) {
+        val text = UiText.Plural(Res.plurals.ios_send_unreadable, queued.unreadable, listOf(queued.unreadable))
+        NoticeBanner(text.get(), Tone.WARNING)
     }
 }
 

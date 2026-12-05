@@ -48,6 +48,7 @@ import io.github.danyk20.mediasync.ios.components.LabeledRow
 import io.github.danyk20.mediasync.ios.components.NoticeBanner
 import io.github.danyk20.mediasync.ios.components.ScreenScaffold
 import io.github.danyk20.mediasync.ios.components.Tone
+import io.github.danyk20.mediasync.ios.formatDay
 import io.github.danyk20.mediasync.ios.generated.resources.Res
 import io.github.danyk20.mediasync.ios.generated.resources.ios_cancel
 import io.github.danyk20.mediasync.ios.generated.resources.ios_items
@@ -339,7 +340,7 @@ private fun DateRangeSection(model: SettingsModel) {
 @Composable
 private fun DateRow(label: String, day: LocalDate?, onPick: (LocalDate?) -> Unit) {
     var picking by remember { mutableStateOf(false) }
-    val value = day?.toString() ?: stringResource(Res.string.ios_settings_range_any_day)
+    val value = day?.let { formatDay(it) } ?: stringResource(Res.string.ios_settings_range_any_day)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
             Text(label, style = MaterialTheme.typography.bodyLarge)

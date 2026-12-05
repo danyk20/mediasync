@@ -17,6 +17,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -34,6 +35,10 @@ class SenderModel(private val sender: IosSender, private val scope: CoroutineSco
     private val photoAccess = MutableStateFlow(PhotoAccess.NOT_DETERMINED)
     private val pending = MutableStateFlow<Pending?>(null)
     private val cloudOnly = MutableStateFlow(0)
+    private val queued = MutableStateFlow<QueuedPhotos?>(null)
+
+    /** What the last "Send photos now" queued and left out, for the home screen to say; null when nothing is to say. */
+    val queuedNotice: StateFlow<QueuedPhotos?> = queued.asStateFlow()
 
     private val builder = SenderUiStateBuilder(
         receiverName = sender.peers.observeConsumer().map { it?.name },
@@ -93,9 +98,33 @@ class SenderModel(private val sender: IosSender, private val scope: CoroutineSco
     /** Stops the sync running now, after the current file. */
     fun stop() = sender.producer.cancel()
 
+    /**
+     * Queues the photos the user picked to go first, then starts a sync. A photo the app cannot read is not queued; the
+     * home screen says how many were left out (limited access can hide some).
+     */
+    fun sendPicked(ids: List<String>) {
+        val picked = ids.distinct()
+        if (picked.isEmpty()) return
+        scope.launch(ioDispatcher) {
+            val readable = readableIds(picked)
+            sender.shared.add(readable)
+            queued.value = queuedPhotos(requested = picked.size, readable = readable.size)
+            if (readable.isNotEmpty()) sender.producer.syncNow()
+            refreshPending()
+        }
+    }
+
     /** Forgets the receiving phone: nothing is sent to it until the user pairs again. What was sent stays recorded. */
     suspend fun unpair() = withContext(ioDispatcher) {
         sender.peers.consumer()?.let { sender.peers.forget(it.id) }
+    }
+
+    /** The picked ids the app can read now; one outside a limited access, or gone from the library, is not. */
+    private fun readableIds(ids: List<String>): List<String> = try {
+        val readable = sender.gateway.assetsById(ids.toSet()).map { it.localId }.toSet()
+        ids.filter { it in readable }
+    } catch (_: PhotoAccessDenied) {
+        emptyList()
     }
 
     /** Counts what is pending, or clears the count when the library may not be read. */
@@ -119,4 +148,14 @@ class SenderModel(private val sender: IosSender, private val scope: CoroutineSco
     private companion object {
         const val CHANGE_DEBOUNCE_MILLIS = 2_000L
     }
+}
+
+/** What "Send photos now" did: how many photos were queued, and how many the app could not read so left out. */
+data class QueuedPhotos(val queued: Int, val unreadable: Int)
+
+/** The outcome for [requested] photos of which [readable] could be read: the readable ones are queued. */
+fun queuedPhotos(requested: Int, readable: Int): QueuedPhotos {
+    val total = requested.coerceAtLeast(0)
+    val queued = readable.coerceIn(0, total)
+    return QueuedPhotos(queued = queued, unreadable = total - queued)
 }

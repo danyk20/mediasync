@@ -193,4 +193,14 @@
     <string name="ios_settings_range_choose">Choose</string>
     <string name="ios_settings_range_clear">Clear</string>
     <string name="ios_settings_range_invalid">The first day can't be after the last day. The date wasn't changed.</string>
+
+    <string name="ios_home_send_photos">Send photos now</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d photo queued to go first.</item>
+        <item quantity="other">%1$d photos queued to go first.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d photo couldn't be added: allow access to it in Settings.</item>
+        <item quantity="other">%1$d photos couldn't be added: allow access to them in Settings.</item>
+    </plurals>
 </resources>

@@ -217,4 +217,18 @@
     <string name="ios_settings_range_choose">Выбрать</string>
     <string name="ios_settings_range_clear">Сбросить</string>
     <string name="ios_settings_range_invalid">Первый день не может быть позже последнего. Дата не изменена.</string>
+
+    <string name="ios_home_send_photos">Отправить фото сейчас</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d фото поставлено в очередь и будет отправлено первым.</item>
+        <item quantity="few">%1$d фото поставлены в очередь и будут отправлены первыми.</item>
+        <item quantity="many">%1$d фото поставлены в очередь и будут отправлены первыми.</item>
+        <item quantity="other">%1$d фото поставлены в очередь и будут отправлены первыми.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d фото не удалось добавить: разрешите доступ к нему в Настройках.</item>
+        <item quantity="few">%1$d фото не удалось добавить: разрешите доступ к ним в Настройках.</item>
+        <item quantity="many">%1$d фото не удалось добавить: разрешите доступ к ним в Настройках.</item>
+        <item quantity="other">%1$d фото не удалось добавить: разрешите доступ к ним в Настройках.</item>
+    </plurals>
 </resources>

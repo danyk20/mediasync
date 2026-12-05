@@ -193,4 +193,14 @@
     <string name="ios_settings_range_choose">Auswählen</string>
     <string name="ios_settings_range_clear">Entfernen</string>
     <string name="ios_settings_range_invalid">Der erste Tag darf nicht nach dem letzten liegen. Das Datum wurde nicht geändert.</string>
+
+    <string name="ios_home_send_photos">Fotos jetzt senden</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d Foto steht ganz vorn in der Warteschlange.</item>
+        <item quantity="other">%1$d Fotos stehen ganz vorn in der Warteschlange.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d Foto konnte nicht hinzugefügt werden: Erlauben Sie den Zugriff darauf in den Einstellungen.</item>
+        <item quantity="other">%1$d Fotos konnten nicht hinzugefügt werden: Erlauben Sie den Zugriff auf sie in den Einstellungen.</item>
+    </plurals>
 </resources>

@@ -22,4 +22,6 @@ object IosAppActions : AppActions {
         val controller = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
         PHPhotoLibrary.sharedPhotoLibrary().presentLimitedLibraryPickerFromViewController(controller)
     }
+
+    override fun sendPhotosNow(onPicked: (List<String>) -> Unit) = IosPhotoPicker.pick(onPicked)
 }

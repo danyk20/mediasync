@@ -205,4 +205,16 @@
     <string name="ios_settings_range_choose">Scegli</string>
     <string name="ios_settings_range_clear">Cancella</string>
     <string name="ios_settings_range_invalid">Il primo giorno non può essere dopo l'ultimo. La data non è stata cambiata.</string>
+
+    <string name="ios_home_send_photos">Invia foto ora</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d foto in coda, verrà inviata per prima.</item>
+        <item quantity="many">%1$d foto in coda, verranno inviate per prime.</item>
+        <item quantity="other">%1$d foto in coda, verranno inviate per prime.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d foto non è stata aggiunta: consenti l'accesso a essa nelle Impostazioni.</item>
+        <item quantity="many">%1$d foto non sono state aggiunte: consenti l'accesso a esse nelle Impostazioni.</item>
+        <item quantity="other">%1$d foto non sono state aggiunte: consenti l'accesso a esse nelle Impostazioni.</item>
+    </plurals>
 </resources>

@@ -205,4 +205,16 @@
     <string name="ios_settings_range_choose">Choisir</string>
     <string name="ios_settings_range_clear">Effacer</string>
     <string name="ios_settings_range_invalid">Le premier jour ne peut pas être après le dernier. La date n'a pas été modifiée.</string>
+
+    <string name="ios_home_send_photos">Envoyer des photos maintenant</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d photo mise en file, envoyée en premier.</item>
+        <item quantity="many">%1$d photos mises en file, envoyées en premier.</item>
+        <item quantity="other">%1$d photos mises en file, envoyées en premier.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d photo n'a pas pu être ajoutée : autorisez l'accès à cette photo dans Réglages.</item>
+        <item quantity="many">%1$d photos n'ont pas pu être ajoutées : autorisez l'accès à ces photos dans Réglages.</item>
+        <item quantity="other">%1$d photos n'ont pas pu être ajoutées : autorisez l'accès à ces photos dans Réglages.</item>
+    </plurals>
 </resources>

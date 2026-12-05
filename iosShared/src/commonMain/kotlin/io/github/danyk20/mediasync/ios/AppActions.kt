@@ -11,4 +11,7 @@ interface AppActions {
 
     /** Opens the system's picker to choose which photos MediaSync may see, when access is limited. */
     fun choosePhotos()
+
+    /** Opens the Photos picker to choose photos and videos to send now; [onPicked] gets their local ids. */
+    fun sendPhotosNow(onPicked: (List<String>) -> Unit)
 }

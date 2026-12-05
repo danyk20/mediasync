@@ -217,4 +217,18 @@
     <string name="ios_settings_range_choose">Vybrat</string>
     <string name="ios_settings_range_clear">Vymazat</string>
     <string name="ios_settings_range_invalid">První den nemůže být po posledním. Datum se nezměnilo.</string>
+
+    <string name="ios_home_send_photos">Poslat fotky hned</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d fotka zařazena jako první.</item>
+        <item quantity="few">%1$d fotky zařazeny jako první.</item>
+        <item quantity="many">%1$d fotek zařazeno jako první.</item>
+        <item quantity="other">%1$d fotek zařazeno jako první.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d fotku nešlo přidat: povolte k ní přístup v Nastavení.</item>
+        <item quantity="few">%1$d fotky nešly přidat: povolte k nim přístup v Nastavení.</item>
+        <item quantity="many">%1$d fotek nešlo přidat: povolte k nim přístup v Nastavení.</item>
+        <item quantity="other">%1$d fotek nešlo přidat: povolte k nim přístup v Nastavení.</item>
+    </plurals>
 </resources>
