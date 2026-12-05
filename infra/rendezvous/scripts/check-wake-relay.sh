@@ -21,7 +21,7 @@ trap 'rm -f "$answer"' EXIT
 for attempt in 1 2 3 4 5 6; do
     status=$(curl -sS -m 20 -o "$answer" -w '%{http_code}' -X POST "$relay/v1/relay/wake" \
         -H 'content-type: application/json' \
-        -d '{"token":"mediasync-check-not-a-real-token","data":{"type":"wake-check"},"collapseKey":"mediasync-check"}' \
+        -d '{"token":"mediasync-check-not-a-real-token","data":{"type":"wake-check","v":"1","pair":"0000000000000000000000000000000000000000000000000000000000000000"},"collapseKey":"check-00000000000000000000000000000000"}' \
         || echo 000)
     if [ "$status" = 410 ]; then
         echo "The wake relay at $relay reaches FCM."

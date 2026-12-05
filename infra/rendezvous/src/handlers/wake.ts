@@ -144,15 +144,50 @@ async function delivered(
 }
 
 const MAX_TOKEN_LENGTH = 4096;
-const MAX_DATA_ENTRIES = 8;
-const MAX_DATA_LENGTH = 3072;
+const TOKEN_PATTERN = /^[A-Za-z0-9_:.-]+$/;
 const MAX_COLLAPSE_KEY_LENGTH = 100;
+const COLLAPSE_KEY_PATTERN = /^(wake|check)-[0-9a-f]{32}$/;
+const PAIR_PATTERN = /^[0-9a-f]{64}$/;
+const RELAY_DATA_KEYS = new Set(["type", "v", "pair", "payload"]);
+
+/**
+ * Checks a household Worker's wake-up data and returns a new object holding only the fields this app sends (see
+ * `wake()` and `wakeCheck()`). Anything else is refused: a future household version that adds a field must have the
+ * relay updated first. `payload` is only for `wake`, never `wake-check`.
+ */
+export function parseRelayData(data: unknown): Record<string, string> {
+    const refused = badRequest('"data" must be a MediaSync wake-up');
+    if (typeof data !== "object" || data === null || Array.isArray(data)) throw refused;
+    if (Object.getPrototypeOf(data) !== Object.prototype) throw refused;
+    const fields = data as Record<string, unknown>;
+    if (Object.keys(fields).some((key) => !RELAY_DATA_KEYS.has(key))) throw refused;
+
+    const { type, v, pair, payload } = fields;
+    if (type !== "wake" && type !== "wake-check") throw refused;
+    if (v !== "1") throw refused;
+    if (typeof pair !== "string" || !PAIR_PATTERN.test(pair)) throw refused;
+    const checked: Record<string, string> = { type, v, pair };
+    if (payload !== undefined) {
+        if (type !== "wake" || typeof payload !== "string") throw refused;
+        if (payload.length > MAX_PAYLOAD_LENGTH || !PAYLOAD_PATTERN.test(payload)) throw refused;
+        checked.payload = payload;
+    }
+    return checked;
+}
 
 /**
  * `POST /v1/relay/wake`, on the developer's wake relay only (`WAKE_RELAY_ENABLED`): sends a household Worker's
  * wake-up through FCM with the app's service account (PLAN §10.4). Body: `{"token", "data", "collapseKey"}`. There's
- * no device to authenticate: the caller is another Worker. The FCM token is the capability, and each is limited to a
- * few wake-ups a minute. Nothing is stored or logged.
+ * no device to authenticate: the caller is another Worker, and its code ships in the public app, so it can't hold a
+ * secret. The FCM token is the capability, and each is limited to a few wake-ups a minute. Nothing is stored or logged.
+ *
+ * Only the wake-up shapes this app sends are accepted (`parseRelayData`); everything is validated before the limiter
+ * and before FCM is called. A refused `data` is 400 `bad_request`.
+ *
+ * An unregistered token answers 410 `push_token_unregistered`, on purpose: deployed household Workers depend on it to
+ * forget dead tokens (`delivered()`), and the nightly check (`scripts/check-wake-relay.sh`) expects it. It is not a
+ * useful oracle: a caller must already hold the token (FIDs are about 132 bits, registration tokens 150+ characters),
+ * and the per-token and per-address limits stay in place. Do not change this status without changing those Workers.
  */
 export async function relayedWake(env: Env, body: Uint8Array): Promise<Response> {
     if (env.WAKE_RELAY_ENABLED !== "true") throw new ApiError(404, "not_found", "No such endpoint");
@@ -160,22 +195,22 @@ export async function relayedWake(env: Env, body: Uint8Array): Promise<Response>
     const fields = parseJsonObject(body);
     const token = optionalString(fields, "token", MAX_TOKEN_LENGTH);
     const collapseKey = optionalString(fields, "collapseKey", MAX_COLLAPSE_KEY_LENGTH);
-    const data = fields.data;
     if (!token || !collapseKey) throw badRequest('"token" and "collapseKey" are required');
-    if (typeof data !== "object" || data === null || Array.isArray(data)) throw badRequest('"data" must be an object');
-    const entries = Object.entries(data as Record<string, unknown>);
-    const strings = entries.every(([, value]) => typeof value === "string");
-    if (!strings || entries.length > MAX_DATA_ENTRIES || JSON.stringify(data).length > MAX_DATA_LENGTH) {
-        throw badRequest('"data" must be a few short strings');
+    if (!TOKEN_PATTERN.test(token)) throw badRequest('"token" isn\'t an FCM token');
+    const data = parseRelayData(fields.data);
+    // The collapse key says what it is, as wake() and wakeCheck() build it: "wake-" for a wake-up, "check-" for a check.
+    const prefix = data.type === "wake" ? "wake-" : "check-";
+    if (!COLLAPSE_KEY_PATTERN.test(collapseKey) || !collapseKey.startsWith(prefix)) {
+        throw badRequest('"collapseKey" doesn\'t match the wake-up');
     }
     // Per phone: one rate-limit key per token, hashed so the limiter never holds the token itself.
     const key = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
     const hex = Array.from(key.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
-    await enforceLimit(env.TURN_LIMITER, `wake:${hex}`);
+    await enforceLimit(env.WAKE_LIMITER, `wake:${hex}`);
 
     let outcome: WakeOutcome;
     try {
-        outcome = await sendWake({ account, token, data: data as Record<string, string>, collapseKey });
+        outcome = await sendWake({ account, token, data, collapseKey });
     } catch (error) {
         if (!(error instanceof FcmConfigError)) throw error;
         console.warn(error.message);
