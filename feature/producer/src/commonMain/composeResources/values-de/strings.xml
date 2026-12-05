@@ -32,6 +32,7 @@
     <string name="producer_failure_unreachable">%1$s wurde nicht gefunden. Prüfe, ob beide Geräte im selben Netzwerk sind und MediaSync darauf geöffnet ist.</string>
     <string name="producer_failure_unreachable_internet">%1$s war über WLAN oder Internet nicht erreichbar. Öffne MediaSync darauf oder warte auf dessen geplante Synchronisierung.</string>
     <string name="producer_failure_connection_lost">Die Verbindung zu %1$s ist abgebrochen. Nichts geht verloren: Die nächste Synchronisierung macht dort weiter, wo diese aufgehört hat.</string>
+    <string name="producer_failure_no_media_access">Kein Zugriff auf Fotos. Erlaube MediaSync in den Einstellungen, sie zu lesen, und synchronisiere dann erneut.</string>
     <string name="producer_failure_not_allowed">%1$s erkennt dieses Telefon nicht mehr: Es wurde dort entfernt. Entkopple es hier und koppele beide dann erneut.</string>
     <string name="producer_receiving_phone_title">Empfangendes Gerät</string>
     <string name="producer_unpair">Entkoppeln</string>
@@ -102,6 +103,7 @@
     <string name="producer_turbo_title">Turbo-Übertragung</string>
     <string name="producer_turbo_suggestion_title">%1$s warten: Probiere die Turbo-Übertragung</string>
     <string name="producer_turbo_body">Sendet direkt an %1$s über eine direkte WLAN-Verbindung, ohne Router. Schneller bei großen Rückständen. Halte die beiden Geräte nah beieinander.</string>
+    <string name="producer_turbo_computer_wifi">Dieser Computer trennt sich während Turbo vom WLAN. Ethernet ist nicht betroffen.</string>
     <string name="producer_turbo_start">Turbo starten</string>
     <string name="producer_turbo_battery_low">Der Akku ist schwach: Schließe dieses Telefon an, da Turbo mehr Strom verbraucht.</string>
     <string name="producer_turbo_location_off">Schalte zuerst den Standort ein: Vor Android 13 brauchen direkte WLAN-Verbindungen ihn. MediaSync verwendet deinen Standort nicht.</string>
@@ -161,6 +163,7 @@
     <string name="producer_sources_until">%1$s, bis %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>
     <string name="producer_folders_empty">Auf diesem Telefon gibt es noch keine Fotos oder Videos.</string>
+    <string name="producer_folders_empty_computer">Noch keine Ordner hinzugefügt. Füge einen Ordner mit deinen Fotos und Videos hinzu.</string>
     <plurals name="producer_folders_items">
         <item quantity="one">%1$s Element</item>
         <item quantity="other">%1$s Elemente</item>
@@ -178,6 +181,7 @@
     <string name="producer_waiting_to_sync">Zu synchronisieren · %1$d</string>
     <string name="producer_waiting_left_out">Ausgelassen · %1$d</string>
     <string name="producer_waiting_to_sync_hint">Diese sendet die nächste Synchronisierung. Halte die gedrückt, die nicht synchronisiert werden sollen.</string>
+    <string name="producer_waiting_to_sync_hint_computer">Die nächste Synchronisierung sendet diese. Klicke und halte die, die nicht synchronisiert werden sollen.</string>
     <string name="producer_waiting_left_out_hint">Diese willst du nicht synchronisieren: Sie bleiben nur auf diesem Telefon. Halte die gedrückt, die doch synchronisiert werden sollen.</string>
     <string name="producer_waiting_to_sync_empty">Nichts Neues zu synchronisieren.</string>
     <string name="producer_waiting_left_out_empty">Nichts ausgelassen. Fotos und Videos, die du nicht synchronisieren willst, erscheinen hier.</string>
@@ -213,6 +217,33 @@
     <string name="producer_plane_sending">%1$s wird gesendet</string>
     <string name="producer_plane_test_file">Die Testdatei wird gesendet</string>
     <string name="producer_status_sending_test_file">Zuerst die Testdatei · %1$s von %2$s</string>
+    <string name="producer_folders_intro_computer">Wähle die Ordner zum Senden. Alles in einem Ordner und darunter wird einmal gesendet.</string>
+    <string name="producer_folders_add">Ordner hinzufügen…</string>
+    <string name="producer_home_title_computer">Dieser Computer sendet</string>
+    <string name="producer_status_not_paired_body_computer">Öffne auf dem empfangenden Gerät MediaSync, wähle Sendendes Gerät hinzufügen und dann Link kopieren. Wähle hier Mit empfangendem Gerät koppeln und füge den Link ein.</string>
+    <string name="producer_pair_computer">Mit empfangendem Gerät koppeln</string>
+    <string name="producer_status_connecting_body_computer">Beide Geräte müssen im selben Netzwerk sein, mit geöffnetem MediaSync.</string>
+    <string name="producer_failure_unreachable_computer">%1$s wurde nicht gefunden. Prüfe, ob beide Geräte im selben Netzwerk sind und MediaSync darauf geöffnet ist.</string>
+    <string name="producer_failure_not_allowed_computer">%1$s erkennt diesen Computer nicht mehr: Er wurde dort entfernt. Entkopple ihn hier und koppele beide dann erneut.</string>
+    <string name="producer_failure_incompatible_computer">%1$s nutzt eine andere MediaSync-Version. Aktualisiere die App auf beiden Geräten.</string>
+    <string name="producer_receiving_phone_title_computer">Empfangendes Gerät</string>
+    <string name="producer_unpair_body_computer">Dieser Computer sendet nicht mehr an %1$s. Du kannst ihn dann mit einem anderen empfangenden Gerät oder wieder mit diesem koppeln. Bereits gesendete Fotos und Videos bleiben auf %1$s.</string>
+    <string name="producer_missed_no_wifi_computer">Dieser Computer war nicht im Netzwerk. Er versucht es bald erneut.</string>
+    <string name="producer_missed_unreachable_computer">%1$s konnte im Netzwerk nicht gefunden werden. Dieser Computer versucht es bald erneut.</string>
+    <string name="producer_missed_connection_lost_computer">Die Verbindung zu %1$s ist abgebrochen. Dieser Computer versucht es bald erneut und macht dort weiter, wo er aufgehört hat.</string>
+    <string name="producer_missed_unknown_computer">Synchronisierungen laufen, während dieser Computer eingeschaltet und angesteckt ist. War er zu dieser Zeit im Ruhezustand oder ausgeschaltet, synchronisiert MediaSync, sobald er wieder wach ist.</string>
+    <string name="producer_next_sync_computer">Nächste Synchronisierung %1$s, während angesteckt.</string>
+    <string name="producer_sync_while_charging_computer">Synchronisiert, sobald dieser Computer angesteckt ist und neue Fotos hat.</string>
+    <string name="producer_sync_manual_computer">Synchronisiert nur, wenn du auf Jetzt synchronisieren tippst.</string>
+    <string name="producer_details_intro_computer">Fotos und Videos enthalten Details: wo sie aufgenommen wurden, mit welcher Kamera, Bildunterschriften. Wähle, was dieser Computer an %1$s sendet.</string>
+    <string name="producer_details_intro_unpaired_computer">Fotos und Videos enthalten Details: wo sie aufgenommen wurden, mit welcher Kamera, Bildunterschriften. Wähle, was dieser Computer sendet.</string>
+    <string name="producer_details_keep_all_description_computer">Fotos und Videos kommen genau so an, wie sie auf diesem Computer sind.</string>
+    <string name="producer_details_remove_all_description_computer">Ort, Kamera, Bildunterschriften, Album und Favorit werden entfernt. Datum, Ausrichtung und Farben bleiben.</string>
+    <string name="producer_order_videos_first_description_computer">Erst alle Videos, dann alle Fotos. Ist das empfangende Gerät fast voll, passen weniger Elemente hinein.</string>
+    <string name="producer_order_note_computer">Das empfangende Gerät sortiert ohnehin alles nach Datum.</string>
+    <string name="producer_range_backup_note_computer">Was außerhalb dieser Tage liegt, wird nicht über MediaSync gesichert. Was bereits gesendet wurde, bleibt auf dem empfangenden Gerät.</string>
+    <string name="producer_waiting_left_out_hint_computer">Du hast entschieden, diese nicht zu synchronisieren: Sie bleiben nur auf diesem Computer. Klicke und halte die, die doch synchronisiert werden sollen.</string>
+    <string name="producer_waiting_no_viewer_computer">Kein Programm auf diesem Computer kann sie öffnen.</string>
 
     <!-- Dropping photos and videos on the window (MediaDropTarget). -->
     <string name="drop_hint_title">Zieh Fotos und Videos hierher, um sie jetzt zu senden</string>

@@ -12,4 +12,13 @@
     <string name="onboarding_how_pair">Associez une fois chaque appareil émetteur, en scannant un code ou en collant un lien.</string>
     <string name="onboarding_how_sync">Les nouvelles photos et vidéos sont envoyées chaque nuit pendant que les appareils chargent ou sont branchés, ou tout de suite avec Synchroniser maintenant. Elles passent directement d'un appareil à l'autre, chiffrées, sans compte.</string>
     <string name="onboarding_change_later">Pour changer le rôle de ce téléphone plus tard, choisissez Réinitialiser MediaSync dans le menu ⋮.</string>
+    <string name="onboarding_computer_question">Comment allez-vous utiliser cet ordinateur ?</string>
+    <string name="onboarding_computer_producer_title">Cet ordinateur envoie</string>
+    <string name="onboarding_computer_producer_description">Envoie les photos et vidéos des dossiers que vous choisissez vers votre appareil récepteur.</string>
+    <string name="onboarding_computer_consumer_title">Cet ordinateur reçoit</string>
+    <string name="onboarding_computer_consumer_description">Rassemble les photos et vidéos de vos téléphones et autres ordinateurs, et les copie dans un dossier de votre choix.</string>
+    <string name="onboarding_computer_how_receive">Choisissez un appareil pour recevoir. Un ordinateur ou un téléphone qui reste allumé et à la maison convient le mieux.</string>
+    <string name="onboarding_computer_how_pair">Associez une fois chaque appareil émetteur, en scannant son code ou en collant son lien.</string>
+    <string name="onboarding_computer_how_sync">Les nouvelles photos et vidéos sont envoyées selon un calendrier, ou tout de suite avec Synchroniser maintenant. Elles passent directement d'un appareil à l'autre, chiffrées, sans compte.</string>
+    <string name="onboarding_computer_change_later">Pour changer le rôle de cet ordinateur plus tard, choisissez Réinitialiser MediaSync dans le menu ⋮ : MediaSync se ferme et redemande à l'ouverture.</string>
 </resources>

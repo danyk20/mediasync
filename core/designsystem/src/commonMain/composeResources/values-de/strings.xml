@@ -23,6 +23,7 @@
     <string name="reset_mediasync">MediaSync zurücksetzen</string>
     <string name="reset_title">MediaSync zurücksetzen?</string>
     <string name="reset_body">Dieses Telefon vergisst seine Rolle, seine gekoppelten Geräte, seine Einstellungen und seinen Verlauf, und MediaSync beginnt neu, als wäre es gerade installiert worden. Fotos und Videos bleiben, wo sie sind. Ein Cloudflare-Worker, den du eingerichtet hast, bleibt in deinem Cloudflare-Konto.</string>
+    <string name="reset_body_computer">Dieser Computer vergisst seine Rolle, seine gekoppelten Geräte, seine Einstellungen und seinen Verlauf. MediaSync schließt sich dann und fragt beim nächsten Öffnen erneut. Bereits empfangene Fotos und Videos bleiben, wo sie sind: im Eingangsordner und in deinem Sicherungsordner.</string>
     <string name="reset_confirm">Zurücksetzen</string>
     <string name="reset_cancel">Abbrechen</string>
     <string name="setup_notifications_title">Sehen, wie Synchronisierungen laufen</string>

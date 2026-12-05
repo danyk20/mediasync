@@ -10,6 +10,7 @@
     <string name="pairing_share_link">Condividi link di abbinamento</string>
     <string name="pairing_share_chooser">Invia il link di abbinamento al dispositivo che invierà le foto</string>
     <string name="pairing_no_network_title">Collegati al Wi-Fi</string>
+    <string name="pairing_no_network_title_computer">Collegati a una rete</string>
     <string name="pairing_no_network_body">Questo telefono deve essere sul Wi-Fi per mostrare un codice di abbinamento.</string>
     <string name="pairing_approve_title">Consentire %1$s?</string>
     <string name="pairing_approve_body">Potrà inviare le sue foto e i suoi video a questo telefono.</string>
@@ -35,4 +36,15 @@
     <string name="pairing_problem_unreachable">Impossibile raggiungere il dispositivo che riceve. Controlla che entrambi i dispositivi siano sulla stessa rete.</string>
     <string name="pairing_problem_connection_lost">La connessione si è interrotta. Riprova.</string>
     <string name="pairing_problem_incompatible">I dispositivi usano versioni diverse di MediaSync. Aggiorna l'app su entrambi.</string>
+    <string name="pairing_consumer_instructions_computer">Sul dispositivo che invierà le foto, apri MediaSync e scansiona questo codice. Un computer senza fotocamera: copia il link qui sotto e incollalo lì.</string>
+    <string name="pairing_copy_link">Copia link</string>
+    <string name="pairing_link_copied">Link copiato</string>
+    <string name="pairing_no_network_body_computer">Questo computer deve essere collegato a una rete per mostrare un codice di abbinamento.</string>
+    <string name="pairing_approve_body_computer">Potrà inviare le sue foto e i suoi video a questo computer.</string>
+    <string name="pairing_producer_instructions_computer">Sul dispositivo che riceve, apri MediaSync, scegli Aggiungi dispositivo di invio, poi Copia link (su un telefono: Condividi link di abbinamento e invialo a questo computer). Poi incolla qui il link.</string>
+    <string name="pairing_paste_link_computer">Incolla il link del dispositivo che riceve</string>
+    <string name="pairing_not_a_link_computer">Gli appunti non contengono un link di abbinamento MediaSync. Copialo prima sul dispositivo che riceve.</string>
+    <string name="pairing_confirm_body_computer">Continua solo se %1$s è il tuo dispositivo che riceve: questo computer invierà a lui le sue foto e i suoi video.</string>
+    <string name="pairing_problem_declined_computer">Il dispositivo che riceve non ha consentito l'accesso a questo computer.</string>
+    <string name="pairing_problem_expired_computer">Questo link è scaduto o è già stato usato. Copiane uno nuovo sul dispositivo che riceve.</string>
 </resources>

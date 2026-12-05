@@ -29,6 +29,7 @@
     <string name="reset_mediasync">Obnovit MediaSync</string>
     <string name="reset_title">Obnovit MediaSync?</string>
     <string name="reset_body">Tenhle telefon zapomene svou roli, spárovaná zařízení, nastavení a historii a MediaSync začne znovu, jako by byl právě nainstalovaný. Fotky a videa zůstanou, kde jsou. Worker v Cloudflare, který jste nastavili, zůstane ve vašem účtu Cloudflare.</string>
+    <string name="reset_body_computer">Tento počítač zapomene svou roli, spárovaná zařízení, nastavení a historii. MediaSync se pak zavře a při otevření se znovu zeptá. Fotky a videa, která už přijal, zůstanou, kde jsou: ve složce přijatých a ve vaší záložní složce.</string>
     <string name="reset_confirm">Obnovit</string>
     <string name="reset_cancel">Zrušit</string>
 

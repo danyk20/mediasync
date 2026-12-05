@@ -45,6 +45,8 @@
     <string name="consumer_backup_row_off">Выключено: полученные фото остаются только на этом телефоне</string>
     <string name="consumer_backup_row_on">Резервное копирование через %1$s · сегодня передано: %2$s</string>
     <string name="consumer_backup_row_open">Открыть</string>
+    <string name="consumer_backup_row_folder">Копируется в %1$s · сегодня %2$s</string>
+    <string name="consumer_backup_row_folder_unreachable">Нет доступа к %1$s: копирование ждёт, пока он снова станет доступен</string>
     <string name="consumer_names_row_title">Простые имена файлов</string>
     <string name="consumer_names_row_on">Включено: в имени сохраняется только последняя точка, поэтому Google Фото показывает файл. VID_1234.LS.mp4 сохраняется как VID_1234_LS.mp4</string>
     <string name="consumer_names_row_off">Выключено: имена остаются как есть. Google Фото может не показывать такие файлы, как VID_1234.LS.mp4</string>
@@ -94,6 +96,7 @@
     <string name="consumer_cloudflare_token_shown">Развёрнуто</string>
     <string name="consumer_cloudflare_token_hidden">Свёрнуто</string>
     <string name="consumer_cloudflare_progress_sign_in">Вход в Cloudflare…</string>
+    <string name="consumer_cloudflare_cancel_sign_in">Отменить вход</string>
     <string name="consumer_cloudflare_sign_in_cancelled">Вход отменён, поэтому ничего не настроено. Войдите снова, когда будете готовы.</string>
     <string name="consumer_cloudflare_sign_in_mismatch">Этот вход начат не MediaSync, поэтому он проигнорирован. Войдите снова.</string>
     <string name="consumer_cloudflare_sign_in_refused">Cloudflare не завершил вход: %1$s. Войдите снова или используйте API-токен.</string>
@@ -133,6 +136,10 @@
     <string name="consumer_schedule_time_cancel">Отмена</string>
     <string name="consumer_schedule_window_hint">Пока телефон заряжается, он готовится к приёму за 5 минут до каждого времени и остаётся готовым, пока ваши отправляющие устройства не закончат.</string>
     <string name="consumer_schedule_open_hint">Пока MediaSync открыт, ваши отправляющие устройства могут синхронизироваться с этим телефоном в любое время.</string>
+    <string name="consumer_schedule_intro_computer">Ваши отправляющие устройства синхронизируются с этим компьютером в эти часы, пока заряжаются или подключены к питанию. Устройство, которое в это время не заряжается, синхронизируется, как только его подключат.</string>
+    <string name="consumer_schedule_while_charging_description_computer">Отправляющие устройства синхронизируются, как только заряжаются или подключены к питанию и имеют новые фото. Этот компьютер принимает данные, пока работает MediaSync.</string>
+    <string name="consumer_schedule_window_hint_computer">Этот компьютер принимает данные, пока работает MediaSync, поэтому он готов в каждое из этих времён.</string>
+    <string name="consumer_schedule_open_hint_computer">Пока MediaSync открыт, ваши отправляющие устройства могут синхронизироваться с этим компьютером в любое время.</string>
 
     <string name="consumer_turbo_title">Отправляющее устройство запросило передачу Turbo</string>
     <string name="consumer_turbo_body">Разрешите MediaSync подключаться к устройствам поблизости, чтобы два устройства могли соединиться напрямую. Затем снова запустите Turbo на отправляющем устройстве. MediaSync не использует ваше местоположение.</string>
@@ -154,4 +161,22 @@
     <string name="consumer_cloudflare_wake_ups_failing">Но отправляющие устройства не могут разбудить этот телефон, поэтому через интернет они достучатся до него, только пока здесь открыт MediaSync. Причина: %1$s</string>
     <string name="consumer_wake_ups_failing_title">Отправляющие устройства не могут разбудить этот телефон</string>
     <string name="consumer_wake_ups_failing_body">Через интернет они достучатся до него, только пока здесь открыт MediaSync. Помочь может повторная настройка синхронизации через интернет. Причина: %1$s</string>
+    <string name="consumer_home_title_computer">Этот компьютер принимает</string>
+    <string name="consumer_status_ready_body_computer">Пока нет отправляющих устройств. Добавьте одно, чтобы начать.</string>
+    <string name="consumer_status_waiting_body_computer">Ваши отправляющие устройства синхронизируются с этим компьютером по расписанию ниже. Пока MediaSync работает, они могут синхронизироваться и в любое время.</string>
+    <string name="consumer_status_offline_body_computer">Подключите этот компьютер к сети, чтобы получать фото.</string>
+    <string name="consumer_add_producer_computer">Добавить отправляющее устройство</string>
+    <string name="consumer_producers_heading_computer">Отправляющие устройства</string>
+    <string name="consumer_producer_remove_body_computer">Устройство перестанет синхронизироваться с этим компьютером. Уже отправленные фото и видео останутся здесь. Чтобы синхронизировать снова, сопрягите его заново.</string>
+    <string name="consumer_storage_full_body_computer">Освободите место на этом компьютере, чтобы продолжить приём. MediaSync оставляет 2 ГБ свободными для других ваших программ.</string>
+    <plurals name="consumer_received_count_computer">
+        <item quantity="one">Получено %1$d фото или видео. Оно хранится во входящих MediaSync и копируется в папку резервного копирования, если вы её выбрали.</item>
+        <item quantity="few">Получено %1$d фото или видео. Они хранятся во входящих MediaSync и копируются в папку резервного копирования, если вы её выбрали.</item>
+        <item quantity="many">Получено %1$d фото и видео. Они хранятся во входящих MediaSync и копируются в папку резервного копирования, если вы её выбрали.</item>
+        <item quantity="other">Получено %1$d фото и видео. Они хранятся во входящих MediaSync и копируются в папку резервного копирования, если вы её выбрали.</item>
+    </plurals>
+    <string name="consumer_backup_row_title_computer">Папка резервного копирования</string>
+    <string name="consumer_backup_row_off_computer">Не выбрана: полученные фото хранятся во входящих MediaSync</string>
+    <string name="consumer_backup_row_choose">Выбрать</string>
+    <string name="consumer_schedule_manual_description_computer">Ничего не запускается по расписанию. Устройства синхронизируются по вашему запросу, пока MediaSync работает на этом компьютере.</string>
 </resources>

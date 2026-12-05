@@ -27,6 +27,7 @@
     <string name="reset_mediasync">Restablecer MediaSync</string>
     <string name="reset_title">¿Restablecer MediaSync?</string>
     <string name="reset_body">Este teléfono olvida su función, sus dispositivos emparejados, sus ajustes y su historial, y MediaSync empieza de cero como si acabara de instalarse. Las fotos y los vídeos se quedan donde están. Un Worker de Cloudflare que hayas configurado sigue en tu cuenta de Cloudflare.</string>
+    <string name="reset_body_computer">Este ordenador olvida su función, sus dispositivos emparejados, sus ajustes y su historial. MediaSync se cierra y vuelve a preguntar al abrirlo. Las fotos y los vídeos ya recibidos se quedan donde están, en la bandeja de entrada y en tu carpeta de copia de seguridad.</string>
     <string name="reset_confirm">Restablecer</string>
     <string name="reset_cancel">Cancelar</string>
 

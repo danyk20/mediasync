@@ -11,6 +11,7 @@
     <string name="pairing_share_link">Надіслати посилання для спарювання</string>
     <string name="pairing_share_chooser">Надіслати посилання для спарювання на пристрій, який надсилатиме фото</string>
     <string name="pairing_no_network_title">Підключіться до Wi-Fi</string>
+    <string name="pairing_no_network_title_computer">Підключіться до мережі</string>
     <string name="pairing_no_network_body">Щоб показати код спарювання, цей телефон має бути підключений до Wi-Fi.</string>
     <string name="pairing_approve_title">Дозволити %1$s?</string>
     <string name="pairing_approve_body">Він зможе надсилати на цей телефон свої фото й відео.</string>
@@ -37,4 +38,15 @@
     <string name="pairing_problem_unreachable">Не вдалося зв’язатися з пристроєм-приймачем. Перевірте, чи обидва пристрої в одній мережі.</string>
     <string name="pairing_problem_connection_lost">З’єднання розірвано. Спробуйте ще раз.</string>
     <string name="pairing_problem_incompatible">На пристроях різні версії MediaSync. Оновіть застосунок на обох.</string>
+    <string name="pairing_consumer_instructions_computer">На пристрої, який надсилатиме фото, відкрийте MediaSync і відскануйте цей код. Комп’ютер без камери: скопіюйте посилання нижче та вставте його там.</string>
+    <string name="pairing_copy_link">Копіювати посилання</string>
+    <string name="pairing_link_copied">Посилання скопійовано</string>
+    <string name="pairing_no_network_body_computer">Щоб показати код спарювання, цей комп’ютер має бути підключений до мережі.</string>
+    <string name="pairing_approve_body_computer">Він зможе надсилати свої фото й відео на цей комп’ютер.</string>
+    <string name="pairing_producer_instructions_computer">На пристрої-приймачі відкрийте MediaSync, виберіть «Додати пристрій-відправник», потім «Копіювати посилання» (на телефоні: «Надіслати посилання для спарювання» на цей комп’ютер). Потім вставте посилання сюди.</string>
+    <string name="pairing_paste_link_computer">Вставити посилання приймача</string>
+    <string name="pairing_not_a_link_computer">У буфері обміну немає посилання MediaSync для спарювання. Спершу скопіюйте його на пристрої-приймачі.</string>
+    <string name="pairing_confirm_body_computer">Продовжуйте, лише якщо %1$s — це ваш власний пристрій-приймач: цей комп’ютер надсилатиме на нього свої фото й відео.</string>
+    <string name="pairing_problem_declined_computer">Пристрій-приймач не дозволив цьому комп’ютеру підключення.</string>
+    <string name="pairing_problem_expired_computer">Це посилання застаріло або вже використане. Скопіюйте нове на пристрої-приймачі.</string>
 </resources>

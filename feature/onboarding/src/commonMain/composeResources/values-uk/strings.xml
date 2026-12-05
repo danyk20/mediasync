@@ -12,4 +12,13 @@
     <string name="onboarding_how_pair">Один раз спаріть кожен пристрій-відправник із ним, відсканувавши код або вставивши посилання.</string>
     <string name="onboarding_how_sync">Нові фото й відео передаються щоночі, поки пристрої заряджаються або підключені, або одразу, коли натиснути «Синхронізувати зараз». Вони йдуть напряму з пристрою на пристрій, у зашифрованому вигляді, без облікового запису.</string>
     <string name="onboarding_change_later">Щоб згодом змінити роль цього телефона, виберіть «Скинути MediaSync» у меню ⋮.</string>
+    <string name="onboarding_computer_question">Як ви використовуватимете цей комп’ютер?</string>
+    <string name="onboarding_computer_producer_title">Цей комп’ютер надсилає</string>
+    <string name="onboarding_computer_producer_description">Надсилає фото й відео з обраних вами папок на ваш пристрій-приймач.</string>
+    <string name="onboarding_computer_consumer_title">Цей комп’ютер отримує</string>
+    <string name="onboarding_computer_consumer_description">Збирає фото й відео з ваших телефонів та інших комп’ютерів і копіює їх у обрану вами папку.</string>
+    <string name="onboarding_computer_how_receive">Виберіть один пристрій для отримання. Найкраще підходить комп’ютер або телефон, що весь час увімкнено і є вдома.</string>
+    <string name="onboarding_computer_how_pair">Спаріть із ним кожен пристрій-відправник один раз: відскануйте його код або вставте його посилання.</string>
+    <string name="onboarding_computer_how_sync">Нові фото й відео передаються за розкладом або одразу через «Синхронізувати зараз». Вони йдуть напряму від пристрою до пристрою, зашифровано, без облікового запису.</string>
+    <string name="onboarding_computer_change_later">Змінити роль цього комп’ютера можна пізніше: виберіть «Скинути MediaSync» у меню ⋮. MediaSync закриється й під час наступного відкриття запитає знову.</string>
 </resources>

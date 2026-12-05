@@ -12,4 +12,13 @@
     <string name="onboarding_how_pair">Každé odosielajúce zariadenie s ním raz spárujte naskenovaním kódu alebo vložením odkazu.</string>
     <string name="onboarding_how_sync">Nové fotky a videá sa prenášajú každú noc, keď sa zariadenia nabíjajú alebo sú pripojené, alebo hneď cez Synchronizovať teraz. Idú priamo zo zariadenia do zariadenia, šifrovane, bez účtu.</string>
     <string name="onboarding_change_later">Rolu tohto telefónu zmeníte neskôr voľbou Obnoviť MediaSync v ponuke ⋮.</string>
+    <string name="onboarding_computer_question">Ako budete tento počítač používať?</string>
+    <string name="onboarding_computer_producer_title">Tento počítač odosiela</string>
+    <string name="onboarding_computer_producer_description">Odosiela fotky a videá z priečinkov, ktoré vyberiete, na vaše prijímajúce zariadenie.</string>
+    <string name="onboarding_computer_consumer_title">Tento počítač prijíma</string>
+    <string name="onboarding_computer_consumer_description">Zbiera fotky a videá z vašich telefónov a ďalších počítačov a kopíruje ich do priečinka, ktorý vyberiete.</string>
+    <string name="onboarding_computer_how_receive">Vyberte jedno zariadenie, ktoré bude prijímať. Najlepšie sa hodí počítač alebo telefón, ktorý je zapnutý a doma.</string>
+    <string name="onboarding_computer_how_pair">Každé odosielajúce zariadenie s ním spárujte raz, naskenovaním jeho kódu alebo vložením jeho odkazu.</string>
+    <string name="onboarding_computer_how_sync">Nové fotky a videá sa prenášajú podľa plánu, alebo hneď cez Synchronizovať teraz. Idú priamo zo zariadenia do zariadenia, zašifrované, bez účtu.</string>
+    <string name="onboarding_computer_change_later">Rolu tohto počítača môžete neskôr zmeniť voľbou Resetovať MediaSync v ponuke ⋮. MediaSync sa zavrie a pri otvorení sa znova opýta.</string>
 </resources>

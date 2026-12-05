@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Zálohovanie do cloudu</string>
+    <string name="backup_title_computer">Zálohovanie</string>
     <string name="backup_done">Hotovo</string>
     <string name="backup_intro">Všetko, čo tento telefón prijme, sa ukladá do jeho priečinka MediaSync. Aplikácia na zálohovanie v tomto telefóne ju odtiaľ môže nahrať.</string>
     <string name="backup_none">Táto verzia MediaSync nemá žiadnu zálohu na nastavenie.</string>
@@ -29,4 +30,14 @@
     <string name="backup_free_up_storage_settings">Nastavenia úložiska</string>
     <string name="backup_never_deletes">MediaSync tieto súbory sám nikdy nemaže.</string>
     <string name="backup_stop">Zastaviť zálohovanie</string>
+    <string name="backup_folder_intro">Všetko, čo tento počítač prijme, sa najprv uloží do vlastného priečinka MediaSync a potom sa skopíruje do priečinka, ktorý vyberiete, napríklad na disk alebo sieťové úložisko.</string>
+    <string name="backup_folder_title">Zálohovací priečinok</string>
+    <string name="backup_folder_none">Priečinok zatiaľ nie je vybratý: prijaté fotky a videá čakajú vo vlastnom priečinku MediaSync.</string>
+    <string name="backup_folder_choose">Vybrať priečinok</string>
+    <string name="backup_folder_change">Zmeniť priečinok</string>
+    <string name="backup_folder_stop">Zastaviť kopírovanie</string>
+    <string name="backup_folder_unreachable">Nedá sa pripojiť k priečinku. Je disk alebo sieťové úložisko pripojené? MediaSync to skúsi znova každých pár minút.</string>
+    <string name="backup_folder_today">%1$s skopírované dnes</string>
+    <string name="backup_folder_copied">%1$s skopírované celkom</string>
+    <string name="backup_folder_waiting">%1$s prijaté, zatiaľ neskopírované</string>
 </resources>

@@ -12,4 +12,13 @@
     <string name="onboarding_how_pair">Empareja cada dispositivo que envía con él una vez, escaneando un código o pegando un enlace.</string>
     <string name="onboarding_how_sync">Las fotos y los vídeos nuevos se envían cada noche mientras los dispositivos cargan o están enchufados, o al momento con Sincronizar ahora. Van directamente de dispositivo a dispositivo, cifrados y sin cuenta.</string>
     <string name="onboarding_change_later">Para cambiar la función de este teléfono más tarde, elige Restablecer MediaSync en el menú ⋮.</string>
+    <string name="onboarding_computer_question">¿Cómo vas a usar este ordenador?</string>
+    <string name="onboarding_computer_producer_title">Este ordenador envía</string>
+    <string name="onboarding_computer_producer_description">Envía las fotos y los vídeos de las carpetas que elijas a tu dispositivo que recibe.</string>
+    <string name="onboarding_computer_consumer_title">Este ordenador recibe</string>
+    <string name="onboarding_computer_consumer_description">Reúne fotos y vídeos de tus teléfonos y otros ordenadores, y los copia en una carpeta que elijas.</string>
+    <string name="onboarding_computer_how_receive">Elige un dispositivo para recibir. Funciona mejor un ordenador o teléfono que se quede siempre encendido y en casa.</string>
+    <string name="onboarding_computer_how_pair">Empareja cada dispositivo que envía con él una vez, escaneando su código o pegando su enlace.</string>
+    <string name="onboarding_computer_how_sync">Las fotos y los vídeos nuevos se envían según un horario, o al momento con Sincronizar ahora. Van directamente de dispositivo a dispositivo, cifrados y sin cuenta.</string>
+    <string name="onboarding_computer_change_later">Para cambiar la función de este ordenador más tarde, elige Restablecer MediaSync en el menú ⋮. MediaSync se cierra y vuelve a preguntar al abrirlo.</string>
 </resources>

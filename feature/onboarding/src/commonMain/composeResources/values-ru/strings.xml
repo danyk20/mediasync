@@ -12,4 +12,13 @@
     <string name="onboarding_how_pair">Один раз сопрягите каждое отправляющее устройство с ним, отсканировав код или вставив ссылку.</string>
     <string name="onboarding_how_sync">Новые фото и видео передаются каждую ночь, пока устройства заряжаются или подключены, или сразу по кнопке «Синхронизировать сейчас». Они идут напрямую с устройства на устройство, в зашифрованном виде, без аккаунта.</string>
     <string name="onboarding_change_later">Чтобы позже сменить роль этого телефона, выберите «Сбросить MediaSync» в меню ⋮.</string>
+    <string name="onboarding_computer_question">Как вы будете использовать этот компьютер?</string>
+    <string name="onboarding_computer_producer_title">Этот компьютер отправляет</string>
+    <string name="onboarding_computer_producer_description">Отправляет фото и видео из выбранных вами папок на ваше принимающее устройство.</string>
+    <string name="onboarding_computer_consumer_title">Этот компьютер принимает</string>
+    <string name="onboarding_computer_consumer_description">Собирает фото и видео с ваших телефонов и других компьютеров и копирует их в выбранную вами папку.</string>
+    <string name="onboarding_computer_how_receive">Выберите одно устройство для приёма. Лучше всего подходит компьютер или телефон, который работает постоянно и находится дома.</string>
+    <string name="onboarding_computer_how_pair">Сопрягите с ним каждое отправляющее устройство один раз: отсканируйте его код или вставьте его ссылку.</string>
+    <string name="onboarding_computer_how_sync">Новые фото и видео передаются по расписанию или сразу, по кнопке «Синхронизировать сейчас». Они идут напрямую от устройства к устройству, зашифрованные и без учётной записи.</string>
+    <string name="onboarding_computer_change_later">Чтобы позже изменить роль этого компьютера, выберите «Сбросить MediaSync» в меню ⋮. MediaSync закроется и при следующем открытии снова спросит, что это за устройство.</string>
 </resources>

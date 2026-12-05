@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Zálohování do cloudu</string>
+    <string name="backup_title_computer">Zálohování</string>
     <string name="backup_done">Hotovo</string>
     <string name="backup_intro">Vše, co tento telefon přijme, se ukládá do jeho složky MediaSync. Aplikace pro zálohování v tomto telefonu ji odtud může nahrát.</string>
     <string name="backup_none">Tato verze MediaSync nemá žádnou zálohu k nastavení.</string>
@@ -29,4 +30,14 @@
     <string name="backup_free_up_storage_settings">Nastavení úložiště</string>
     <string name="backup_never_deletes">MediaSync tyto soubory sám nikdy nemaže.</string>
     <string name="backup_stop">Zastavit zálohování</string>
+    <string name="backup_folder_intro">Vše, co tento počítač přijme, se nejdřív uloží do vlastní složky MediaSync a pak se zkopíruje do složky, kterou vyberete, například na disk nebo síťové úložiště.</string>
+    <string name="backup_folder_title">Záložní složka</string>
+    <string name="backup_folder_none">Složka zatím není vybrána: přijaté fotky a videa čekají ve složce MediaSync.</string>
+    <string name="backup_folder_choose">Vybrat složku</string>
+    <string name="backup_folder_change">Změnit složku</string>
+    <string name="backup_folder_stop">Zastavit kopírování</string>
+    <string name="backup_folder_unreachable">Ke složce se nelze připojit. Je disk nebo síťové úložiště připojené? MediaSync to zkusí znovu každých pár minut.</string>
+    <string name="backup_folder_today">%1$s zkopírováno dnes</string>
+    <string name="backup_folder_copied">%1$s zkopírováno celkem</string>
+    <string name="backup_folder_waiting">%1$s přijato, zatím nezkopírováno</string>
 </resources>

@@ -11,6 +11,7 @@
     <string name="pairing_share_link">Sdílet odkaz pro párování</string>
     <string name="pairing_share_chooser">Odeslat odkaz pro párování na zařízení, které bude odesílat fotky</string>
     <string name="pairing_no_network_title">Připojte se k Wi-Fi</string>
+    <string name="pairing_no_network_title_computer">Připojte se k síti</string>
     <string name="pairing_no_network_body">Tento telefon musí být připojen k Wi-Fi, aby mohl zobrazit párovací kód.</string>
     <string name="pairing_approve_title">Povolit %1$s?</string>
     <string name="pairing_approve_body">Bude moci odesílat své fotky a videa do tohoto telefonu.</string>
@@ -37,4 +38,15 @@
     <string name="pairing_problem_unreachable">Nepodařilo se spojit s přijímajícím zařízením. Zkontrolujte, zda jsou obě zařízení na stejné síti.</string>
     <string name="pairing_problem_connection_lost">Spojení se přerušilo. Zkuste to prosím znovu.</string>
     <string name="pairing_problem_incompatible">Zařízení mají různé verze MediaSync. Aktualizujte aplikaci na obou.</string>
+    <string name="pairing_consumer_instructions_computer">Na zařízení, které bude odesílat fotky, otevřete MediaSync a naskenujte tento kód. Počítač bez kamery: zkopírujte odkaz níže a vložte ho tam.</string>
+    <string name="pairing_copy_link">Kopírovat odkaz</string>
+    <string name="pairing_link_copied">Odkaz zkopírován</string>
+    <string name="pairing_no_network_body_computer">Tento počítač musí být připojen k síti, aby mohl zobrazit párovací kód.</string>
+    <string name="pairing_approve_body_computer">Bude moci odesílat své fotky a videa na tento počítač.</string>
+    <string name="pairing_producer_instructions_computer">Na přijímajícím zařízení otevřete MediaSync, vyberte Přidat odesílající zařízení a pak Kopírovat odkaz (na telefonu: Sdílet odkaz pro párování a poslat ho na tento počítač). Pak odkaz sem vložte.</string>
+    <string name="pairing_paste_link_computer">Vložit odkaz přijímajícího zařízení</string>
+    <string name="pairing_not_a_link_computer">Schránka neobsahuje žádný odkaz pro párování MediaSync. Nejdřív ho zkopírujte na přijímajícím zařízení.</string>
+    <string name="pairing_confirm_body_computer">Pokračujte, jen pokud je %1$s vaše vlastní přijímající zařízení: tento počítač na něj bude odesílat své fotky a videa.</string>
+    <string name="pairing_problem_declined_computer">Přijímající zařízení tomuto počítači nepovolilo přístup.</string>
+    <string name="pairing_problem_expired_computer">Tento odkaz vypršel nebo už byl použit. Zkopírujte nový na přijímajícím zařízení.</string>
 </resources>

@@ -39,6 +39,7 @@
     <string name="producer_failure_unreachable">Не удалось найти %1$s. Проверьте, что оба устройства в одной сети и на %1$s открыт MediaSync.</string>
     <string name="producer_failure_unreachable_internet">Не удалось связаться с %1$s по Wi-Fi или через интернет. Откройте на нём MediaSync или дождитесь его запланированной синхронизации.</string>
     <string name="producer_failure_connection_lost">Соединение с %1$s разорвано. Ничего не потеряно: следующая синхронизация продолжит с того места, где эта остановилась.</string>
+    <string name="producer_failure_no_media_access">Нет доступа к фото. Разрешите MediaSync читать их в настройках и синхронизируйте снова.</string>
     <string name="producer_failure_not_allowed">%1$s больше не узнаёт этот телефон: он был удалён там. Отмените сопряжение здесь, затем сопрягите их заново.</string>
     <string name="producer_receiving_phone_title">Принимающее устройство</string>
     <string name="producer_unpair">Отменить сопряжение</string>
@@ -119,6 +120,7 @@
     <string name="producer_turbo_title">Передача Turbo</string>
     <string name="producer_turbo_suggestion_title">Ждут %1$s: попробуйте передачу Turbo</string>
     <string name="producer_turbo_body">Отправляет напрямую на %1$s по прямому подключению Wi-Fi, без роутера. Быстрее при большом объёме. Держите два устройства близко друг к другу.</string>
+    <string name="producer_turbo_computer_wifi">Во время Turbo этот компьютер отключается от Wi-Fi. Ethernet не затрагивается.</string>
     <string name="producer_turbo_start">Запустить Turbo</string>
     <string name="producer_turbo_battery_low">Батарея почти разряжена: подключите телефон к зарядке, так как Turbo расходует больше энергии.</string>
     <string name="producer_turbo_location_off">Сначала включите геолокацию: до Android 13 она нужна для прямых подключений Wi-Fi. MediaSync не использует ваше местоположение.</string>
@@ -181,6 +183,7 @@
     <string name="producer_sources_until">%1$s, по %2$s</string>
     <string name="producer_sources_between">%1$s, %2$s – %3$s</string>
     <string name="producer_folders_empty">На этом телефоне пока нет фото и видео.</string>
+    <string name="producer_folders_empty_computer">Папки ещё не добавлены. Добавьте папку с вашими фото и видео.</string>
     <plurals name="producer_folders_items">
         <item quantity="one">%1$s элемент</item>
         <item quantity="few">%1$s элемента</item>
@@ -202,6 +205,7 @@
     <string name="producer_waiting_to_sync">К синхронизации · %1$d</string>
     <string name="producer_waiting_left_out">Исключённые · %1$d</string>
     <string name="producer_waiting_to_sync_hint">Их отправит следующая синхронизация. Нажмите и удерживайте те, которые не нужно синхронизировать.</string>
+    <string name="producer_waiting_to_sync_hint_computer">Следующая синхронизация отправит их. Нажмите и удерживайте те, которые не нужно синхронизировать.</string>
     <string name="producer_waiting_left_out_hint">Вы решили не синхронизировать их: они останутся только на этом телефоне. Нажмите и удерживайте те, которые всё же нужно синхронизировать.</string>
     <string name="producer_waiting_to_sync_empty">Нет ничего нового для синхронизации.</string>
     <string name="producer_waiting_left_out_empty">Ничего не исключено. Здесь появятся фото и видео, которые вы решите не синхронизировать.</string>
@@ -243,6 +247,33 @@
     <string name="producer_plane_sending">Отправка %1$s</string>
     <string name="producer_plane_test_file">Отправка тестового файла</string>
     <string name="producer_status_sending_test_file">Сначала тестовый файл · %1$s из %2$s</string>
+    <string name="producer_folders_intro_computer">Выберите папки для отправки. Всё из папки и её подпапок отправляется один раз.</string>
+    <string name="producer_folders_add">Добавить папку…</string>
+    <string name="producer_home_title_computer">Этот компьютер отправляет</string>
+    <string name="producer_status_not_paired_body_computer">На принимающем устройстве откройте MediaSync, выберите «Добавить отправляющее устройство», затем «Копировать ссылку». Здесь выберите «Сопряжение с принимающим устройством» и вставьте ссылку.</string>
+    <string name="producer_pair_computer">Сопряжение с принимающим устройством</string>
+    <string name="producer_status_connecting_body_computer">Оба устройства должны быть в одной сети, и MediaSync должен быть открыт.</string>
+    <string name="producer_failure_unreachable_computer">Не удалось найти %1$s. Проверьте, что оба устройства в одной сети и на нём открыт MediaSync.</string>
+    <string name="producer_failure_not_allowed_computer">%1$s больше не узнаёт этот компьютер: он был удалён там. Отмените сопряжение здесь, затем сопрягите их заново.</string>
+    <string name="producer_failure_incompatible_computer">На %1$s установлена другая версия MediaSync. Обновите приложение на обоих устройствах.</string>
+    <string name="producer_receiving_phone_title_computer">Принимающее устройство</string>
+    <string name="producer_unpair_body_computer">Этот компьютер перестанет отправлять на %1$s. Затем его можно сопрячь с другим принимающим устройством или снова с этим. Уже отправленные фото и видео останутся на %1$s.</string>
+    <string name="producer_missed_no_wifi_computer">Этот компьютер был не в сети. Он скоро попробует снова.</string>
+    <string name="producer_missed_unreachable_computer">%1$s не удалось найти в сети. Этот компьютер скоро попробует снова.</string>
+    <string name="producer_missed_connection_lost_computer">Соединение с %1$s разорвано. Этот компьютер скоро попробует снова и продолжит с того места, где остановился.</string>
+    <string name="producer_missed_unknown_computer">Синхронизации выполняются, пока этот компьютер включён и подключён к питанию. Если в это время он был в спящем режиме или выключен, MediaSync синхронизирует данные, как только он проснётся.</string>
+    <string name="producer_next_sync_computer">Следующая синхронизация %1$s, пока подключён к питанию.</string>
+    <string name="producer_sync_while_charging_computer">Синхронизируется, когда этот компьютер подключён к питанию и есть новые фото.</string>
+    <string name="producer_sync_manual_computer">Синхронизируется только по нажатию «Синхронизировать сейчас».</string>
+    <string name="producer_details_intro_computer">Фото и видео содержат сведения: где они сняты, какой камерой, подписи. Выберите, что этот компьютер отправляет на %1$s.</string>
+    <string name="producer_details_intro_unpaired_computer">Фото и видео содержат сведения: где они сняты, какой камерой, подписи. Выберите, что этот компьютер отправляет.</string>
+    <string name="producer_details_keep_all_description_computer">Фото и видео попадают на принимающее устройство точно такими, как они есть на этом компьютере.</string>
+    <string name="producer_details_remove_all_description_computer">Местоположение, камера, подписи, альбом и избранное удаляются. Дата, ориентация и цвета сохраняются.</string>
+    <string name="producer_order_videos_first_description_computer">Сначала все видео, затем все фото. Если принимающее устройство почти заполнено, поместится меньше файлов.</string>
+    <string name="producer_order_note_computer">Принимающее устройство в любом случае сортирует всё по дате.</string>
+    <string name="producer_range_backup_note_computer">То, что вне этих дат, не резервируется через MediaSync. Уже отправленное остаётся на принимающем устройстве.</string>
+    <string name="producer_waiting_left_out_hint_computer">Вы решили не синхронизировать их: они остаются только на этом компьютере. Нажмите и удерживайте те, которые всё же нужно синхронизировать.</string>
+    <string name="producer_waiting_no_viewer_computer">Ни одна программа на этом компьютере не может их открыть.</string>
 
     <!-- Dropping photos and videos on the window (MediaDropTarget). -->
     <string name="drop_hint_title">Перетащите сюда фото и видео, чтобы отправить их сейчас</string>

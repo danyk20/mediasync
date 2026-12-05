@@ -11,6 +11,7 @@
     <string name="pairing_share_link">Отправить ссылку для сопряжения</string>
     <string name="pairing_share_chooser">Отправить ссылку для сопряжения на устройство, которое будет отправлять фото</string>
     <string name="pairing_no_network_title">Подключитесь к Wi-Fi</string>
+    <string name="pairing_no_network_title_computer">Подключитесь к сети</string>
     <string name="pairing_no_network_body">Чтобы показать код сопряжения, этот телефон должен быть подключён к Wi-Fi.</string>
     <string name="pairing_approve_title">Разрешить %1$s?</string>
     <string name="pairing_approve_body">Он сможет отправлять на этот телефон свои фото и видео.</string>
@@ -37,4 +38,15 @@
     <string name="pairing_problem_unreachable">Не удалось связаться с принимающим устройством. Проверьте, что оба устройства в одной сети.</string>
     <string name="pairing_problem_connection_lost">Соединение разорвано. Попробуйте ещё раз.</string>
     <string name="pairing_problem_incompatible">На устройствах разные версии MediaSync. Обновите приложение на обоих.</string>
+    <string name="pairing_consumer_instructions_computer">На устройстве, которое будет отправлять фото, откройте MediaSync и отсканируйте этот код. Компьютер без камеры: скопируйте ссылку ниже и вставьте её там.</string>
+    <string name="pairing_copy_link">Копировать ссылку</string>
+    <string name="pairing_link_copied">Ссылка скопирована</string>
+    <string name="pairing_no_network_body_computer">Чтобы показать код сопряжения, этот компьютер должен быть подключён к сети.</string>
+    <string name="pairing_approve_body_computer">Он сможет отправлять свои фото и видео на этот компьютер.</string>
+    <string name="pairing_producer_instructions_computer">На принимающем устройстве откройте MediaSync, выберите «Добавить отправляющее устройство», затем «Копировать ссылку» (на телефоне: «Поделиться ссылкой для сопряжения» и отправьте её на этот компьютер). Затем вставьте ссылку здесь.</string>
+    <string name="pairing_paste_link_computer">Вставить ссылку принимающего устройства</string>
+    <string name="pairing_not_a_link_computer">В буфере обмена нет ссылки для сопряжения MediaSync. Сначала скопируйте её на принимающем устройстве.</string>
+    <string name="pairing_confirm_body_computer">Продолжайте, только если %1$s — ваше собственное принимающее устройство: этот компьютер будет отправлять на него свои фото и видео.</string>
+    <string name="pairing_problem_declined_computer">Принимающее устройство не разрешило подключение этого компьютера.</string>
+    <string name="pairing_problem_expired_computer">Эта ссылка истекла или уже использована. Скопируйте новую на принимающем устройстве.</string>
 </resources>

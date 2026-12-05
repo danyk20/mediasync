@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Cloud-Sicherung</string>
+    <string name="backup_title_computer">Sicherung</string>
     <string name="backup_done">Fertig</string>
     <string name="backup_intro">Alles, was dieses Telefon empfängt, wird in seinem MediaSync-Ordner gespeichert. Eine Backup-App auf diesem Telefon kann es von dort hochladen.</string>
     <string name="backup_none">Diese Version von MediaSync hat keine Sicherung einzurichten.</string>
@@ -26,4 +27,14 @@
     <string name="backup_free_up_storage_settings">Speichereinstellungen</string>
     <string name="backup_never_deletes">MediaSync löscht diese Dateien nie selbst.</string>
     <string name="backup_stop">Sicherung beenden</string>
+    <string name="backup_folder_intro">Alles, was dieser Computer empfängt, wird zuerst im eigenen Ordner von MediaSync gespeichert und dann in den Ordner kopiert, den du wählst, etwa eine Festplatte oder eine Netzwerkfreigabe.</string>
+    <string name="backup_folder_title">Sicherungsordner</string>
+    <string name="backup_folder_none">Noch kein Ordner gewählt: Empfangene Fotos und Videos warten im eigenen Ordner von MediaSync.</string>
+    <string name="backup_folder_choose">Ordner wählen</string>
+    <string name="backup_folder_change">Ordner ändern</string>
+    <string name="backup_folder_stop">Kopieren beenden</string>
+    <string name="backup_folder_unreachable">Der Ordner ist nicht erreichbar. Ist die Festplatte oder Netzwerkfreigabe verbunden? MediaSync versucht es alle paar Minuten erneut.</string>
+    <string name="backup_folder_today">%1$s heute kopiert</string>
+    <string name="backup_folder_copied">%1$s insgesamt kopiert</string>
+    <string name="backup_folder_waiting">%1$s empfangen, noch nicht kopiert</string>
 </resources>
