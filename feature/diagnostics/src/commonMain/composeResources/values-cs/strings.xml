@@ -31,6 +31,7 @@
     <plurals name="settings_quiet_days">
         <item quantity="one">%1$d den</item>
         <item quantity="few">%1$d dny</item>
+        <item quantity="many">%1$d dne</item>
         <item quantity="other">%1$d dní</item>
     </plurals>
     <string name="settings_updates_title">Aktualizace</string>
