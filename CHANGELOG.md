@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.22.0](https://github.com/danyk20/mediasync/compare/v0.21.0...v0.22.0) (2026-12-05)
+
+
+### Features
+
+* **desktop:** show the whole app in the computer's language ([#259](https://github.com/danyk20/mediasync/issues/259)) ([10aeefd](https://github.com/danyk20/mediasync/commit/10aeefd557f3cc703260879fc56eb3f81ea8b4b0))
+* **i18n:** translate every string and check translations in CI ([#253](https://github.com/danyk20/mediasync/issues/253)) ([cee3c0f](https://github.com/danyk20/mediasync/commit/cee3c0fabc706b0895e192ade793e29e2f787f98))
+* **ios:** choose what the iPhone sends, and send chosen photos now ([#261](https://github.com/danyk20/mediasync/issues/261)) ([8758c3b](https://github.com/danyk20/mediasync/commit/8758c3b304f1116bb959ee74b626feab55e85280))
+* **ios:** show the iPhone app in the phone's language and support VoiceOver ([#260](https://github.com/danyk20/mediasync/issues/260)) ([116962b](https://github.com/danyk20/mediasync/commit/116962bf7e5779dd9582e6e991fbbc9380acd7b2))
+* warn on the receiver when a paired device stops syncing ([#254](https://github.com/danyk20/mediasync/issues/254)) ([c2c7c79](https://github.com/danyk20/mediasync/commit/c2c7c79e9f4abc909deed51635e8030180451fd4))
+
+
+### Bug Fixes
+
+* a phone restored from backup no longer looks paired ([#251](https://github.com/danyk20/mediasync/issues/251)) ([7c882a2](https://github.com/danyk20/mediasync/commit/7c882a230109aa6ef6c5a7b6c392ec92e027fad5))
+* a receiver turns away silent and excess connections ([#249](https://github.com/danyk20/mediasync/issues/249)) ([ff0e57a](https://github.com/danyk20/mediasync/commit/ff0e57a21298dfaf49e794cb2940a7518122254c))
+* a sending device's sync stops cleanly and adds up ([#250](https://github.com/danyk20/mediasync/issues/250)) ([98a81bb](https://github.com/danyk20/mediasync/commit/98a81bbac29b5ba972e9a573825ac851cc5f2958))
+* **android:** start Turbo with a notification instead of drawing over other apps ([#252](https://github.com/danyk20/mediasync/issues/252)) ([784dbdd](https://github.com/danyk20/mediasync/commit/784dbdda87056d5652fb102db489100d8286700e))
+* **rendezvous:** the wake relay forwards only real wake-up messages ([#257](https://github.com/danyk20/mediasync/issues/257)) ([5001a97](https://github.com/danyk20/mediasync/commit/5001a9797674a0393f89e29239746cbf30acf04e))
+* **share:** never send MediaSync's own files or non-media from a share ([#245](https://github.com/danyk20/mediasync/issues/245)) ([028508d](https://github.com/danyk20/mediasync/commit/028508ddfc02ab8a46e0f503d54eef0ab40c085f))
+* the receiver no longer crashes on a bad incoming file ([#244](https://github.com/danyk20/mediasync/issues/244)) ([a99b9cf](https://github.com/danyk20/mediasync/commit/a99b9cf57c2946c0c663f3c1fe9ccf43e51e822a))
+* **transport:** fail an internet sync that buffers too much unread data ([#248](https://github.com/danyk20/mediasync/issues/248)) ([c835062](https://github.com/danyk20/mediasync/commit/c8350627a9c1dae39ec1b8d329949b6b854c9c85))
+
 ## [0.21.0](https://github.com/danyk20/mediasync/compare/v0.20.0...v0.21.0) (2026-12-02)
 
 
