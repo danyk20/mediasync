@@ -118,6 +118,57 @@ class ShareTest {
     }
 
     @Test
+    fun ownProviderIsRefused() {
+        val own = "${context.packageName}.diagnostics"
+        Robolectric.setupContentProvider(SharingApp::class.java, own)
+
+        val queued = queue.queue(listOf(Uri.parse("content://$own/files/IMG-20250512-WA0003.jpg")))
+
+        queued shouldBe Queued(items = 0, unreadable = 1)
+        shared.all().shouldBeEmpty()
+        shared.copies.listFiles().orEmpty().toList().shouldBeEmpty()
+        verify(exactly = 0) { scheduler.syncNow() }
+    }
+
+    @Test
+    fun userPrefixedOwnProviderIsRefused() {
+        val own = "${context.packageName}.diagnostics"
+        Robolectric.setupContentProvider(SharingApp::class.java, own)
+
+        val queued = queue.queue(listOf(Uri.parse("content://0@${context.packageName}.diagnostics/files/a.jpg")))
+
+        queued shouldBe Queued(items = 0, unreadable = 1)
+        shared.all().shouldBeEmpty()
+        shared.copies.listFiles().orEmpty().toList().shouldBeEmpty()
+        verify(exactly = 0) { scheduler.syncNow() }
+    }
+
+    @Test
+    fun nonImageTypeIsRefused() {
+        Robolectric.setupContentProvider(TextApp::class.java, TextApp.AUTHORITY)
+
+        val queued = queue.queue(listOf(Uri.parse("content://${TextApp.AUTHORITY}/files/notes.jpg")))
+
+        queued shouldBe Queued(items = 0, unreadable = 1)
+        shared.all().shouldBeEmpty()
+        shared.copies.listFiles().orEmpty().toList().shouldBeEmpty()
+        verify(exactly = 0) { scheduler.syncNow() }
+    }
+
+    @Test
+    fun oversizedIsRefused() {
+        Robolectric.setupContentProvider(SharingApp::class.java, SharingApp.AUTHORITY)
+        queue.maxCopyBytes = 3
+
+        val queued = queue.queue(listOf(SharingApp.uri("IMG-20250512-WA0003.jpg")))
+
+        queued shouldBe Queued(items = 0, unreadable = 1)
+        shared.all().shouldBeEmpty()
+        shared.copies.listFiles().orEmpty().toList().shouldBeEmpty()
+        verify(exactly = 0) { scheduler.syncNow() }
+    }
+
+    @Test
     fun sharingIsOfferedOnlyOnAPairedSendingPhone() = runBlocking<Unit> {
         val settings = FakeSettingsRepository()
         val peers = MutableStateFlow(emptyList<Peer>())
@@ -164,7 +215,7 @@ class ShareTest {
     }
 
     /** Another app that shares a file of its own, as WhatsApp does: not a gallery item. */
-    class SharingApp : ContentProvider() {
+    open class SharingApp : ContentProvider() {
         override fun onCreate() = true
 
         override fun query(uri: Uri, projection: Array<String>?, s: String?, a: Array<String>?, o: String?): Cursor =
@@ -190,6 +241,15 @@ class ShareTest {
             val BYTES = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 1, 2, 3, 0xFF.toByte(), 0xD9.toByte())
 
             fun uri(name: String): Uri = Uri.parse("content://$AUTHORITY/files/$name")
+        }
+    }
+
+    /** A file of another kind, from an app that shares documents: a photo's name, but not a photo's type. */
+    class TextApp : SharingApp() {
+        override fun getType(uri: Uri) = "text/plain"
+
+        companion object {
+            const val AUTHORITY = "com.example.text"
         }
     }
 }

@@ -20,6 +20,7 @@ internal fun Intent.sharedUris(): List<Uri> {
         else -> emptyList()
     }
     val clips = clipData?.let { clip -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } }.orEmpty()
+    // Only content:// URIs are shared items; file:// and other schemes would read files directly.
     return (streams + clips).filter { it.scheme == "content" }.distinct()
 }
 
