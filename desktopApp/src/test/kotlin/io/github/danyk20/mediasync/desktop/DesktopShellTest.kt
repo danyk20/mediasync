@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -20,8 +21,10 @@ import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.navigation.Destination
 import io.kotest.matchers.shouldBe
 import java.nio.file.Path
+import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
@@ -33,6 +36,17 @@ class DesktopShellTest {
     lateinit var directory: Path
 
     private val graphs = TestGraphs()
+    private val savedLocale: Locale = Locale.getDefault()
+
+    @BeforeEach
+    fun englishFirst() {
+        Locale.setDefault(Locale.ENGLISH)
+    }
+
+    @AfterEach
+    fun restoreLocale() {
+        Locale.setDefault(savedLocale)
+    }
 
     @AfterEach
     fun shutDownGraphs() = graphs.shutDown()
@@ -44,8 +58,8 @@ class DesktopShellTest {
 
         runComposeUiTest {
             setContent { DesktopRoot(graph) }
-            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("Overview") }
-            for ((label, marker) in RECEIVING_SCREENS) openScreen(label, marker)
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("overview") }
+            for ((id, marker) in RECEIVING_SCREENS) openScreen(id, marker)
         }
     }
 
@@ -56,8 +70,22 @@ class DesktopShellTest {
 
         runComposeUiTest {
             setContent { DesktopRoot(graph) }
-            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("Overview") }
-            for ((label, marker) in SENDING_SCREENS) openScreen(label, marker)
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("overview") }
+            for ((id, marker, titleRepeatsLabel) in SENDING_SCREENS) openScreen(id, marker, titleRepeatsLabel)
+        }
+    }
+
+    @Test
+    fun theSidebarIsInTheComputersLanguage() {
+        Locale.setDefault(Locale.GERMAN)
+        val graph = graphs.create(directory)
+        runBlocking { graph.settings.setRole(DeviceRole.CONSUMER) }
+
+        runComposeUiTest {
+            setContent { DesktopRoot(graph) }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("overview") }
+            onNodeWithTag("sidebar-overview").assertTextEquals("Übersicht")
+            onNodeWithTag("sidebar-settings").assertTextEquals("Einstellungen")
         }
     }
 
@@ -68,12 +96,12 @@ class DesktopShellTest {
 
         runComposeUiTest {
             setContent { DesktopRoot(graph) }
-            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("Settings") }
-            onNodeWithTag("sidebar-Settings").performClick()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("settings") }
+            onNodeWithTag("sidebar-settings").performClick()
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText("Reset MediaSync").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("sidebar-Overview").performClick()
+            onNodeWithTag("sidebar-overview").performClick()
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodesWithText(READY_TEXT).fetchSemanticsNodes().isNotEmpty() }
             onAllNodesWithText("Reset MediaSync").fetchSemanticsNodes().isEmpty() shouldBe true
         }
@@ -86,9 +114,9 @@ class DesktopShellTest {
 
         runComposeUiTest {
             setContent { DesktopRoot(graph) }
-            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("Overview") }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("overview") }
             onAllNodesWithContentDescription(MORE_OPTIONS).fetchSemanticsNodes().isEmpty() shouldBe true
-            onNodeWithTag("sidebar-Settings").performClick()
+            onNodeWithTag("sidebar-settings").performClick()
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText("Reset MediaSync").fetchSemanticsNodes().isNotEmpty()
             }
@@ -106,7 +134,7 @@ class DesktopShellTest {
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText("This computer sends").fetchSemanticsNodes().isNotEmpty()
             }
-            onAllNodesWithTag("sidebar-Overview").fetchSemanticsNodes().isEmpty() shouldBe true
+            onAllNodesWithTag("sidebar-overview").fetchSemanticsNodes().isEmpty() shouldBe true
         }
     }
 
@@ -118,7 +146,7 @@ class DesktopShellTest {
 
         runComposeUiTest {
             setContent { DesktopRoot(graph, menu = menu) }
-            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("Overview") }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("overview") }
             runOnIdle { menu.navigation.trySend(Destination.Settings) }
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText("Reset MediaSync").fetchSemanticsNodes().isNotEmpty()
@@ -135,7 +163,7 @@ class DesktopShellTest {
 
         runComposeUiTest {
             setContent { DesktopRoot(graph, menu = menu) }
-            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("Overview") }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { sidebarShown("overview") }
             runOnIdle { menu.showAbout = true }
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText("About MediaSync").fetchSemanticsNodes().isNotEmpty()
@@ -145,43 +173,43 @@ class DesktopShellTest {
     }
 
     /**
-     * Clicks the sidebar item [label] and waits for [marker], the text only that screen shows. When the marker is the
-     * label itself, the screen's own title must show as well (the sidebar has the same text).
+     * Clicks the sidebar item [id] and waits for [marker], the text only that screen shows. When [titleRepeatsLabel]
+     * is set, the screen's own title shows the same text as the sidebar item, so both must show.
      */
-    private fun ComposeUiTest.openScreen(label: String, marker: String) {
-        onNodeWithTag("sidebar-$label").performClick()
-        val expected = if (marker == label) 2 else 1
+    private fun ComposeUiTest.openScreen(id: String, marker: String, titleRepeatsLabel: Boolean = false) {
+        onNodeWithTag("sidebar-$id").performClick()
+        val expected = if (titleRepeatsLabel) 2 else 1
         try {
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodesWithText(marker).fetchSemanticsNodes().size >= expected
             }
         } catch (failure: ComposeTimeoutException) {
-            throw AssertionError("The '$label' item does not show '$marker'", failure)
+            throw AssertionError("The '$id' item does not show '$marker'", failure)
         }
     }
 
-    private fun ComposeUiTest.sidebarShown(label: String): Boolean =
-        onAllNodesWithTag("sidebar-$label").fetchSemanticsNodes().isNotEmpty()
+    private fun ComposeUiTest.sidebarShown(id: String): Boolean =
+        onAllNodesWithTag("sidebar-$id").fetchSemanticsNodes().isNotEmpty()
 
     private companion object {
-        /** Each sidebar label with a text that only its screen shows. */
+        /** Each sidebar item's id with a text that only its screen shows. */
         val RECEIVING_SCREENS = listOf(
-            "Overview" to READY_TEXT,
-            "Pair device" to "Add sending device",
-            "Backup folder" to "Choose folder",
-            "Schedule" to "Sync schedule",
-            "Internet sync" to "Set up",
-            "Settings" to "Reset MediaSync",
-            "Diagnostics" to "Share log",
+            "overview" to READY_TEXT,
+            "pair" to "Add sending device",
+            "backup" to "Choose folder",
+            "schedule" to "Sync schedule",
+            "internet" to "Set up",
+            "settings" to "Reset MediaSync",
+            "diagnostics" to "Share log",
         )
         val SENDING_SCREENS = listOf(
-            "Overview" to SENDING_HOME_TEXT,
-            "Folders" to "Folders to send",
-            "Waiting" to "New photos and videos",
-            "Sending order" to "Sending order",
-            "Pair device" to "Paste the receiver's link",
-            "Settings" to "Reset MediaSync",
-            "Diagnostics" to "Share log",
+            Triple("overview", SENDING_HOME_TEXT, false),
+            Triple("folders", "Folders to send", false),
+            Triple("waiting", "New photos and videos", false),
+            Triple("order", "Sending order", true),
+            Triple("pair", "Paste the receiver's link", false),
+            Triple("settings", "Reset MediaSync", false),
+            Triple("diagnostics", "Share log", false),
         )
         const val READY_TEXT = "Ready to receive"
         const val SENDING_HOME_TEXT = "Not paired yet"

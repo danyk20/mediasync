@@ -30,7 +30,7 @@ class DesktopBackupDeviceTest {
 
     private fun device(picks: Path?, seen: MutableList<Path?> = mutableListOf()) = DesktopBackupDevice(
         graph.folderBackup,
-        { current ->
+        { current, _ ->
             seen += current
             picks
         },

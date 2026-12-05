@@ -34,7 +34,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.danyk20.mediasync.core.designsystem.component.LocalDesktopWidth
 import io.github.danyk20.mediasync.core.model.DeviceRole
+import io.github.danyk20.mediasync.desktop.generated.resources.Res
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_nav_backup_folder
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_nav_diagnostics
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_nav_folders
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_nav_internet_sync
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_nav_overview
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_nav_schedule
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_nav_sending_order
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_nav_waiting
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_pair_device
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_settings
 import io.github.danyk20.mediasync.navigation.Destination
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val SIDEBAR_WIDTH = 240.dp
 
@@ -49,31 +62,34 @@ private val ICON_GAP = 8.dp
 private val SECTION_GAP = 16.dp
 private val ITEM_GAP = 2.dp
 
-/** One sidebar item: its English [label] and the screen it opens. */
-internal data class SidebarEntry(val label: String, val destination: Destination)
+/**
+ * One sidebar item: its [id] (stable and language-free; the test tag is built from it), its [label] in the computer's
+ * language, and the screen it opens.
+ */
+internal data class SidebarEntry(val id: String, val label: StringResource, val destination: Destination)
 
 /** The sidebar items for [role], in order; empty for no role (the role choice has no sidebar). */
 internal fun sidebarEntries(role: DeviceRole?): List<SidebarEntry> = when (role) {
     null -> emptyList()
 
     DeviceRole.CONSUMER -> listOf(
-        SidebarEntry("Overview", Destination.ConsumerHome),
-        SidebarEntry("Pair device", Destination.ConsumerPairing),
-        SidebarEntry("Backup folder", Destination.ConsumerBackup),
-        SidebarEntry("Schedule", Destination.ConsumerSchedule),
-        SidebarEntry("Internet sync", Destination.ConsumerInternet),
-        SidebarEntry("Settings", Destination.Settings),
-        SidebarEntry("Diagnostics", Destination.Diagnostics),
+        SidebarEntry("overview", Res.string.desktop_nav_overview, Destination.ConsumerHome),
+        SidebarEntry("pair", Res.string.desktop_pair_device, Destination.ConsumerPairing),
+        SidebarEntry("backup", Res.string.desktop_nav_backup_folder, Destination.ConsumerBackup),
+        SidebarEntry("schedule", Res.string.desktop_nav_schedule, Destination.ConsumerSchedule),
+        SidebarEntry("internet", Res.string.desktop_nav_internet_sync, Destination.ConsumerInternet),
+        SidebarEntry("settings", Res.string.desktop_settings, Destination.Settings),
+        SidebarEntry("diagnostics", Res.string.desktop_nav_diagnostics, Destination.Diagnostics),
     )
 
     DeviceRole.PRODUCER -> listOf(
-        SidebarEntry("Overview", Destination.ProducerHome),
-        SidebarEntry("Folders", Destination.ProducerFolders),
-        SidebarEntry("Waiting", Destination.ProducerWaiting()),
-        SidebarEntry("Sending order", Destination.ProducerSendingOrder),
-        SidebarEntry("Pair device", Destination.ProducerPairing()),
-        SidebarEntry("Settings", Destination.Settings),
-        SidebarEntry("Diagnostics", Destination.Diagnostics),
+        SidebarEntry("overview", Res.string.desktop_nav_overview, Destination.ProducerHome),
+        SidebarEntry("folders", Res.string.desktop_nav_folders, Destination.ProducerFolders),
+        SidebarEntry("waiting", Res.string.desktop_nav_waiting, Destination.ProducerWaiting()),
+        SidebarEntry("order", Res.string.desktop_nav_sending_order, Destination.ProducerSendingOrder),
+        SidebarEntry("pair", Res.string.desktop_pair_device, Destination.ProducerPairing()),
+        SidebarEntry("settings", Res.string.desktop_settings, Destination.Settings),
+        SidebarEntry("diagnostics", Res.string.desktop_nav_diagnostics, Destination.Diagnostics),
     )
 }
 
@@ -139,12 +155,12 @@ internal fun DesktopSidebar(
             Spacer(Modifier.height(SECTION_GAP))
             entries.forEachIndexed { index, entry ->
                 NavigationDrawerItem(
-                    label = { Text(entry.label) },
+                    label = { Text(stringResource(entry.label)) },
                     selected = index == selected,
                     onClick = { onSelect(entry.destination) },
                     modifier = Modifier
                         .padding(vertical = ITEM_GAP)
-                        .testTag("sidebar-${entry.label}")
+                        .testTag("sidebar-${entry.id}")
                         .pointerHoverIcon(PointerIcon.Hand),
                 )
             }

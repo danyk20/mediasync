@@ -12,9 +12,21 @@ import androidx.compose.ui.window.MenuBar
 import io.github.danyk20.mediasync.core.diagnostics.Area
 import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
 import io.github.danyk20.mediasync.core.model.DeviceRole
+import io.github.danyk20.mediasync.desktop.generated.resources.Res
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_about_title
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_check_updates
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_documentation
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_menu_file
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_menu_help
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_menu_view
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_pair_device
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_quit
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_settings_ellipsis
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_sync_now
 import io.github.danyk20.mediasync.navigation.Destination
 import java.awt.Desktop
 import java.net.URI
+import org.jetbrains.compose.resources.stringResource
 
 internal const val DOCS_URL = "https://github.com/danyk20/mediasync/blob/main/docs/desktop.md"
 
@@ -40,36 +52,44 @@ internal fun FrameWindowScope.DesktopMenuBar(
         menu.navigation.trySend(destination)
     }
     MenuBar {
-        Menu("File") {
+        Menu(stringResource(Res.string.desktop_menu_file)) {
             if (role == DeviceRole.PRODUCER) {
-                Item("Sync now", shortcut = shortcut(Key.R), onClick = onSyncNow)
+                Item(stringResource(Res.string.desktop_sync_now), shortcut = shortcut(Key.R), onClick = onSyncNow)
             }
             Item(
-                "Pair device",
+                stringResource(Res.string.desktop_pair_device),
                 enabled = role != null,
                 onClick = {
                     go(if (role == DeviceRole.PRODUCER) Destination.ProducerPairing() else Destination.ConsumerPairing)
                 },
             )
-            Item("Settings…", enabled = role != null, shortcut = shortcut(Key.Comma)) { go(Destination.Settings) }
+            Item(
+                stringResource(Res.string.desktop_settings_ellipsis),
+                enabled = role != null,
+                shortcut = shortcut(Key.Comma),
+            ) { go(Destination.Settings) }
             // macOS has Quit in the application menu (Command-Q); elsewhere the File menu has it.
             if (!isMac()) {
                 Separator()
-                Item("Quit", shortcut = shortcut(Key.Q), onClick = onQuit)
+                Item(stringResource(Res.string.desktop_quit), shortcut = shortcut(Key.Q), onClick = onQuit)
             }
         }
         if (entries.isNotEmpty()) {
-            Menu("View") {
+            Menu(stringResource(Res.string.desktop_menu_view)) {
                 entries.forEachIndexed { index, entry ->
                     val shortcut = if (index < MAX_SHORTCUT_ENTRY) shortcut(digitKey(index + 1)) else null
-                    Item(entry.label, shortcut = shortcut) { go(entry.destination) }
+                    Item(stringResource(entry.label), shortcut = shortcut) { go(entry.destination) }
                 }
             }
         }
-        Menu("Help") {
-            Item("Documentation", onClick = { onOpenUrl(DOCS_URL) })
-            Item("Check for updates", enabled = role != null, onClick = { go(Destination.Settings) })
-            Item("About MediaSync", onClick = { menu.showAbout = true })
+        Menu(stringResource(Res.string.desktop_menu_help)) {
+            Item(stringResource(Res.string.desktop_documentation), onClick = { onOpenUrl(DOCS_URL) })
+            Item(
+                stringResource(Res.string.desktop_check_updates),
+                enabled = role != null,
+                onClick = { go(Destination.Settings) },
+            )
+            Item(stringResource(Res.string.desktop_about_title), onClick = { menu.showAbout = true })
         }
     }
 }

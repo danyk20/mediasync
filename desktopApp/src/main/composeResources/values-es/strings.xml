@@ -57,4 +57,24 @@
     <string name="desktop_sync_now">Sincronizar ahora</string>
     <string name="desktop_open_app">Abrir MediaSync</string>
     <string name="desktop_quit">Salir</string>
+    <string name="desktop_menu_file">Archivo</string>
+    <string name="desktop_menu_view">Ver</string>
+    <string name="desktop_menu_help">Ayuda</string>
+    <string name="desktop_pair_device">Vincular dispositivo</string>
+    <string name="desktop_settings">Ajustes</string>
+    <string name="desktop_settings_ellipsis">Ajustes…</string>
+    <string name="desktop_documentation">Documentación</string>
+    <string name="desktop_check_updates">Buscar actualizaciones</string>
+    <string name="desktop_about_title">Acerca de MediaSync</string>
+    <string name="desktop_about_version">MediaSync %1$s</string>
+    <string name="desktop_ok">Aceptar</string>
+    <string name="desktop_nav_overview">Resumen</string>
+    <string name="desktop_nav_backup_folder">Carpeta de copia de seguridad</string>
+    <string name="desktop_nav_schedule">Programación</string>
+    <string name="desktop_nav_internet_sync">Sincronización por internet</string>
+    <string name="desktop_nav_folders">Carpetas</string>
+    <string name="desktop_nav_waiting">En espera</string>
+    <string name="desktop_nav_sending_order">Orden de envío</string>
+    <string name="desktop_nav_diagnostics">Diagnóstico</string>
+    <string name="desktop_folder_picker_title">Elegir una carpeta</string>
 </resources>

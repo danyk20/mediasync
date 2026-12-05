@@ -53,4 +53,24 @@
     <string name="desktop_sync_now">Sync now</string>
     <string name="desktop_open_app">Open MediaSync</string>
     <string name="desktop_quit">Quit</string>
+    <string name="desktop_menu_file">File</string>
+    <string name="desktop_menu_view">View</string>
+    <string name="desktop_menu_help">Help</string>
+    <string name="desktop_pair_device">Pair device</string>
+    <string name="desktop_settings">Settings</string>
+    <string name="desktop_settings_ellipsis">Settings…</string>
+    <string name="desktop_documentation">Documentation</string>
+    <string name="desktop_check_updates">Check for updates</string>
+    <string name="desktop_about_title">About MediaSync</string>
+    <string name="desktop_about_version">MediaSync %1$s</string>
+    <string name="desktop_ok">OK</string>
+    <string name="desktop_nav_overview">Overview</string>
+    <string name="desktop_nav_backup_folder">Backup folder</string>
+    <string name="desktop_nav_schedule">Schedule</string>
+    <string name="desktop_nav_internet_sync">Internet sync</string>
+    <string name="desktop_nav_folders">Folders</string>
+    <string name="desktop_nav_waiting">Waiting</string>
+    <string name="desktop_nav_sending_order">Sending order</string>
+    <string name="desktop_nav_diagnostics">Diagnostics</string>
+    <string name="desktop_folder_picker_title">Choose a folder</string>
 </resources>

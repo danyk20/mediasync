@@ -87,7 +87,7 @@ class DesktopBackupDevice(
 
     override suspend fun chooseFolder() {
         val current = settings.backupFolder.first()?.let(::fileOf)
-        picker.pick(current)?.let { settings.setBackupFolder(it.toAbsolutePath().toString()) }
+        picker.pick(current, folderPickerTitle())?.let { settings.setBackupFolder(it.toAbsolutePath().toString()) }
     }
 
     override suspend fun stopFolder() = settings.setBackupFolder(null)

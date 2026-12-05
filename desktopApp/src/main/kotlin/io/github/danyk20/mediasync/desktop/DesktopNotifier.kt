@@ -24,6 +24,8 @@ import io.github.danyk20.mediasync.desktop.generated.resources.desktop_notice_fi
 import io.github.danyk20.mediasync.desktop.generated.resources.desktop_notice_received
 import io.github.danyk20.mediasync.desktop.generated.resources.desktop_notice_sent
 import io.github.danyk20.mediasync.desktop.generated.resources.desktop_peer_unknown
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_quiet_text
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_quiet_title
 import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_high_text
 import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_high_title
 import io.github.danyk20.mediasync.desktop.generated.resources.desktop_relay_nearly_text
