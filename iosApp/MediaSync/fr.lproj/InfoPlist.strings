@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "MediaSync utilise l'appareil photo pour scanner le code QR de votre appareil de réception lors du couplage. Rien n'est enregistré ni envoyé.";
+"NSPhotoLibraryUsageDescription" = "MediaSync lit vos photos et vidéos pour les envoyer, chiffrées, à votre propre appareil de réception.";
+"NSLocalNetworkUsageDescription" = "MediaSync trouve votre appareil de réception sur ce réseau Wi-Fi et communique avec lui.";

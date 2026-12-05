@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "MediaSync uses the camera to scan the QR code on your receiving device when you pair them. Nothing is recorded or sent.";
+"NSPhotoLibraryUsageDescription" = "MediaSync reads your photos and videos to send them to your own receiving device, encrypted.";
+"NSLocalNetworkUsageDescription" = "MediaSync finds and talks to your receiving device on this Wi-Fi network.";

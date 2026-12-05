@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "MediaSync usa la fotocamera per leggere il codice QR sul dispositivo di ricezione quando li abbini. Non viene registrato né inviato nulla.";
+"NSPhotoLibraryUsageDescription" = "MediaSync legge le tue foto e i tuoi video per inviarli, cifrati, al tuo dispositivo di ricezione.";
+"NSLocalNetworkUsageDescription" = "MediaSync trova il tuo dispositivo di ricezione su questa rete Wi-Fi e comunica con esso.";
