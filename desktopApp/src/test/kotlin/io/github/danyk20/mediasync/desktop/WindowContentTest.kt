@@ -32,6 +32,7 @@ import io.kotest.matchers.shouldBe
 import java.nio.file.Path
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -403,6 +404,8 @@ class WindowContentTest {
 
     private companion object {
         const val BACKUP_ROW = "Backup folder"
+        val WAITING_TEXT: String
+            get() = runBlocking { getString(keychainWaitingText(osName())) }
         const val READY_TEXT = "Ready to receive"
         const val SENDING_HOME_TEXT = "Not paired yet"
         const val WAIT_MILLIS = 15_000L

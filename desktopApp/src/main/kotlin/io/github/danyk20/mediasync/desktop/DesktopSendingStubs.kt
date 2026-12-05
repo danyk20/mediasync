@@ -70,7 +70,7 @@ class DesktopProducerDevice(
     override val addsFolders: Boolean = true
 
     override suspend fun addFolder() {
-        picker.pick(null)?.let { folders.add(it.toAbsolutePath()) }
+        picker.pick(null, folderPickerTitle())?.let { folders.add(it.toAbsolutePath()) }
     }
 }
 

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The MediaSync Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="desktop_relay_high_title" formatted="false">80 % du forfait relais utilisé</string>
+    <string name="desktop_relay_high_text">La synchro par Internet a utilisé %1$s Go sur les %2$s Go que le relais de Cloudflare transporte gratuitement ce mois-ci. Le Wi-Fi et les connexions directes ne comptent pas.</string>
+    <string name="desktop_relay_nearly_title">Le forfait relais est presque épuisé</string>
+    <string name="desktop_relay_nearly_text">La synchro par Internet cesse d'utiliser le relais à %1$s Go ce mois-ci, pour rester gratuite. Les appareils qui peuvent se connecter directement, ainsi que le Wi-Fi, continuent de synchroniser.</string>
+    <string name="desktop_relay_used_up_title">Le forfait relais est épuisé</string>
+    <string name="desktop_relay_used_up_text">Jusqu'à son renouvellement le mois prochain, les appareils qui ne peuvent pas se connecter directement ne se synchronisent que par Wi-Fi.</string>
+    <string name="desktop_failure_unreachable">%1$s introuvable. Vérifiez que les deux appareils sont sur le même réseau et que MediaSync est ouvert dessus.</string>
+    <string name="desktop_failure_connection_lost">La connexion avec %1$s a été interrompue. Rien n'est perdu : la prochaine synchro reprend là où celle-ci s'est arrêtée.</string>
+    <string name="desktop_failure_incompatible">%1$s utilise une autre version de MediaSync. Mettez l'appli à jour sur les deux appareils.</string>
+    <string name="desktop_failure_turbo_unreachable">%1$s introuvable, sur ce Wi-Fi ou directement. Sur %1$s, ouvrez MediaSync et choisissez Réception Turbo, puis réessayez ici.</string>
+    <string name="desktop_failure_turbo_not_set_up">%1$s n'est pas sur ce Wi-Fi. Pour Turbo hors d'un Wi-Fi partagé, les deux appareils doivent d'abord se synchroniser une fois sur le même Wi-Fi.</string>
+    <string name="desktop_notice_finished_title">Synchro terminée</string>
+    <string name="desktop_notice_failed_title">Échec de la synchro</string>
+    <string name="desktop_peer_unknown">l'autre appareil</string>
+    <string name="desktop_failure_not_paired">Aucun appareil récepteur n'est encore associé.</string>
+    <string name="desktop_failure_not_allowed">%1$s ne reconnaît plus cet ordinateur : il en a été retiré. Dissociez-le ici, puis associez-les à nouveau.</string>
+    <string name="desktop_failure_no_media_access">MediaSync ne peut pas lire les dossiers à envoyer. Vérifiez qu'ils existent et que MediaSync est autorisé à les lire.</string>
+    <plurals name="desktop_notice_sent">
+        <item quantity="one">%1$d photo ou vidéo envoyée à %2$s.</item>
+        <item quantity="many">%1$d photos et vidéos envoyées à %2$s.</item>
+        <item quantity="other">%1$d photos et vidéos envoyées à %2$s.</item>
+    </plurals>
+    <plurals name="desktop_notice_received">
+        <item quantity="one">%1$d photo ou vidéo reçue de %2$s.</item>
+        <item quantity="many">%1$d photos et vidéos reçues de %2$s.</item>
+        <item quantity="other">%1$d photos et vidéos reçues de %2$s.</item>
+    </plurals>
+    <plurals name="desktop_quiet_title">
+        <item quantity="one">Pas synchronisé depuis %1$d jour</item>
+        <item quantity="many">Pas synchronisé depuis %1$d jours</item>
+        <item quantity="other">Pas synchronisé depuis %1$d jours</item>
+    </plurals>
+    <plurals name="desktop_quiet_text">
+        <item quantity="one">%1$s n'a pas synchronisé depuis %2$d jour.</item>
+        <item quantity="many">%1$s n'a pas synchronisé depuis %2$d jours.</item>
+        <item quantity="other">%1$s n'a pas synchronisé depuis %2$d jours.</item>
+    </plurals>
+    <string name="desktop_status_not_synced">Pas encore synchronisé</string>
+    <string name="desktop_status_sending">Envoi…</string>
+    <string name="desktop_status_receiving">Réception…</string>
+    <string name="desktop_status_last_sync">Dernière synchro : %1$s</string>
+    <string name="desktop_status_last_sync_sent">Dernière synchro : %1$s · %2$d envoyés</string>
+    <string name="desktop_status_last_sync_received">Dernière synchro : %1$s · %2$d reçus</string>
+    <string name="desktop_when_today">aujourd'hui à %1$s</string>
+    <string name="desktop_when_yesterday">hier à %1$s</string>
+    <string name="desktop_when_date">%1$s %2$s</string>
+    <string name="desktop_tray_tooltip">MediaSync: %1$s</string>
+    <string name="desktop_keychain_mac">En attente du déverrouillage de Keychain…</string>
+    <string name="desktop_keychain_windows">En attente de Windows Credential Manager…</string>
+    <string name="desktop_keychain_linux">En attente du déverrouillage du trousseau système…</string>
+    <string name="desktop_sync_now">Synchroniser maintenant</string>
+    <string name="desktop_open_app">Ouvrir MediaSync</string>
+    <string name="desktop_quit">Quitter</string>
+    <string name="desktop_menu_file">Fichier</string>
+    <string name="desktop_menu_view">Affichage</string>
+    <string name="desktop_menu_help">Aide</string>
+    <string name="desktop_pair_device">Associer un appareil</string>
+    <string name="desktop_settings">Paramètres</string>
+    <string name="desktop_settings_ellipsis">Paramètres…</string>
+    <string name="desktop_documentation">Documentation</string>
+    <string name="desktop_check_updates">Rechercher des mises à jour</string>
+    <string name="desktop_about_title">À propos de MediaSync</string>
+    <string name="desktop_about_version">MediaSync %1$s</string>
+    <string name="desktop_ok">OK</string>
+    <string name="desktop_nav_overview">Aperçu</string>
+    <string name="desktop_nav_backup_folder">Dossier de sauvegarde</string>
+    <string name="desktop_nav_schedule">Planification</string>
+    <string name="desktop_nav_internet_sync">Synchronisation par Internet</string>
+    <string name="desktop_nav_folders">Dossiers</string>
+    <string name="desktop_nav_waiting">En attente</string>
+    <string name="desktop_nav_sending_order">Ordre d'envoi</string>
+    <string name="desktop_nav_diagnostics">Diagnostic</string>
+    <string name="desktop_folder_picker_title">Choisir un dossier</string>
+</resources>
