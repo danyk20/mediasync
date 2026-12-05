@@ -11,6 +11,8 @@ import io.github.danyk20.mediasync.sync.engine.MediaAccessDenied
  *
  * @property byteCount the original's size when PhotoKit tells it, else null: the source then counts the bytes itself.
  * @property availableLocally false for an original that is only in iCloud (M10 decision D2).
+ * @property albumIds the local ids of the user albums that hold the photo (none for a photo in no album).
+ * @property screenshot true for a screenshot, which [PhotoQuery.excludeScreenshots] leaves out.
  */
 data class PhotoAsset(
     val localId: String,
@@ -24,6 +26,8 @@ data class PhotoAsset(
     val album: String?,
     val video: Boolean,
     val availableLocally: Boolean,
+    val albumIds: Set<String> = emptySet(),
+    val screenshot: Boolean = false,
 )
 
 /** What the user allowed the app to read of the photo library. [LIMITED] is read as the chosen subset. */

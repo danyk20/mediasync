@@ -5,8 +5,10 @@
 package io.github.danyk20.mediasync.ios
 
 import io.github.danyk20.mediasync.platform.ios.PhotoAccess
+import io.github.danyk20.mediasync.platform.ios.PhotoAlbum
 import io.github.danyk20.mediasync.platform.ios.PhotoAsset
 import io.github.danyk20.mediasync.platform.ios.PhotoGateway
+import io.github.danyk20.mediasync.platform.ios.PhotoQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import okio.FileSystem
@@ -22,7 +24,8 @@ internal class E2eFolderGateway(private val folder: Path, private val fileSystem
     PhotoGateway {
     override fun access(): PhotoAccess = PhotoAccess.FULL
 
-    override fun assets(): List<PhotoAsset> = fileSystem.list(folder)
+    // The fixtures are always sent whole: the end-to-end test never sets a filter, so the query is not applied.
+    override fun assets(query: PhotoQuery): List<PhotoAsset> = fileSystem.list(folder)
         .filter { it.name.endsWith(".jpg") }
         .sortedBy { it.name }
         .mapIndexed { index, path ->
@@ -40,6 +43,8 @@ internal class E2eFolderGateway(private val folder: Path, private val fileSystem
                 availableLocally = true,
             )
         }
+
+    override fun albums(): List<PhotoAlbum> = emptyList()
 
     override fun stream(localId: String, sink: (ByteArray, Int) -> Unit) {
         fileSystem.read(folder / localId) {

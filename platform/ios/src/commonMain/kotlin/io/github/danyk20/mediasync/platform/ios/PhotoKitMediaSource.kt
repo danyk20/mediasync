@@ -38,6 +38,8 @@ class PhotoKitMediaSource(
     private val fingerprints: MediaFingerprintDao,
     private val exportDir: Path,
     private val fileSystem: FileSystem = FileSystem.SYSTEM,
+    /** Which photos to list, read at each [items] call so a change in settings applies to the next sync. */
+    private val query: () -> PhotoQuery = { PhotoQuery.Everything },
 ) : MediaSource {
 
     /** How many iCloud-only originals the last [items] call left out, for the UI to show. */
@@ -56,7 +58,7 @@ class PhotoKitMediaSource(
     override fun items(): List<SourceItem> {
         val access = gateway.access()
         if (access == PhotoAccess.DENIED || access == PhotoAccess.NOT_DETERMINED) throw PhotoAccessDenied()
-        val assets = gateway.assets()
+        val assets = gateway.assets(query())
         val local = assets.filter { it.availableLocally }
         skippedInCloud = assets.size - local.size
         return local.map(::itemOf)

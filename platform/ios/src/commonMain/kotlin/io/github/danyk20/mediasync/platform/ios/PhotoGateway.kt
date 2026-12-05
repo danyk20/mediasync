@@ -20,8 +20,11 @@ interface PhotoGateway {
      */
     suspend fun requestAccess(): PhotoAccess = access()
 
-    /** Every photo and video, originals only (an edit is not an original). */
-    fun assets(): List<PhotoAsset>
+    /** The photos and videos [query] selects, originals only (an edit is not an original). */
+    fun assets(query: PhotoQuery = PhotoQuery.Everything): List<PhotoAsset>
+
+    /** The user's albums (not the smart albums), by title. Same access check as [assets]. */
+    fun albums(): List<PhotoAlbum>
 
     /** One sequential pass over the original, no copy on disk. [sink] gets each chunk and its valid byte count. */
     fun stream(localId: String, sink: (ByteArray, Int) -> Unit)

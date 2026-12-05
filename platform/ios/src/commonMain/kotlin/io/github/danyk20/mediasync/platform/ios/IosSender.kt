@@ -18,6 +18,8 @@ import io.github.danyk20.mediasync.sync.android.SendLinks
 import io.github.danyk20.mediasync.sync.android.ServiceDiscovery
 import io.github.danyk20.mediasync.sync.android.TurboReceiveSearch
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.datetime.TimeZone
 import okio.Path.Companion.toPath
 
 /**
@@ -35,6 +37,8 @@ class IosSender(
     val settings: SettingsRepository,
     /** The photo library, for the UI to ask for access. */
     val gateway: PhotoGateway,
+    /** What the user chose to send: the albums and the screenshot rule. The dates come from [settings]. */
+    val sourceFilter: SourceFilterStore,
     lan: LanLinks,
     discovery: ServiceDiscovery,
     internet: InternetLinks,
@@ -55,7 +59,15 @@ class IosSender(
     private val leftOutStore = LeftOutStore(database.leftOutItemDao())
 
     /** The photos on the phone; copies made for sending go to [IosPaths.exports]. */
-    val source = PhotoKitMediaSource(gateway, database.mediaFingerprintDao(), paths.exports.toPath())
+    val source = PhotoKitMediaSource(
+        gateway,
+        database.mediaFingerprintDao(),
+        paths.exports.toPath(),
+        query = {
+            val range = blocking { settings.sendRange.first() }
+            sourceFilter.read().toQuery(range, TimeZone.currentSystemDefault())
+        },
+    )
 
     val leftOut = LeftOutItems(leftOutStore, source)
 

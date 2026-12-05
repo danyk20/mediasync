@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okio.IOException
 import okio.Path
+import platform.Foundation.NSCompoundPredicate
 import platform.Foundation.NSData
 import platform.Foundation.NSDate
 import platform.Foundation.NSError
@@ -35,6 +36,7 @@ import platform.Photos.PHAsset
 import platform.Photos.PHAssetCollection
 import platform.Photos.PHAssetCollectionSubtypeAlbumRegular
 import platform.Photos.PHAssetCollectionTypeAlbum
+import platform.Photos.PHAssetMediaSubtypePhotoScreenshot
 import platform.Photos.PHAssetMediaTypeImage
 import platform.Photos.PHAssetMediaTypeVideo
 import platform.Photos.PHAssetResource
@@ -78,22 +80,48 @@ class PhotoKitGateway : PhotoGateway {
         }
     }
 
-    override fun assets(): List<PhotoAsset> {
+    override fun assets(query: PhotoQuery): List<PhotoAsset> {
+        requireAccess()
+        if (query.albumIds?.isEmpty() == true) return emptyList()
+        val options = fetchOptions(query)
+        val fetched: List<PHAsset> = if (query.albumIds == null) {
+            PHAsset.fetchAssetsWithOptions(options).all<PHAsset>()
+        } else {
+            // An album that is gone is not in the fetch result, so it is skipped without an error.
+            val byId = LinkedHashMap<String, PHAsset>()
+            PHAssetCollection.fetchAssetCollectionsWithLocalIdentifiers(query.albumIds.toList(), null)
+                .all<PHAssetCollection>()
+                .forEach { album ->
+                    PHAsset.fetchAssetsInAssetCollection(album, options).all<PHAsset>().forEach { asset ->
+                        byId.getOrPut(asset.localIdentifier) { asset }
+                    }
+                }
+            byId.values.sortedBy { it.creationDate?.timeIntervalSince1970 ?: 0.0 }
+        }
+        val index = albumIndex()
+        return fetched.mapNotNull { it.toPhotoAsset(index) }
+    }
+
+    override fun albums(): List<PhotoAlbum> {
+        requireAccess()
+        return regularAlbums().mapNotNull { album ->
+            val title = album.localizedTitle ?: return@mapNotNull null
+            val count = PHAsset.fetchAssetsInAssetCollection(album, null).count().toInt()
+            PhotoAlbum(id = album.localIdentifier, title = title, itemCount = count)
+        }.sortedBy { it.title }
+    }
+
+    private fun requireAccess() {
         when (access()) {
             PhotoAccess.DENIED, PhotoAccess.NOT_DETERMINED -> throw PhotoAccessDenied()
             PhotoAccess.LIMITED, PhotoAccess.FULL -> Unit
         }
-        val albums = albumTitles()
-        val options = PHFetchOptions().apply {
-            predicate = NSPredicate.predicateWithFormat(
-                "mediaType == %d OR mediaType == %d",
-                PHAssetMediaTypeImage,
-                PHAssetMediaTypeVideo,
-            )
-            sortDescriptors = listOf(NSSortDescriptor("creationDate", true))
-            includeAssetSourceTypes = PHAssetSourceTypeUserLibrary
-        }
-        return PHAsset.fetchAssetsWithOptions(options).all<PHAsset>().mapNotNull { it.toPhotoAsset(albums) }
+    }
+
+    private fun fetchOptions(query: PhotoQuery): PHFetchOptions = PHFetchOptions().apply {
+        predicate = query.predicate()
+        sortDescriptors = listOf(NSSortDescriptor("creationDate", true))
+        includeAssetSourceTypes = PHAssetSourceTypeUserLibrary
     }
 
     override fun stream(localId: String, sink: (ByteArray, Int) -> Unit) {
@@ -132,21 +160,27 @@ class PhotoKitGateway : PhotoGateway {
         awaitClose { PHPhotoLibrary.sharedPhotoLibrary().unregisterChangeObserver(observer) }
     }
 
-    /** One fetch of every album's assets, so each asset gets its first album's title without a query per asset. */
-    private fun albumTitles(): Map<String, String> {
+    private fun regularAlbums(): List<PHAssetCollection> = PHAssetCollection.fetchAssetCollectionsWithType(
+        PHAssetCollectionTypeAlbum,
+        PHAssetCollectionSubtypeAlbumRegular,
+        null,
+    ).all<PHAssetCollection>()
+
+    /**
+     * One fetch of every album's assets, so each asset gets its first album's title and its album ids without a query
+     * per asset.
+     */
+    private fun albumIndex(): AlbumIndex {
         val titles = HashMap<String, String>()
-        val albums = PHAssetCollection.fetchAssetCollectionsWithType(
-            PHAssetCollectionTypeAlbum,
-            PHAssetCollectionSubtypeAlbumRegular,
-            null,
-        ).all<PHAssetCollection>()
-        for (album in albums) {
-            val title = album.localizedTitle ?: continue
+        val ids = HashMap<String, MutableSet<String>>()
+        for (album in regularAlbums()) {
+            val title = album.localizedTitle
             PHAsset.fetchAssetsInAssetCollection(album, null).all<PHAsset>().forEach { asset ->
-                titles.getOrPut(asset.localIdentifier) { title }
+                if (title != null) titles.getOrPut(asset.localIdentifier) { title }
+                ids.getOrPut(asset.localIdentifier) { mutableSetOf() } += album.localIdentifier
             }
         }
-        return titles
+        return AlbumIndex(titles, ids)
     }
 
     private fun resourceOf(localId: String): PHAssetResource {
@@ -170,7 +204,7 @@ class PhotoKitGateway : PhotoGateway {
         }
     }
 
-    private fun PHAsset.toPhotoAsset(albums: Map<String, String>): PhotoAsset? {
+    private fun PHAsset.toPhotoAsset(index: AlbumIndex): PhotoAsset? {
         val resource = originalResource(this) ?: return null
         val video = mediaType == PHAssetMediaTypeVideo
         val created = creationDate
@@ -185,16 +219,50 @@ class PhotoKitGateway : PhotoGateway {
             },
             modifiedAtMillis = modificationDate?.toMillis(),
             favorite = favorite,
-            album = albums[localIdentifier],
+            album = index.titles[localIdentifier],
             video = video,
             availableLocally = (resource.valueForKey("locallyAvailable") as? NSNumber)?.boolValue ?: true,
+            albumIds = index.albumIds[localIdentifier].orEmpty(),
+            screenshot = (mediaSubtypes.toLong() and PHAssetMediaSubtypePhotoScreenshot.toLong()) != 0L,
         )
     }
+
+    /** The album titles and album ids of every asset in a user album. */
+    private class AlbumIndex(val titles: Map<String, String>, val albumIds: Map<String, Set<String>>)
 
     private companion object {
         const val SECONDS_PER_MINUTE = 60
     }
 }
+
+/**
+ * The PhotoKit fetch for [PhotoQuery]: the photos and videos, minus screenshots when asked, between the two dates.
+ * Photos with no creation date match no date bound, so they are sent only when no range is set.
+ */
+private fun PhotoQuery.predicate(): NSPredicate {
+    val parts = mutableListOf(
+        NSPredicate.predicateWithFormat(
+            "mediaType == %d OR mediaType == %d",
+            PHAssetMediaTypeImage,
+            PHAssetMediaTypeVideo,
+        ),
+    )
+    if (excludeScreenshots) {
+        parts += NSPredicate.predicateWithFormat(
+            "(mediaSubtypes & %ld) == 0",
+            PHAssetMediaSubtypePhotoScreenshot.toLong(),
+        )
+    }
+    fromMillis?.let { parts += NSPredicate.predicateWithFormat("creationDate >= %@", it.toNSDate()) }
+    untilMillis?.let { parts += NSPredicate.predicateWithFormat("creationDate < %@", it.toNSDate()) }
+    return NSCompoundPredicate.andPredicateWithSubpredicates(parts)
+}
+
+/** NSDate counts from 1 January 2001; the epoch of [toMillis] is 978307200 seconds before that. */
+private fun Long.toNSDate(): NSDate = NSDate(
+    timeIntervalSinceReferenceDate =
+        this / MILLIS_PER_SECOND - SECONDS_1970_TO_2001,
+)
 
 /** The still photo (or the video) of an asset: never an edited version and never a Live Photo's paired video. */
 private fun originalResource(asset: PHAsset): PHAssetResource? {
@@ -232,6 +300,8 @@ private fun mimeTypeOf(uti: String, fileName: String, video: Boolean): String {
 private fun NSDate.toMillis(): Long = (timeIntervalSince1970 * MILLIS_PER_SECOND).toLong()
 
 private const val MILLIS_PER_SECOND = 1000.0
+
+private const val SECONDS_1970_TO_2001 = 978_307_200.0
 
 private inline fun <reified T : Any> PHFetchResult.all(): List<T> =
     (0uL until count()).mapNotNull { objectAtIndex(it) as? T }

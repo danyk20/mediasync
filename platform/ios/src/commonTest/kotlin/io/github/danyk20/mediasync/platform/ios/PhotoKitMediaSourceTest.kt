@@ -25,7 +25,10 @@ class PhotoKitMediaSourceTest {
     private val exports = root / "exports"
     private val gateway = FakePhotoGateway()
     private val dao = FakeFingerprintDao()
-    private val source = PhotoKitMediaSource(gateway, dao, exports, fileSystem)
+
+    /** The query the source reads at each listing; a test changes it to see the next listing follow. */
+    private var query = PhotoQuery.Everything
+    private val source = PhotoKitMediaSource(gateway, dao, exports, fileSystem, query = { query })
 
     @AfterTest
     fun removeTheExports() {
@@ -209,8 +212,87 @@ class PhotoKitMediaSourceTest {
         fileSystem.exists(exportOf("old")) shouldBe false
     }
 
-    private fun addPhoto(id: String, bytes: ByteArray) {
-        gateway.assets += localPhoto(id, bytes)
+    @Test
+    fun aDefaultQueryListsEveryPhoto() {
+        addPhoto("a", bytes(1_000))
+        addPhoto("shot", bytes(1_000), screenshot = true)
+
+        source.items().map { it.key } shouldBe listOf("a", "shot")
+    }
+
+    @Test
+    fun excludeScreenshotsDropsTheScreenshots() {
+        addPhoto("a", bytes(1_000))
+        addPhoto("shot", bytes(1_000), screenshot = true)
+        query = PhotoQuery(excludeScreenshots = true)
+
+        source.items().map { it.key } shouldBe listOf("a")
+    }
+
+    @Test
+    fun chosenAlbumsListOnlyTheirMembers() {
+        addPhoto("a", bytes(1_000), albumIds = setOf("album1"))
+        addPhoto("b", bytes(1_000), albumIds = setOf("album2"))
+        addPhoto("none", bytes(1_000))
+        query = PhotoQuery(albumIds = setOf("album1"))
+
+        source.items().map { it.key } shouldBe listOf("a")
+    }
+
+    @Test
+    fun anEmptyAlbumChoiceListsNothing() {
+        addPhoto("a", bytes(1_000), albumIds = setOf("album1"))
+        query = PhotoQuery(albumIds = emptySet())
+
+        source.items() shouldBe emptyList()
+    }
+
+    @Test
+    fun aRangeKeepsThePhotosTakenInIt() {
+        addPhoto("before", bytes(1_000), createdAtMillis = 999L)
+        addPhoto("from", bytes(1_000), createdAtMillis = 1_000L)
+        addPhoto("inside", bytes(1_000), createdAtMillis = 2_999L)
+        addPhoto("until", bytes(1_000), createdAtMillis = 3_000L)
+        addPhoto("undated", bytes(1_000), createdAtMillis = null)
+        query = PhotoQuery(fromMillis = 1_000L, untilMillis = 3_000L)
+
+        source.items().map { it.key } shouldBe listOf("from", "inside")
+    }
+
+    @Test
+    fun aPhotoLeftOutIsNeverFingerprinted() {
+        addPhoto("shot", bytes(1_000_000), screenshot = true)
+        query = PhotoQuery(excludeScreenshots = true)
+
+        source.items()
+
+        gateway.streams shouldBe 0
+        dao.rows.containsKey(PhotoKey.of("shot")) shouldBe false
+    }
+
+    @Test
+    fun aChangedQueryTakesEffectAtTheNextListing() {
+        addPhoto("a", bytes(1_000))
+        addPhoto("shot", bytes(1_000), screenshot = true)
+        source.items().size shouldBe 2
+
+        query = PhotoQuery(excludeScreenshots = true)
+
+        source.items().map { it.key } shouldBe listOf("a")
+    }
+
+    private fun addPhoto(
+        id: String,
+        bytes: ByteArray,
+        albumIds: Set<String> = emptySet(),
+        screenshot: Boolean = false,
+        createdAtMillis: Long? = 500_000L,
+    ) {
+        gateway.assets += localPhoto(id, bytes).copy(
+            albumIds = albumIds,
+            screenshot = screenshot,
+            createdAtMillis = createdAtMillis,
+        )
         gateway.contents[id] = bytes
     }
 
