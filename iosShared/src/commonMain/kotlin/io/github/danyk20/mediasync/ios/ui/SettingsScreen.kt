@@ -36,12 +36,54 @@ import androidx.compose.ui.unit.dp
 import io.github.danyk20.mediasync.core.model.PhotoDetails
 import io.github.danyk20.mediasync.core.model.SendingOrder
 import io.github.danyk20.mediasync.ios.ClipboardReader
-import io.github.danyk20.mediasync.ios.Strings
 import io.github.danyk20.mediasync.ios.components.LabeledRow
 import io.github.danyk20.mediasync.ios.components.NoticeBanner
 import io.github.danyk20.mediasync.ios.components.ScreenScaffold
 import io.github.danyk20.mediasync.ios.components.Tone
+import io.github.danyk20.mediasync.ios.generated.resources.Res
+import io.github.danyk20.mediasync.ios.generated.resources.ios_cancel
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_about
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_background_charging
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_background_charging_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_copy_diagnostics
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_device_name
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_device_name_hint
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_device_name_label
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_device_name_save
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_diagnostics
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_diagnostics_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_diagnostics_copied
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_forget_action
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_forget_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_forget_receiver
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_forget_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_manual_only
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_manual_only_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_mobile_data
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_mobile_data_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_not_paired_row
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_order_automatic
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_order_automatic_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_order_newest
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_order_newest_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_order_oldest
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_order_oldest_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_photo_details
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_photo_keep
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_photo_keep_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_photo_remove_all
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_photo_remove_all_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_photo_remove_location
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_photo_remove_location_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_receiver_name
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_receiver_section
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_sending_order
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_sync_on_open
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_sync_on_open_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_version
 import io.github.danyk20.mediasync.ios.model.SettingsModel
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The settings screen: the receiving device (and forgetting it), the photo details and sending order, the name this
@@ -55,7 +97,7 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
     val name by model.deviceName.collectAsState()
     var copied by remember { mutableStateOf(false) }
     var confirmForget by remember { mutableStateOf(false) }
-    ScreenScaffold(title = Strings.SETTINGS_TITLE, onBack = null, bottomBar = bottomBar) {
+    ScreenScaffold(title = stringResource(Res.string.ios_settings_title), onBack = null, bottomBar = bottomBar) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -66,7 +108,9 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
             DeviceNameSection(name = name, onRename = model::renameDevice)
             SyncRows(model)
             MobileDataRow(model)
-            Section(Strings.ABOUT_SECTION) { LabeledRow(Strings.VERSION_ROW, model.appVersion) }
+            Section(stringResource(Res.string.ios_settings_about)) {
+                LabeledRow(stringResource(Res.string.ios_settings_version), model.appVersion)
+            }
             DiagnosticsSection(
                 copied = copied,
                 onCopy = {
@@ -80,15 +124,17 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
         if (confirmForget) {
             AlertDialog(
                 onDismissRequest = { confirmForget = false },
-                title = { Text(Strings.forgetTitle(receiverName)) },
-                text = { Text(Strings.FORGET_BODY) },
+                title = { Text(stringResource(Res.string.ios_settings_forget_title, receiverName)) },
+                text = { Text(stringResource(Res.string.ios_settings_forget_body)) },
                 confirmButton = {
                     TextButton(onClick = {
                         confirmForget = false
                         model.forgetReceiver()
-                    }) { Text(Strings.FORGET_ACTION) }
+                    }) { Text(stringResource(Res.string.ios_settings_forget_action)) }
                 },
-                dismissButton = { TextButton(onClick = { confirmForget = false }) { Text(Strings.CANCEL) } },
+                dismissButton = {
+                    TextButton(onClick = { confirmForget = false }) { Text(stringResource(Res.string.ios_cancel)) }
+                },
             )
         }
     }
@@ -104,67 +150,96 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ReceiverSection(receiver: String?, onForget: () -> Unit) = Section(Strings.RECEIVER_SECTION) {
-    LabeledRow(Strings.RECEIVER_NAME_ROW, receiver ?: Strings.NOT_PAIRED_ROW)
-    if (receiver != null) {
-        OutlinedButton(onClick = onForget, modifier = Modifier.fillMaxWidth()) { Text(Strings.FORGET_RECEIVER) }
+private fun ReceiverSection(receiver: String?, onForget: () -> Unit) =
+    Section(stringResource(Res.string.ios_settings_receiver_section)) {
+        LabeledRow(
+            stringResource(Res.string.ios_settings_receiver_name),
+            receiver ?: stringResource(Res.string.ios_settings_not_paired_row),
+        )
+        if (receiver != null) {
+            OutlinedButton(onClick = onForget, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.ios_settings_forget_receiver))
+            }
+        }
     }
-}
 
 @Composable
 private fun PhotoDetailsSection(selected: PhotoDetails, onSelect: (PhotoDetails) -> Unit) =
-    Section(Strings.PHOTO_DETAILS_SECTION) {
-        OptionRow(selected == PhotoDetails.KEEP_ALL, Strings.PHOTO_KEEP, Strings.PHOTO_KEEP_BODY) {
+    Section(stringResource(Res.string.ios_settings_photo_details)) {
+        OptionRow(
+            selected == PhotoDetails.KEEP_ALL,
+            stringResource(Res.string.ios_settings_photo_keep),
+            stringResource(Res.string.ios_settings_photo_keep_body),
+        ) {
             onSelect(PhotoDetails.KEEP_ALL)
         }
         OptionRow(
             selected == PhotoDetails.REMOVE_LOCATION,
-            Strings.PHOTO_REMOVE_LOCATION,
-            Strings.PHOTO_REMOVE_LOCATION_BODY,
+            stringResource(Res.string.ios_settings_photo_remove_location),
+            stringResource(Res.string.ios_settings_photo_remove_location_body),
         ) {
             onSelect(PhotoDetails.REMOVE_LOCATION)
         }
-        OptionRow(selected == PhotoDetails.REMOVE_ALL, Strings.PHOTO_REMOVE_ALL, Strings.PHOTO_REMOVE_ALL_BODY) {
+        OptionRow(
+            selected == PhotoDetails.REMOVE_ALL,
+            stringResource(Res.string.ios_settings_photo_remove_all),
+            stringResource(Res.string.ios_settings_photo_remove_all_body),
+        ) {
             onSelect(PhotoDetails.REMOVE_ALL)
         }
     }
 
 @Composable
 private fun SendingOrderSection(selected: SendingOrder, onSelect: (SendingOrder) -> Unit) =
-    Section(Strings.SENDING_ORDER_SECTION) {
-        OptionRow(selected == SendingOrder.AUTOMATIC, Strings.ORDER_AUTOMATIC, Strings.ORDER_AUTOMATIC_BODY) {
+    Section(stringResource(Res.string.ios_settings_sending_order)) {
+        OptionRow(
+            selected == SendingOrder.AUTOMATIC,
+            stringResource(Res.string.ios_settings_order_automatic),
+            stringResource(Res.string.ios_settings_order_automatic_body),
+        ) {
             onSelect(SendingOrder.AUTOMATIC)
         }
-        OptionRow(selected == SendingOrder.NEWEST_FIRST, Strings.ORDER_NEWEST, Strings.ORDER_NEWEST_BODY) {
+        OptionRow(
+            selected == SendingOrder.NEWEST_FIRST,
+            stringResource(Res.string.ios_settings_order_newest),
+            stringResource(Res.string.ios_settings_order_newest_body),
+        ) {
             onSelect(SendingOrder.NEWEST_FIRST)
         }
-        OptionRow(selected == SendingOrder.OLDEST_FIRST, Strings.ORDER_OLDEST, Strings.ORDER_OLDEST_BODY) {
+        OptionRow(
+            selected == SendingOrder.OLDEST_FIRST,
+            stringResource(Res.string.ios_settings_order_oldest),
+            stringResource(Res.string.ios_settings_order_oldest_body),
+        ) {
             onSelect(SendingOrder.OLDEST_FIRST)
         }
     }
 
 /** The name field: the user's own name for this iPhone, saved with the button; empty means the default. */
 @Composable
-private fun DeviceNameSection(name: String, onRename: (String) -> Unit) = Section(Strings.DEVICE_NAME_SECTION) {
-    var text by remember(name) { mutableStateOf(name) }
-    OutlinedTextField(
-        value = text,
-        onValueChange = { text = it },
-        label = { Text(Strings.DEVICE_NAME_LABEL) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Text(Strings.DEVICE_NAME_HINT, style = MaterialTheme.typography.bodySmall)
-    Button(onClick = { onRename(text) }, modifier = Modifier.fillMaxWidth()) { Text(Strings.DEVICE_NAME_SAVE) }
-}
+private fun DeviceNameSection(name: String, onRename: (String) -> Unit) =
+    Section(stringResource(Res.string.ios_settings_device_name)) {
+        var text by remember(name) { mutableStateOf(name) }
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text(stringResource(Res.string.ios_settings_device_name_label)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(stringResource(Res.string.ios_settings_device_name_hint), style = MaterialTheme.typography.bodySmall)
+        Button(onClick = {
+            onRename(text)
+        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.ios_settings_device_name_save)) }
+    }
 
 /** The switch that lets internet sync use mobile data: the shared setting, off at first. */
 @Composable
 private fun MobileDataRow(model: SettingsModel) {
     val on by model.internetOverMobileData.collectAsState()
     SwitchRow(
-        label = Strings.MOBILE_DATA_SYNC,
-        body = Strings.MOBILE_DATA_SYNC_BODY,
+        label = stringResource(Res.string.ios_settings_mobile_data),
+        body = stringResource(Res.string.ios_settings_mobile_data_body),
         on = on,
         onChange = model::setInternetOverMobileData,
     )
@@ -177,22 +252,22 @@ private fun SyncRows(model: SettingsModel) {
     val syncOn by model.syncOnOpen.collectAsState()
     val chargingOnly by model.backgroundOnlyWhileCharging.collectAsState()
     SwitchRow(
-        label = Strings.MANUAL_ONLY,
-        body = Strings.MANUAL_ONLY_DESCRIPTION,
+        label = stringResource(Res.string.ios_settings_manual_only),
+        body = stringResource(Res.string.ios_settings_manual_only_body),
         on = manualOnly,
         onChange = model::setManualSyncOnly,
     )
     // Manual sync only leaves these two with nothing to do, so they are shown but cannot change.
     SwitchRow(
-        label = Strings.SYNC_ON_OPEN,
-        body = Strings.SYNC_ON_OPEN_BODY,
+        label = stringResource(Res.string.ios_settings_sync_on_open),
+        body = stringResource(Res.string.ios_settings_sync_on_open_body),
         on = syncOn,
         onChange = model::setSyncOnOpen,
         enabled = !manualOnly,
     )
     SwitchRow(
-        label = Strings.BACKGROUND_CHARGING,
-        body = Strings.BACKGROUND_CHARGING_BODY,
+        label = stringResource(Res.string.ios_settings_background_charging),
+        body = stringResource(Res.string.ios_settings_background_charging_body),
         on = chargingOnly,
         onChange = model::setBackgroundOnlyWhileCharging,
         enabled = !manualOnly,
@@ -214,11 +289,14 @@ private fun SwitchRow(label: String, body: String, on: Boolean, onChange: (Boole
     }
 
 @Composable
-private fun DiagnosticsSection(copied: Boolean, onCopy: () -> Unit) = Section(Strings.DIAGNOSTICS_SECTION) {
-    Text(Strings.DIAGNOSTICS_BODY, style = MaterialTheme.typography.bodyMedium)
-    OutlinedButton(onClick = onCopy, modifier = Modifier.fillMaxWidth()) { Text(Strings.COPY_DIAGNOSTICS) }
-    if (copied) NoticeBanner(Strings.DIAGNOSTICS_COPIED, Tone.OK)
-}
+private fun DiagnosticsSection(copied: Boolean, onCopy: () -> Unit) =
+    Section(stringResource(Res.string.ios_settings_diagnostics)) {
+        Text(stringResource(Res.string.ios_settings_diagnostics_body), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick = onCopy, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.ios_settings_copy_diagnostics))
+        }
+        if (copied) NoticeBanner(stringResource(Res.string.ios_settings_diagnostics_copied), Tone.OK)
+    }
 
 /** One choice of a radio group: its [label] and what it does, and the tap that picks it. */
 @Composable

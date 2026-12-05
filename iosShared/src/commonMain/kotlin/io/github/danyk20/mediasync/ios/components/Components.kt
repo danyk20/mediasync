@@ -29,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import io.github.danyk20.mediasync.ios.Strings
+import io.github.danyk20.mediasync.ios.generated.resources.Res
+import io.github.danyk20.mediasync.ios.generated.resources.ios_back
+import org.jetbrains.compose.resources.stringResource
 
 /** How a card or banner looks: what it is about, from calm to urgent. */
 enum class Tone { INFO, OK, WARNING, ERROR }
@@ -101,7 +103,7 @@ fun ScreenScaffold(
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = {
-                    if (onBack != null) TextButton(onClick = onBack) { Text(Strings.BACK) }
+                    if (onBack != null) TextButton(onClick = onBack) { Text(stringResource(Res.string.ios_back)) }
                 },
             )
         },

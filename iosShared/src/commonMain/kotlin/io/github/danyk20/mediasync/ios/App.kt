@@ -15,11 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import io.github.danyk20.mediasync.ios.generated.resources.Res
+import io.github.danyk20.mediasync.ios.generated.resources.ios_nav_home
+import io.github.danyk20.mediasync.ios.generated.resources.ios_nav_settings
 import io.github.danyk20.mediasync.ios.model.AppModel
 import io.github.danyk20.mediasync.ios.model.Screen
 import io.github.danyk20.mediasync.ios.ui.HomeScreen
 import io.github.danyk20.mediasync.ios.ui.PairingScreen
 import io.github.danyk20.mediasync.ios.ui.SettingsScreen
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The root of the iPhone app: the screen the [model] shows. [camera] is the platform's camera view for the pairing
@@ -69,7 +73,7 @@ private fun NavBar(onHome: () -> Unit, onSettings: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
-        TextButton(onClick = onHome) { Text(Strings.NAV_HOME) }
-        TextButton(onClick = onSettings) { Text(Strings.NAV_SETTINGS) }
+        TextButton(onClick = onHome) { Text(stringResource(Res.string.ios_nav_home)) }
+        TextButton(onClick = onSettings) { Text(stringResource(Res.string.ios_nav_settings)) }
     }
 }

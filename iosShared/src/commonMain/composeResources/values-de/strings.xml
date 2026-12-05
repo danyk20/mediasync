@@ -1,10 +1,177 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ios_app_name">MediaSync</string>
+    <string name="ios_back">Zurück</string>
     <string name="ios_cancel">Abbrechen</string>
+    <string name="ios_try_again">Erneut versuchen</string>
+    <string name="ios_stop">Stoppen</string>
     <string name="ios_sync_now">Jetzt synchronisieren</string>
     <plurals name="ios_items">
         <item quantity="one">%1$d Element</item>
         <item quantity="other">%1$d Elemente</item>
     </plurals>
+    <plurals name="ios_photos">
+        <item quantity="one">%1$d Foto</item>
+        <item quantity="other">%1$d Fotos</item>
+    </plurals>
+
+    <string name="ios_nav_home">Start</string>
+    <string name="ios_nav_settings">Einstellungen</string>
+    <string name="ios_home_title">MediaSync</string>
+
+    <string name="ios_pairing_title">Mit einem Empfänger koppeln</string>
+    <string name="ios_pairing_instructions">Öffne auf dem empfangenden Gerät MediaSync und zeige den Kopplungscode an. Scanne ihn mit der Kamera oder kopiere den angezeigten Link und tippe auf Einfügen.</string>
+    <string name="ios_pairing_scan_code">Code scannen</string>
+    <string name="ios_pairing_scan_hint">Halte die Kamera auf den QR-Code auf dem empfangenden Gerät.</string>
+    <string name="ios_pairing_type_instead">Stattdessen den Link einfügen</string>
+    <string name="ios_pairing_camera_denied">MediaSync kann die Kamera nicht verwenden. Erlaube die Kamera für MediaSync in den Einstellungen oder füge stattdessen den Link ein.</string>
+    <string name="ios_pairing_no_camera">Dieses Gerät hat keine Kamera. Füge stattdessen den Link ein.</string>
+    <string name="ios_pairing_paste">Einfügen</string>
+    <string name="ios_pairing_check_link">Link prüfen</string>
+    <string name="ios_pairing_link_label">Kopplungslink</string>
+    <string name="ios_pairing_not_a_code">Das ist kein MediaSync-Kopplungslink. Kopiere den ganzen Link vom empfangenden Gerät.</string>
+    <string name="ios_pairing_confirm_action">Koppeln</string>
+    <string name="ios_pairing_confirm_title">Mit %1$s koppeln?</string>
+    <string name="ios_pairing_confirm_body">Kopple nur mit einem empfangenden Gerät, das dir gehört. Danach sendet dieses iPhone seine neuen Fotos und Videos dorthin.</string>
+    <string name="ios_pairing_pairing_title">Kopplung mit %1$s</string>
+    <string name="ios_pairing_paired_title">Gekoppelt mit %1$s</string>
+    <string name="ios_pairing_in_progress_body">Tippe auf dem empfangenden Gerät auf Erlauben.</string>
+    <string name="ios_pairing_paired_body">Neue Fotos und Videos werden gesendet, sobald dieses iPhone es erreicht, im WLAN oder über das Internet.</string>
+    <string name="ios_pairing_failed_title">Kopplung hat nicht geklappt</string>
+    <string name="ios_pairing_declined">Das empfangende Gerät hat die Kopplung abgelehnt.</string>
+    <string name="ios_pairing_expired">Dieser Kopplungscode ist abgelaufen. Zeige auf dem empfangenden Gerät einen neuen Code an.</string>
+    <string name="ios_pairing_no_answer">Das empfangende Gerät hat nicht rechtzeitig geantwortet.</string>
+    <string name="ios_pairing_unreachable">Das empfangende Gerät wurde nicht gefunden. Prüfe, ob beide Geräte im selben Netzwerk sind und MediaSync dort geöffnet ist.</string>
+    <string name="ios_pairing_connection_lost">Die Verbindung wurde während der Kopplung unterbrochen.</string>
+    <string name="ios_pairing_incompatible">Auf dem empfangenden Gerät läuft eine MediaSync-Version, die zu dieser App nicht passt.</string>
+    <string name="ios_no_media_access_body">Kein Zugriff auf Fotos. Erlaube MediaSync in den Einstellungen, sie zu lesen, und synchronisiere dann erneut.</string>
+
+    <string name="ios_home_not_paired_title">Noch nicht gekoppelt</string>
+    <string name="ios_home_not_paired_body">Kopple zuerst ein empfangendes Gerät. Bis dahin wird nichts gesendet.</string>
+    <string name="ios_home_pair_now">Mit einem Empfänger koppeln</string>
+    <string name="ios_home_needs_photos_title">Zugriff auf deine Fotos erlauben</string>
+    <string name="ios_home_needs_photos_body">MediaSync sendet die Fotos und Videos, die du auswählst. Dafür braucht es Zugriff auf deine Mediathek.</string>
+    <string name="ios_home_allow_access">Zugriff erlauben</string>
+    <string name="ios_home_denied_title">Fotozugriff ist aus</string>
+    <string name="ios_home_denied_body">Schalte in den Einstellungen den Fotozugriff für MediaSync ein, um deine Fotos und Videos zu senden.</string>
+    <string name="ios_home_open_settings">Einstellungen öffnen</string>
+    <string name="ios_home_limited_title">Nur einige Fotos werden gesendet</string>
+    <string name="ios_home_limited_body">Gesendet werden nur die Fotos, die du freigegeben hast. Wähle weitere aus, damit sie auch gesendet werden.</string>
+    <string name="ios_home_choose_photos">Fotos auswählen</string>
+    <string name="ios_home_waiting_wifi_title">Warten auf WLAN</string>
+    <string name="ios_home_waiting_wifi_body">Das Senden wartet auf ein WLAN, bei dem der Datenmodus aus ist. Verbinde dich damit, dann geht das Senden weiter.</string>
+    <string name="ios_home_connecting_title">Verbindung wird aufgebaut</string>
+    <string name="ios_home_connecting_body">Das empfangende Gerät wird erreicht. Noch wurde keine Datei übertragen.</string>
+    <string name="ios_home_sending_title">Wird gesendet</string>
+    <string name="ios_home_sending_internet_title">Wird über das Internet gesendet</string>
+    <string name="ios_home_done_title">Alles ist gesendet</string>
+    <string name="ios_home_ready_title">Bereit</string>
+    <string name="ios_home_ready_body">Neue Fotos und Videos werden gesendet, sobald dieses iPhone das empfangende Gerät erreicht, im WLAN oder über das Internet.</string>
+    <string name="ios_home_failed_title">Die letzte Synchronisierung ist nicht fertig geworden</string>
+    <string name="ios_home_stalled_title">Der letzte Versuch hat nicht geklappt</string>
+    <string name="ios_home_stalled_body">%1$s MediaSync versucht es später erneut.</string>
+    <string name="ios_failure_not_paired">Es ist kein empfangendes Gerät gekoppelt.</string>
+    <string name="ios_failure_connection_dropped">Die Verbindung wurde unterbrochen. Was gesendet wurde, bleibt erhalten; der Rest wird beim nächsten Mal gesendet.</string>
+    <string name="ios_failure_not_allowed">Das empfangende Gerät kennt dieses iPhone nicht mehr. Kopple erneut.</string>
+    <string name="ios_failure_turbo_unreachable">Das empfangende Gerät ist nicht in diesem WLAN, und sein Turbo-Empfang ist aus.</string>
+    <string name="ios_failure_turbo_not_set_up">Turbo ist noch nicht eingerichtet. Eine Synchronisierung über WLAN richtet es ein.</string>
+    <string name="ios_problem_no_wifi">WLAN war nicht nutzbar.</string>
+    <string name="ios_problem_connection">Die Verbindung wurde unterbrochen.</string>
+    <string name="ios_problem_hot">Dieses iPhone war zu heiß, um weiter zu senden.</string>
+    <string name="ios_problem_low_battery">Der Akku war zu schwach, um weiter zu senden.</string>
+    <string name="ios_problem_unreachable">Das empfangende Gerät wurde in diesem Netzwerk nicht gefunden.</string>
+    <plurals name="ios_note_held_back">
+        <item quantity="one">%1$d Element wegen der Einstellung für Fotodetails zurückgehalten.</item>
+        <item quantity="other">%1$d Elemente wegen der Einstellung für Fotodetails zurückgehalten.</item>
+    </plurals>
+    <plurals name="ios_note_left_out">
+        <item quantity="one">%1$d Element von dir ausgelassen.</item>
+        <item quantity="other">%1$d Elemente von dir ausgelassen.</item>
+    </plurals>
+    <plurals name="ios_note_icloud_only">
+        <item quantity="one">%1$d Foto nur in iCloud, nicht gesendet.</item>
+        <item quantity="other">%1$d Fotos nur in iCloud, nicht gesendet.</item>
+    </plurals>
+    <plurals name="ios_note_waiting_for_space">
+        <item quantity="one">%1$d Element passte beim letzten Mal nicht auf das empfangende Gerät.</item>
+        <item quantity="other">%1$d Elemente passten beim letzten Mal nicht auf das empfangende Gerät.</item>
+    </plurals>
+    <string name="ios_waiting_to_send">Wartet auf das Senden: %1$s, %2$s.</string>
+    <string name="ios_last_sync_ago">Letzte Synchronisierung %1$s.</string>
+    <plurals name="ios_time_left_seconds">
+        <item quantity="one">noch %1$d Sekunde</item>
+        <item quantity="other">noch %1$d Sekunden</item>
+    </plurals>
+    <string name="ios_time_left_minutes">noch etwa %1$d Min.</string>
+    <plurals name="ios_sending_progress">
+        <item quantity="one">%1$d von %2$d Element, %3$s von %4$s</item>
+        <item quantity="other">%1$d von %2$d Elementen, %3$s von %4$s</item>
+    </plurals>
+    <plurals name="ios_sending_progress_speed">
+        <item quantity="one">%1$d von %2$d Element, %3$s von %4$s, %5$s</item>
+        <item quantity="other">%1$d von %2$d Elementen, %3$s von %4$s, %5$s</item>
+    </plurals>
+    <plurals name="ios_sending_progress_speed_left">
+        <item quantity="one">%1$d von %2$d Element, %3$s von %4$s, %5$s, %6$s</item>
+        <item quantity="other">%1$d von %2$d Elementen, %3$s von %4$s, %5$s, %6$s</item>
+    </plurals>
+    <string name="ios_ago_just_now">gerade eben</string>
+    <plurals name="ios_ago_minutes">
+        <item quantity="one">vor %1$d Min.</item>
+        <item quantity="other">vor %1$d Min.</item>
+    </plurals>
+    <string name="ios_ago_hours">vor %1$d Std.</string>
+    <string name="ios_ago_yesterday">gestern</string>
+    <plurals name="ios_ago_days">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
+
+    <string name="ios_local_network_title">Empfänger in diesem WLAN finden</string>
+    <string name="ios_local_network_body">iOS fragt um Erlaubnis, Geräte im lokalen Netzwerk zu finden. Frag jetzt, damit die Frage nicht während einer Synchronisierung kommt.</string>
+    <string name="ios_local_network_find">Empfänger suchen</string>
+    <string name="ios_local_network_searching">Suche nach Empfängern...</string>
+    <string name="ios_local_network_found">Ein empfangendes Gerät hat geantwortet. Das Senden kann es erreichen.</string>
+    <string name="ios_local_network_not_found">Kein empfangendes Gerät hat geantwortet. Prüfe, ob MediaSync darauf und in diesem WLAN geöffnet ist und ob „Lokales Netzwerk“ für MediaSync in den Einstellungen erlaubt ist.</string>
+
+    <string name="ios_settings_title">Einstellungen</string>
+    <string name="ios_settings_receiver_section">Empfänger</string>
+    <string name="ios_settings_receiver_name">Name</string>
+    <string name="ios_settings_not_paired_row">Nicht gekoppelt</string>
+    <string name="ios_settings_forget_receiver">Empfänger vergessen</string>
+    <string name="ios_settings_forget_title">%1$s vergessen?</string>
+    <string name="ios_settings_forget_body">Dieses iPhone sendet nicht mehr dorthin, bis du erneut koppelst. Was schon gesendet wurde, bleibt vermerkt.</string>
+    <string name="ios_settings_forget_action">Vergessen</string>
+    <string name="ios_settings_photo_details">Fotodetails</string>
+    <string name="ios_settings_photo_keep">Alle Details behalten</string>
+    <string name="ios_settings_photo_keep_body">Alles wird unverändert gesendet.</string>
+    <string name="ios_settings_photo_remove_location">Standort entfernen</string>
+    <string name="ios_settings_photo_remove_location_body">Orte werden entfernt: GPS, Ortsnamen und der Standort von Videos. Alles andere bleibt.</string>
+    <string name="ios_settings_photo_remove_all">Alle Details entfernen</string>
+    <string name="ios_settings_photo_remove_all_body">Standort, Kamera, Telefon, Bildunterschriften, Album und Favorit werden entfernt. Datum, Ausrichtung und Farben bleiben. Bewegte Fotos und Ultra-HDR-Fotos werden als normale Fotos gesendet. RAW-Fotos werden nicht gesendet.</string>
+    <string name="ios_settings_sending_order">Sendereihenfolge</string>
+    <string name="ios_settings_order_automatic">Automatisch</string>
+    <string name="ios_settings_order_automatic_body">Zuerst das Neueste. Über das Internet zuerst Fotos, dann Videos, damit schneller mehr ankommt.</string>
+    <string name="ios_settings_order_newest">Neueste zuerst</string>
+    <string name="ios_settings_order_newest_body">Was du zuletzt aufgenommen hast, kommt zuerst an.</string>
+    <string name="ios_settings_order_oldest">Älteste zuerst</string>
+    <string name="ios_settings_order_oldest_body">Ab den ältesten Fotos und Videos.</string>
+    <string name="ios_settings_device_name">Gerätename</string>
+    <string name="ios_settings_device_name_label">Name, der dem empfangenden Gerät angezeigt wird</string>
+    <string name="ios_settings_device_name_save">Name speichern</string>
+    <string name="ios_settings_device_name_hint">Lass das Feld leer, um den Standardnamen zu verwenden.</string>
+    <string name="ios_settings_manual_only">Nur manuelle Synchronisierung</string>
+    <string name="ios_settings_manual_only_body">Sendet nur, wenn du auf Jetzt synchronisieren tippst. Keine Synchronisierung im Hintergrund oder automatisch.</string>
+    <string name="ios_settings_sync_on_open">Synchronisieren, wenn die App öffnet</string>
+    <string name="ios_settings_sync_on_open_body">Startet bei jedem Öffnen von MediaSync eine Synchronisierung, wenn Fotos warten.</string>
+    <string name="ios_settings_background_charging">Nur beim Laden</string>
+    <string name="ios_settings_background_charging_body">Im Hintergrund nur senden, wenn das iPhone angesteckt ist.</string>
+    <string name="ios_settings_mobile_data">Mobile Daten für Synchronisierung über das Internet nutzen</string>
+    <string name="ios_settings_mobile_data_body">Sendet über das Internet auch über mobile Daten. Anfangs aus: mobile Daten können Geld kosten.</string>
+    <string name="ios_settings_about">Info</string>
+    <string name="ios_settings_version">Version</string>
+    <string name="ios_settings_diagnostics">Diagnose</string>
+    <string name="ios_settings_diagnostics_body">Das Protokoll der letzten Schritte, um Fehler zu finden.</string>
+    <string name="ios_settings_copy_diagnostics">Diagnose kopieren</string>
+    <string name="ios_settings_diagnostics_copied">Kopiert. Füge es in eine Nachricht an den Entwickler ein.</string>
 </resources>
