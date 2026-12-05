@@ -46,6 +46,9 @@ internal object CaptureDates {
     private val VIDEO_TYPES = setOf("video/mp4", "video/quicktime", "video/3gpp", "video/3gpp2")
     private const val SECONDS_PER_MINUTE = 60
 
+    /** A producer's offset is believed within ±18 h: real zones reach from -12 h to +14 h. */
+    private const val MAX_OFFSET_MINUTES = 18 * 60
+
     /**
      * @param file a readable, writable, seekable descriptor of the complete file.
      * @param addTimeZone whether to add the zone to a photo's date that has none.
@@ -102,9 +105,10 @@ internal object CaptureDates {
     }
 
     /** The producer's offset for a gallery date, as it said; for other dates, this phone's zone's at that moment. */
-    private fun offsetOf(date: CaptureDate, descriptor: MediaDescriptor, zone: ZoneId): ZoneOffset {
+    internal fun offsetOf(date: CaptureDate, descriptor: MediaDescriptor, zone: ZoneId): ZoneOffset {
         val known = descriptor.meta.utcOffsetMinutes.takeIf { date.source == DateSource.GALLERY }
-        return known?.let { ZoneOffset.ofTotalSeconds(it * SECONDS_PER_MINUTE) }
+        return known?.takeIf { it in -MAX_OFFSET_MINUTES..MAX_OFFSET_MINUTES }
+            ?.let { ZoneOffset.ofTotalSeconds(it * SECONDS_PER_MINUTE) }
             ?: zone.rules.getOffset(Instant.ofEpochMilli(date.epochMillis))
     }
 }

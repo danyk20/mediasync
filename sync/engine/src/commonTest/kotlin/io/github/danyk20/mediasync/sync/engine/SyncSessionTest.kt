@@ -20,6 +20,15 @@ import io.github.danyk20.mediasync.sync.engine.testing.GuardedList
 import io.github.danyk20.mediasync.sync.engine.testing.deviceId
 import io.github.danyk20.mediasync.sync.engine.testing.runBothSides
 import io.github.danyk20.mediasync.sync.protocol.Bye
+import io.github.danyk20.mediasync.sync.protocol.FileBegin
+import io.github.danyk20.mediasync.sync.protocol.FileEnd
+import io.github.danyk20.mediasync.sync.protocol.Hello
+import io.github.danyk20.mediasync.sync.protocol.Offer
+import io.github.danyk20.mediasync.sync.protocol.OfferItem
+import io.github.danyk20.mediasync.sync.protocol.OfferResponse
+import io.github.danyk20.mediasync.sync.protocol.PROTOCOL_VERSION
+import io.github.danyk20.mediasync.sync.protocol.ProtocolException
+import io.github.danyk20.mediasync.sync.protocol.WireRole
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -49,9 +58,9 @@ class SyncSessionTest {
     }
 
     /** The consumer phone, with the producer already paired. */
-    private inner class Consumer(sink: FakeMediaSink = FakeMediaSink()) {
+    private inner class Consumer(sink: FakeMediaSink = FakeMediaSink(), recordFails: Boolean = false) {
         val registry = FakePeerRegistry(PairedPeer(producerId, "Producer", DeviceRole.PRODUCER))
-        val ledger = FakeReceivedLedger()
+        val ledger = FakeReceivedLedger(failRecords = recordFails)
         val sink = sink
     }
 
@@ -310,6 +319,19 @@ class SyncSessionTest {
     }
 
     @Test
+    fun `a file stored before its record fails is acknowledged`() {
+        val producer = Producer(listOf(media("a", MIB)))
+        val consumer = Consumer(recordFails = true)
+
+        val (sent, served) = sync(producer, consumer)
+
+        sent.getOrThrow().failed shouldBe 0
+        served.getOrThrow() shouldBe
+            ServeResult.Synced(received = 1, alreadyHad = 0, failed = 0, bytesReceived = MIB.toLong())
+        producer.ledger.entries.size shouldBe 1
+    }
+
+    @Test
     fun `a photo deleted after indexing is skipped`() {
         val producer = Producer(listOf(media("gone", 1000), media("kept", 1000)))
         val consumer = Consumer()
@@ -329,6 +351,55 @@ class SyncSessionTest {
 
         sent.getOrThrow().sent shouldBe 1
         sent.getOrThrow().failed shouldBe 1
+    }
+
+    @Test
+    fun `a file that can't be stored without crashing is reported as failed`() {
+        val producer = Producer(listOf(media("a", 1000)))
+        val consumer = Consumer(FakeMediaSink().apply { failCommitWith = IllegalStateException("Broken store") })
+
+        val (sent, served) = sync(producer, consumer)
+
+        sent.getOrThrow().failed shouldBe 1
+        served.getOrThrow().shouldBeInstanceOf<ServeResult.Synced>().failed shouldBe 1
+        consumer.ledger.items.shouldBeEmpty()
+        consumer.sink.openFiles.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a mismatched FILE_END closes the open file`() {
+        val photo = media("a", 1000)
+        val consumer = Consumer()
+        val connection = ConnectionPair(producerId, consumerId)
+
+        val (_, served) = runBothSides(
+            producer = {
+                // A producer that sends a FILE_END for another offer than the one it's receiving.
+                val channel = FrameChannel(connection.producerEnd)
+                channel.send(Hello(PROTOCOL_VERSION, "Producer", WireRole.PRODUCER, "test"))
+                channel.expect<Hello>()
+                val item = OfferItem(
+                    offerId = 1,
+                    size = photo.bytes.size.toLong(),
+                    fingerprint = photo.descriptor.fingerprint,
+                    mimeType = "image/jpeg",
+                    displayName = "a.jpg",
+                )
+                channel.send(Offer(listOf(item)))
+                channel.expect<OfferResponse>()
+                channel.send(FileBegin(offerId = 1))
+                channel.sendData(photo.bytes, 100)
+                channel.send(FileEnd(offerId = 2, sha256 = ByteString.EMPTY))
+            },
+            consumer = {
+                ConsumerSession(local, consumer.registry, consumer.ledger, consumer.sink, FakePairingGate(TOKEN))
+                    .serve(connection.consumerEnd)
+            },
+        )
+
+        served.exceptionOrNull().shouldBeInstanceOf<ProtocolException>()
+        consumer.sink.openFiles.shouldBeEmpty()
+        consumer.sink.partials.size shouldBe 1 // What arrived is kept for a later session to resume.
     }
 
     @Test

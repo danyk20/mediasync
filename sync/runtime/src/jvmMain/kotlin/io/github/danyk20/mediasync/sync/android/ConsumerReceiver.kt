@@ -36,6 +36,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -326,24 +327,51 @@ class ConsumerReceiver(
         }
     }
 
+    /** One accepted connection, on its own coroutine: a failure here ends this connection, never the receiver. */
+    @Suppress("TooGenericExceptionCaught") // An unexpected failure must not cancel the receiver's scope.
     private fun serve(pending: LanServer.Pending) {
         val connection = try {
             pending.handshake()
         } catch (e: IOException) {
             Diagnostics.log(Area.RECEIVE, "A connection failed its handshake", e)
             return // Not a paired phone (or not MediaSync at all).
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Diagnostics.log(Area.RECEIVE, "A connection failed its handshake unexpectedly", e)
+            pending.close()
+            return
         }
         Diagnostics.log(Area.RECEIVE, "Session from ${connection.peerId.short()} at ${connection.remoteAddress}")
-        counted(connection)
+        try {
+            counted(connection)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // An unexpected failure would otherwise cancel the whole receiver: log it and keep listening.
+            Diagnostics.log(Area.RECEIVE, "Session from ${connection.peerId.short()} failed unexpectedly", e)
+        }
     }
 
+    /** An internet session: an unexpected failure ends it, never the receiver's scope. */
+    @Suppress("TooGenericExceptionCaught") // An unexpected failure must not cancel the receiver's scope.
     private fun serveOverInternet(connection: PeerConnection) {
-        Diagnostics.log(
-            Area.RECEIVE,
-            "Session from ${connection.peerId.short()} over the internet, ${connection.internetRoute()}",
-        )
-        counted(connection)
-        relayUsage() // It may have gone through the relay: the meter, read, tells the user if it runs low.
+        try {
+            Diagnostics.log(
+                Area.RECEIVE,
+                "Session from ${connection.peerId.short()} over the internet, ${connection.internetRoute()}",
+            )
+            counted(connection)
+            relayUsage() // It may have gone through the relay: the meter, read, tells the user if it runs low.
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Diagnostics.log(
+                Area.RECEIVE,
+                "Session from ${connection.peerId.short()} over the internet failed unexpectedly",
+                e,
+            )
+        }
     }
 
     /** A session, counted while it runs: receiving then runs as foreground work (docs/PLAN.md §7). */
@@ -358,11 +386,24 @@ class ConsumerReceiver(
             countSession(-1)
             markActivity()
             if (result is ServeResult.Synced) turbo.syncEnded()
-            if (server != null) listenOverInternet() // It may have just got its pair secret.
+            if (server != null) listenAgainOverInternet() // It may have just got its pair secret.
+        }
+    }
+
+    /** Runs in a `finally`, so it must not throw: an unexpected failure is logged and the receiver goes on. */
+    @Suppress("TooGenericExceptionCaught") // An unexpected failure must not cancel the receiver's scope.
+    private fun listenAgainOverInternet() {
+        try {
+            listenOverInternet()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Diagnostics.log(Area.RECEIVE, "Couldn't listen over the internet after a session", e)
         }
     }
 
     /** One session with [producer], from its first message to its end; `null` if it dropped. */
+    @Suppress("TooGenericExceptionCaught") // Whatever a session hits, it ends that session only.
     private fun receive(producer: DeviceId, connection: PeerConnection, started: Long): ServeResult? {
         val id = nextSession.incrementAndGet()
         sessionStarts(producer)
@@ -385,6 +426,8 @@ class ConsumerReceiver(
                         "Session from ${producer.short()} ended in ${since(started)}: ${result.describe()}",
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: IOException) {
                 val progress = _state.value.transfers[producer]
                 Diagnostics.log(
@@ -394,6 +437,9 @@ class ConsumerReceiver(
                     e,
                 )
                 null // Dropped: kept partial files resume next time.
+            } catch (e: Exception) {
+                Diagnostics.log(Area.RECEIVE, "Session from ${producer.short()} failed unexpectedly", e)
+                null // Ended: the receiver keeps listening, and the sender offers the files again next time.
             }
             sessionEnded(id, producer, result)
             result

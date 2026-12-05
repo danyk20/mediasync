@@ -31,6 +31,7 @@ import io.github.danyk20.mediasync.sync.protocol.TurboRequest
 import io.github.danyk20.mediasync.sync.protocol.Want
 import io.github.danyk20.mediasync.sync.protocol.WireRole
 import io.github.danyk20.mediasync.transport.PeerConnection
+import kotlinx.coroutines.CancellationException
 import okio.ByteString
 import okio.IOException
 import okio.buffer
@@ -288,13 +289,17 @@ class ConsumerSession(
 
         private fun receive(begin: FileBegin) {
             val transfer = Transfer(begin.offerId, validated(begin), begin.offset)
-            val end = try {
-                readUntilEnd(transfer)
-            } catch (e: IOException) {
-                transfer.keepPartial()
-                throw e
+            try {
+                val end = try {
+                    readUntilEnd(transfer)
+                } catch (e: IOException) {
+                    transfer.keepPartial()
+                    throw e
+                }
+                transfer.finish(end)
+            } finally {
+                transfer.close() // Whatever went wrong, the file is never left open.
             }
-            transfer.finish(end)
         }
 
         /** The offered item [begin] refers to; it may only resume from bytes this device actually kept. */
@@ -328,6 +333,10 @@ class ConsumerSession(
             }
             private var writable = file != null && hashExisting(file, offset)
             private var length = offset
+            private var closed = false
+
+            /** Set once the file is visible: from then on it's never discarded, whatever recording it does. */
+            private var committed = false
 
             init {
                 bytesDone += offset
@@ -357,8 +366,8 @@ class ConsumerSession(
                     else -> commit(file, sha256)
                 }
                 if (status == FileAck.Status.OK) received++ else failed++
-                if (status != FileAck.Status.OK) file?.discard()
-                file?.close()
+                if (status != FileAck.Status.OK && !committed) file?.discard()
+                close()
                 channel.send(FileAck(offerId, status, if (status == FileAck.Status.OK) sha256 else ByteString.EMPTY))
             }
 
@@ -371,15 +380,44 @@ class ConsumerSession(
             }
 
             /** The connection broke: keep what was written so the next session can resume. */
-            fun keepPartial() {
-                file?.close()
+            fun keepPartial() = close()
+
+            /** Closes the file, once: what was written stays for a later session to resume. */
+            fun close() {
+                if (closed) return
+                closed = true
+                try {
+                    file?.close()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Nothing more can be done with a file that won't close; the transfer's own outcome stands,
+                    // and an exception here must not replace the one that ended the transfer (this runs in finally).
+                }
             }
 
-            private fun commit(file: IncomingFile, sha256: ByteString): Int = try {
-                ledger.record(ReceivedItem(producer, descriptor, sha256, file.commit()))
-                FileAck.Status.OK
-            } catch (_: IOException) {
-                FileAck.Status.FAILED
+            /**
+             * Makes the complete file visible, then records it. A file that fails to commit is discarded by the
+             * caller. A file that is visible but fails to be recorded is still acknowledged: it is safely in the
+             * gallery, and a FAILED would make the sender send it again as a duplicate.
+             */
+            private fun commit(file: IncomingFile, sha256: ByteString): Int {
+                val location = try {
+                    file.commit()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    return FileAck.Status.FAILED // Also a storage bug: this file can't be stored, the rest go on.
+                }
+                committed = true
+                return try {
+                    ledger.record(ReceivedItem(producer, descriptor, sha256, location))
+                    FileAck.Status.OK
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    FileAck.Status.OK // Stored, though not recorded: acknowledged, so the sender doesn't resend it.
+                }
             }
 
             /** Re-hashes the bytes kept from an interrupted transfer; `false` if they can't be read back. */

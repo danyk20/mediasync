@@ -101,13 +101,14 @@ class FakeSentLedger : SentLedger {
     }
 }
 
-class FakeReceivedLedger : ReceivedLedger {
+class FakeReceivedLedger(private val failRecords: Boolean = false) : ReceivedLedger {
     val items = GuardedList<ReceivedItem>()
 
     override fun contentIdOf(fingerprint: ByteString): ByteString? =
         items.firstOrNull { it.descriptor.fingerprint == fingerprint }?.contentId
 
     override fun record(item: ReceivedItem) {
+        check(!failRecords) { "The ledger is down" }
         items += item
     }
 }
@@ -156,6 +157,12 @@ class FakeMediaSink(
 ) : MediaSink {
     val stored = GuardedMap<String, ByteArray>()
     val partials = GuardedMap<Pair<DeviceId, ByteString>, Buffer>()
+
+    /** When set, committing a file throws this, like a storage bug would. */
+    var failCommitWith: RuntimeException? = null
+
+    /** Files opened and not closed yet: there should never be any once a session ended. */
+    val openFiles = GuardedSet<IncomingFile>()
     private var nextLocation = 0
 
     override fun availableBytes() = availableBytes
@@ -169,7 +176,7 @@ class FakeMediaSink(
         require(offset <= partial.size) { "Can't resume at $offset; only ${partial.size} bytes kept" }
         val kept = Buffer().write(partial.snapshot().substring(0, offset.toInt()))
         partials[key] = kept
-        return object : IncomingFile {
+        val file = object : IncomingFile {
             private var done = false
 
             override fun existingBytes(): Source = Buffer().write(kept.snapshot())
@@ -181,6 +188,7 @@ class FakeMediaSink(
             }
 
             override fun commit(): String {
+                failCommitWith?.let { throw it }
                 val location = "content://fake/${nextLocation++}/${descriptor.displayName}"
                 stored[location] = kept.readByteArray()
                 partials.remove(key)
@@ -195,8 +203,11 @@ class FakeMediaSink(
 
             override fun close() {
                 // Uncommitted bytes stay in `partials` so a later session can resume.
+                openFiles.remove(this)
             }
         }
+        openFiles.add(file)
+        return file
     }
 
     fun storedContents(): Set<ByteString> = stored.values.map { it.toByteString() }.toSet()

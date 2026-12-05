@@ -4,10 +4,16 @@
  */
 package io.github.danyk20.mediasync.core.media
 
+import io.github.danyk20.mediasync.core.metadata.CaptureDate
+import io.github.danyk20.mediasync.core.metadata.DateSource
+import io.github.danyk20.mediasync.sync.engine.MediaDescriptor
+import io.github.danyk20.mediasync.sync.engine.MediaMeta
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
+import okio.ByteString.Companion.toByteString
 import org.junit.Test
 
 class CaptureOffsetTest {
@@ -41,4 +47,21 @@ class CaptureOffsetTest {
         captureOffset("2024:06:01", millis("2024-06-01T08:00:00Z")).shouldBeNull()
         captureOffset("    :  :     :  :  ", millis("2024-06-01T08:00:00Z")).shouldBeNull()
     }
+
+    @Test
+    fun aProducerOffsetBeyondEighteenHoursIsIgnored() {
+        val date = CaptureDate(millis("2024-06-01T08:00:00Z"), DateSource.GALLERY)
+        val warsaw = ZoneId.of("Europe/Warsaw") // +02:00 on that day.
+
+        CaptureDates.offsetOf(date, descriptor(utcOffsetMinutes = 1500), warsaw) shouldBe ZoneOffset.ofHours(2)
+        CaptureDates.offsetOf(date, descriptor(utcOffsetMinutes = 5000), warsaw) shouldBe ZoneOffset.ofHours(2)
+    }
+
+    private fun descriptor(utcOffsetMinutes: Int) = MediaDescriptor(
+        fingerprint = ByteArray(32).toByteString(),
+        size = 1,
+        mimeType = "image/jpeg",
+        displayName = "photo.jpg",
+        meta = MediaMeta(utcOffsetMinutes = utcOffsetMinutes),
+    )
 }
