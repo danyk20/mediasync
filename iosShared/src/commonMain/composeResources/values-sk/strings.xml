@@ -198,4 +198,23 @@
     <string name="ios_settings_diagnostics_body">Záznam posledných krokov, ktorý pomôže nájsť, čo sa pokazilo.</string>
     <string name="ios_settings_copy_diagnostics">Kopírovať diagnostiku</string>
     <string name="ios_settings_diagnostics_copied">Skopírované. Vložte to do správy vývojárovi.</string>
+
+    <string name="ios_ok">OK</string>
+    <string name="ios_settings_source_section">Fotky na odoslanie</string>
+    <string name="ios_settings_source_all">Všetky fotky a videá</string>
+    <string name="ios_settings_source_all_body">Odošle sa celá knižnica.</string>
+    <string name="ios_settings_source_albums">Len vybrané albumy</string>
+    <string name="ios_settings_source_albums_body">Odošlú sa len fotky a videá v albumoch, ktoré označíte.</string>
+    <string name="ios_settings_source_no_albums">Žiadne albumy na výber. Prístup k fotkám môže byť vypnutý alebo obmedzený.</string>
+    <string name="ios_settings_source_none_chosen">Kým neoznačíte album, neodošle sa nič.</string>
+    <string name="ios_settings_source_screenshots">Vynechať snímky obrazovky</string>
+    <string name="ios_settings_source_screenshots_body">Snímky obrazovky sa neodosielajú. Všetko ostatné áno.</string>
+    <string name="ios_settings_range_section">Dni na odoslanie</string>
+    <string name="ios_settings_range_body">Odošlú sa len fotky a videá nasnímané v týchto dňoch. Počítajú sa prvý aj posledný deň.</string>
+    <string name="ios_settings_range_from">Odoslať od</string>
+    <string name="ios_settings_range_until">Odoslať do</string>
+    <string name="ios_settings_range_any_day">Ľubovoľný deň</string>
+    <string name="ios_settings_range_choose">Vybrať</string>
+    <string name="ios_settings_range_clear">Vymazať</string>
+    <string name="ios_settings_range_invalid">Prvý deň nemôže byť po poslednom. Dátum sa nezmenil.</string>
 </resources>

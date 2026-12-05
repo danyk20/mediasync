@@ -12,6 +12,13 @@ server of ours. This page explains how to install it and how sending works in th
 - To a receiving device you own: an Android phone or a computer running MediaSync. Over your Wi-Fi network, and over the
   internet when the two share no network (see [Internet sync](#internet-sync)).
 
+## Choosing what to send
+
+Settings > Photos to send: send everything, or only the albums you tick. *Leave out screenshots* keeps them from being
+sent. *Dates to send* sends only the photos and videos taken from a first day to a last day, both days included; a day
+left empty is not limited. A photo that is left out is never copied, so it does not take time or space. Changing these
+choices counts again at once.
+
 ## Requirements
 
 - iOS 16 or later.

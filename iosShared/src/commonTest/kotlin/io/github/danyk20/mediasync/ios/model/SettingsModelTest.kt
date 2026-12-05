@@ -5,8 +5,12 @@
 package io.github.danyk20.mediasync.ios.model
 
 import io.github.danyk20.mediasync.core.model.PhotoDetails
+import io.github.danyk20.mediasync.core.model.SendRange
 import io.github.danyk20.mediasync.core.model.SendingOrder
 import io.github.danyk20.mediasync.platform.ios.KeyValueStore
+import io.github.danyk20.mediasync.platform.ios.PhotoAccessDenied
+import io.github.danyk20.mediasync.platform.ios.PhotoAlbum
+import io.github.danyk20.mediasync.platform.ios.SourceFilterStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsModelTest {
@@ -36,6 +41,12 @@ class SettingsModelTest {
 
         override suspend fun setInternetOverMobileData(allowed: Boolean) {
             internetOverMobileData.value = allowed
+        }
+
+        override val sendRange = MutableStateFlow(SendRange.Everything)
+
+        override suspend fun setSendRange(range: SendRange) {
+            sendRange.value = range
         }
     }
 
@@ -62,12 +73,15 @@ class SettingsModelTest {
         }
     }
 
+    @Suppress("LongParameterList") // One collaborator each, as the tests set them up.
     private fun TestScope.settings(
         sending: SendingPreferences = FakeSendingPreferences(),
         store: KeyValueStore = FakeStore(),
         receiver: Flow<String?> = MutableStateFlow(null),
         forget: suspend () -> Unit = {},
         diagnostics: () -> String = { "" },
+        albums: suspend () -> List<PhotoAlbum> = { emptyList() },
+        sourceChanged: () -> Unit = {},
     ) = SettingsModel(
         sending = sending,
         prefs = AppPreferences(store),
@@ -77,6 +91,7 @@ class SettingsModelTest {
         fallbackName = "iPhone-1a2b",
         forget = forget,
         diagnosticsText = diagnostics,
+        source = SourceSettings(sending, SourceFilterStore(store), backgroundScope, albums, sourceChanged),
     )
 
     @Test
@@ -144,6 +159,12 @@ class SettingsModelTest {
             forget = {},
             diagnosticsText = { "" },
             manualSyncOnlyTurnedOn = { cancelled++ },
+            source = SourceSettings(
+                FakeSendingPreferences(),
+                SourceFilterStore(FakeStore()),
+                backgroundScope,
+                { emptyList() },
+            ),
         )
 
         model.setManualSyncOnly(false)
@@ -219,5 +240,104 @@ class SettingsModelTest {
     fun theDiagnosticsAreTheLogText() = runTest {
         val model = settings(diagnostics = { "a line" })
         assertEquals("a line", model.diagnostics())
+    }
+
+    @Test
+    fun everythingIsSentUntilTheUserChoosesAndTheChoiceIsKept() = runTest {
+        val store = FakeStore()
+        val model = settings(store = store)
+        assertEquals(null, model.source.sourceFilter.value.albumIds)
+
+        model.source.chooseAlbums()
+        model.source.toggleAlbum("holiday")
+        assertEquals(setOf("holiday"), settings(store = store).source.sourceFilter.value.albumIds)
+    }
+
+    @Test
+    fun tickingAnAlbumWhileEverythingIsSentChoosesOnlyThatAlbum() = runTest {
+        val model = settings()
+        model.source.toggleAlbum("holiday")
+        assertEquals(setOf("holiday"), model.source.sourceFilter.value.albumIds)
+        model.source.toggleAlbum("holiday")
+        assertEquals(emptySet(), model.source.sourceFilter.value.albumIds)
+    }
+
+    @Test
+    fun chooseAllPhotosGoesBackToEverything() = runTest {
+        val model = settings()
+        model.source.toggleAlbum("holiday")
+        model.source.chooseAllPhotos()
+        assertEquals(null, model.source.sourceFilter.value.albumIds)
+    }
+
+    @Test
+    fun leavingOutScreenshotsIsSavedAndTellsTheHome() = runTest {
+        val store = FakeStore()
+        var changed = 0
+        val model = settings(store = store, sourceChanged = { changed++ })
+        model.source.setExcludeScreenshots(true)
+        assertTrue(model.source.sourceFilter.value.excludeScreenshots)
+        assertTrue(SourceFilterStore(store).read().excludeScreenshots)
+        assertEquals(1, changed)
+    }
+
+    @Test
+    fun theAlbumsAreReadWhenAskedAndEmptyWithoutPhotoAccess() = runTest {
+        val album = PhotoAlbum(id = "a", title = "Trips", itemCount = 3)
+        val model = settings(albums = { listOf(album) })
+        assertEquals(emptyList(), model.source.albums.value)
+        model.source.refreshAlbums()
+        runCurrent()
+        assertEquals(listOf(album), model.source.albums.value)
+
+        val denied = settings(albums = { throw PhotoAccessDenied() })
+        denied.source.refreshAlbums()
+        runCurrent()
+        assertEquals(emptyList(), denied.source.albums.value)
+    }
+
+    @Test
+    fun aDayChosenAsTheFirstDayIsSentAndKept() = runTest {
+        val sending = FakeSendingPreferences()
+        var changed = 0
+        val model = settings(sending = sending, sourceChanged = { changed++ })
+        model.source.setRangeFrom(LocalDate(2026, 1, 3))
+        runCurrent()
+        assertEquals(LocalDate(2026, 1, 3), model.source.range.value.from)
+        assertEquals(LocalDate(2026, 1, 3), sending.sendRange.value.from)
+        assertEquals(1, changed)
+        assertFalse(model.source.rangeInvalid.value)
+    }
+
+    @Test
+    fun aFirstDayAfterTheLastDayIsRefusedAndTheOldValueKept() = runTest {
+        val model = settings()
+        model.source.setRangeUntil(LocalDate(2026, 5, 1))
+        model.source.setRangeFrom(LocalDate(2026, 6, 1))
+        assertEquals(null, model.source.range.value.from)
+        assertEquals(LocalDate(2026, 5, 1), model.source.range.value.until)
+        assertTrue(model.source.rangeInvalid.value)
+
+        model.source.setRangeFrom(LocalDate(2026, 4, 1))
+        assertEquals(LocalDate(2026, 4, 1), model.source.range.value.from)
+        assertFalse(model.source.rangeInvalid.value)
+    }
+
+    @Test
+    fun aLastDayBeforeTheFirstDayIsRefused() = runTest {
+        val model = settings()
+        model.source.setRangeFrom(LocalDate(2026, 6, 1))
+        model.source.setRangeUntil(LocalDate(2026, 5, 1))
+        assertEquals(null, model.source.range.value.until)
+        assertTrue(model.source.rangeInvalid.value)
+    }
+
+    @Test
+    fun aOneDayRangeIsAccepted() = runTest {
+        val model = settings()
+        model.source.setRangeFrom(LocalDate(2026, 5, 1))
+        model.source.setRangeUntil(LocalDate(2026, 5, 1))
+        assertEquals(LocalDate(2026, 5, 1), model.source.range.value.until)
+        assertFalse(model.source.rangeInvalid.value)
     }
 }

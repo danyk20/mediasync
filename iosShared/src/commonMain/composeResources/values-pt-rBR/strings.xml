@@ -186,4 +186,23 @@
     <string name="ios_settings_diagnostics_body">O registro dos passos recentes, para ajudar a descobrir o que deu errado.</string>
     <string name="ios_settings_copy_diagnostics">Copiar diagnóstico</string>
     <string name="ios_settings_diagnostics_copied">Copiado. Cole em uma mensagem para o desenvolvedor.</string>
+
+    <string name="ios_ok">OK</string>
+    <string name="ios_settings_source_section">Fotos para enviar</string>
+    <string name="ios_settings_source_all">Todas as fotos e vídeos</string>
+    <string name="ios_settings_source_all_body">Toda a biblioteca é enviada.</string>
+    <string name="ios_settings_source_albums">Só os álbuns escolhidos</string>
+    <string name="ios_settings_source_albums_body">Só são enviadas as fotos e os vídeos dos álbuns marcados.</string>
+    <string name="ios_settings_source_no_albums">Nenhum álbum para escolher. O acesso às fotos pode estar desligado ou limitado.</string>
+    <string name="ios_settings_source_none_chosen">Nada é enviado até você marcar um álbum.</string>
+    <string name="ios_settings_source_screenshots">Deixar de fora as capturas de tela</string>
+    <string name="ios_settings_source_screenshots_body">As capturas de tela não são enviadas. O resto é.</string>
+    <string name="ios_settings_range_section">Datas para enviar</string>
+    <string name="ios_settings_range_body">Só são enviadas as fotos e os vídeos feitos nestes dias. O primeiro e o último dia estão incluídos.</string>
+    <string name="ios_settings_range_from">Enviar a partir de</string>
+    <string name="ios_settings_range_until">Enviar até</string>
+    <string name="ios_settings_range_any_day">Qualquer dia</string>
+    <string name="ios_settings_range_choose">Escolher</string>
+    <string name="ios_settings_range_clear">Limpar</string>
+    <string name="ios_settings_range_invalid">O primeiro dia não pode ser depois do último. A data não foi alterada.</string>
 </resources>

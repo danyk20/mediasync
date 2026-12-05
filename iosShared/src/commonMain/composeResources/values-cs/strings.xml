@@ -198,4 +198,23 @@
     <string name="ios_settings_diagnostics_body">Záznam posledních kroků, který pomůže najít, co se pokazilo.</string>
     <string name="ios_settings_copy_diagnostics">Kopírovat diagnostiku</string>
     <string name="ios_settings_diagnostics_copied">Zkopírováno. Vložte to do zprávy vývojáři.</string>
+
+    <string name="ios_ok">OK</string>
+    <string name="ios_settings_source_section">Fotky k odeslání</string>
+    <string name="ios_settings_source_all">Všechny fotky a videa</string>
+    <string name="ios_settings_source_all_body">Odešle se celá knihovna.</string>
+    <string name="ios_settings_source_albums">Jen vybraná alba</string>
+    <string name="ios_settings_source_albums_body">Odešlou se jen fotky a videa v albech, která zaškrtnete.</string>
+    <string name="ios_settings_source_no_albums">Žádná alba k výběru. Přístup k fotkám může být vypnutý nebo omezený.</string>
+    <string name="ios_settings_source_none_chosen">Dokud nezaškrtnete album, neodešle se nic.</string>
+    <string name="ios_settings_source_screenshots">Vynechat snímky obrazovky</string>
+    <string name="ios_settings_source_screenshots_body">Snímky obrazovky se neodesílají. Vše ostatní ano.</string>
+    <string name="ios_settings_range_section">Data k odeslání</string>
+    <string name="ios_settings_range_body">Odešlou se jen fotky a videa pořízené v těchto dnech. Počítají se první i poslední den.</string>
+    <string name="ios_settings_range_from">Odeslat od</string>
+    <string name="ios_settings_range_until">Odeslat do</string>
+    <string name="ios_settings_range_any_day">Libovolný den</string>
+    <string name="ios_settings_range_choose">Vybrat</string>
+    <string name="ios_settings_range_clear">Vymazat</string>
+    <string name="ios_settings_range_invalid">První den nemůže být po posledním. Datum se nezměnilo.</string>
 </resources>

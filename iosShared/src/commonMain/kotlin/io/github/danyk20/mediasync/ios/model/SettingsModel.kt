@@ -6,6 +6,7 @@ package io.github.danyk20.mediasync.ios.model
 
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.core.model.PhotoDetails
+import io.github.danyk20.mediasync.core.model.SendRange
 import io.github.danyk20.mediasync.core.model.SendingOrder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -30,6 +31,11 @@ interface SendingPreferences {
     val internetOverMobileData: Flow<Boolean>
 
     suspend fun setInternetOverMobileData(allowed: Boolean)
+
+    /** From which days a sending phone sends; [SendRange.Everything] until the user chooses. */
+    val sendRange: Flow<SendRange>
+
+    suspend fun setSendRange(range: SendRange)
 }
 
 /** The sync settings repository as the [SendingPreferences] the settings screen uses: the values the sync reads. */
@@ -45,6 +51,10 @@ class RepositorySendingPreferences(private val settings: SettingsRepository) : S
     override val internetOverMobileData: Flow<Boolean> = settings.internetOverMobileData
 
     override suspend fun setInternetOverMobileData(allowed: Boolean) = settings.setInternetOverMobileData(allowed)
+
+    override val sendRange: Flow<SendRange> = settings.sendRange
+
+    override suspend fun setSendRange(range: SendRange) = settings.setSendRange(range)
 }
 
 /**
@@ -65,6 +75,8 @@ class SettingsModel(
     private val diagnosticsText: () -> String,
     /** Runs when manual sync only is turned on, so the background requests already asked for are cancelled. */
     private val manualSyncOnlyTurnedOn: () -> Unit = {},
+    /** What is sent from the library: the albums, the screenshot rule and the days. */
+    val source: SourceSettings,
 ) {
     /** What is removed before sending. */
     val photoDetails: StateFlow<PhotoDetails> =

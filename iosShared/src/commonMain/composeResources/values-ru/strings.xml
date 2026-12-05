@@ -198,4 +198,23 @@
     <string name="ios_settings_diagnostics_body">Журнал последних действий, чтобы найти причину сбоя.</string>
     <string name="ios_settings_copy_diagnostics">Копировать диагностику</string>
     <string name="ios_settings_diagnostics_copied">Скопировано. Вставьте в сообщение разработчику.</string>
+
+    <string name="ios_ok">OK</string>
+    <string name="ios_settings_source_section">Что отправлять</string>
+    <string name="ios_settings_source_all">Все фото и видео</string>
+    <string name="ios_settings_source_all_body">Отправляется вся медиатека.</string>
+    <string name="ios_settings_source_albums">Только выбранные альбомы</string>
+    <string name="ios_settings_source_albums_body">Отправляются только фото и видео из отмеченных альбомов.</string>
+    <string name="ios_settings_source_no_albums">Нет альбомов для выбора. Доступ к фото может быть выключен или ограничен.</string>
+    <string name="ios_settings_source_none_chosen">Пока вы не отметите альбом, ничего не отправляется.</string>
+    <string name="ios_settings_source_screenshots">Не отправлять скриншоты</string>
+    <string name="ios_settings_source_screenshots_body">Скриншоты не отправляются. Всё остальное отправляется.</string>
+    <string name="ios_settings_range_section">Даты для отправки</string>
+    <string name="ios_settings_range_body">Отправляются только фото и видео, снятые в эти дни. Первый и последний день включаются.</string>
+    <string name="ios_settings_range_from">Отправить с</string>
+    <string name="ios_settings_range_until">Отправить по</string>
+    <string name="ios_settings_range_any_day">Любой день</string>
+    <string name="ios_settings_range_choose">Выбрать</string>
+    <string name="ios_settings_range_clear">Сбросить</string>
+    <string name="ios_settings_range_invalid">Первый день не может быть позже последнего. Дата не изменена.</string>
 </resources>
