@@ -28,4 +28,7 @@
     </plurals>
     <string name="sync_notification_sent_to">Sú v bezpečí na %1$s.</string>
     <string name="turbo_screen_receiving">Prijímanie cez Turbo…</string>
+    <string name="turbo_start_channel">Žiadosti o rýchly prenos</string>
+    <string name="turbo_start_title">Klepnutím spustíte rýchly prenos</string>
+    <string name="turbo_start_text">Odosielajúce zariadenie chce odosielať cez Turbo.</string>
 </resources>

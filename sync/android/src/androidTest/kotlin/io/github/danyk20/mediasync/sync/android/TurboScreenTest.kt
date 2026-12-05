@@ -4,22 +4,27 @@
  */
 package io.github.danyk20.mediasync.sync.android
 
+import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** MediaSync shown for a Turbo link on a receiving phone before Android 13 (docs/PLAN.md §8.3), on API 29 (CI). */
+/**
+ * MediaSync brought on screen for a Turbo link on a receiving phone before Android 13 (docs/PLAN.md §8.3), on API 29
+ * (CI).
+ */
 @RunWith(AndroidJUnit4::class)
 class TurboScreenTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
@@ -28,22 +33,26 @@ class TurboScreenTest {
     @After
     fun tearDown() {
         screen.hide()
-        shell("appops set ${context.packageName} SYSTEM_ALERT_WINDOW default")
     }
 
     @Test
-    fun allowedToShowItselfMediaSyncComesOnScreenAndGoesWhenTheLinkCloses() {
+    fun beforeAndroid13TheNotificationIsPostedAndTappingItBringsMediaSyncOnScreen() {
         assumeTrue(TurboScreen.canNeedIt)
-        // Not after going home: Android would hold the screen for 5 s.
-        shell("appops set ${context.packageName} SYSTEM_ALERT_WINDOW allow")
-        TurboScreen.mayShow(context) shouldBe true
+        val up = CompletableFuture.supplyAsync { screen.bringUp() }
+        awaitTapToStart(posted = true)
 
-        screen.bringUp() shouldBe true
+        // What tapping the notification does: its PendingIntent starts the activity.
+        context.startActivity(
+            Intent(context, TurboScreenActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+        )
+        up.get(TIMEOUT_MILLIS, TimeUnit.MILLISECONDS) shouldBe true
         TurboScreenActivity.current.shouldNotBeNull()
 
         screen.hide()
         awaitGone()
         TurboScreenActivity.current.shouldBeNull()
+        awaitTapToStart(posted = false)
     }
 
     @Test
@@ -51,6 +60,19 @@ class TurboScreenTest {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
         screen.show()
         TurboScreenActivity.current.shouldBeNull()
+        tapToStartPosted() shouldBe false
+    }
+
+    private fun tapToStartPosted(): Boolean =
+        context.getSystemService(NotificationManager::class.java).activeNotifications
+            .any { it.notification.channelId == CHANNEL }
+
+    private fun awaitTapToStart(posted: Boolean) {
+        val until = SystemClock.elapsedRealtime() + TIMEOUT_MILLIS
+        while (tapToStartPosted() != posted && SystemClock.elapsedRealtime() < until) {
+            SystemClock.sleep(POLL_MILLIS)
+        }
+        tapToStartPosted() shouldBe posted
     }
 
     private fun awaitGone() {
@@ -62,12 +84,9 @@ class TurboScreenTest {
         }
     }
 
-    private fun shell(command: String) {
-        val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() } // Waits for the command to end.
-    }
-
     private companion object {
+        /** The notification channel [TurboScreen] posts to. */
+        const val CHANNEL = "turbo_start"
         const val TIMEOUT_MILLIS = 5_000L
         const val POLL_MILLIS = 50L
     }

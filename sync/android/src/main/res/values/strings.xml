@@ -28,4 +28,7 @@
     <string name="sync_notification_sent_to">They\'re safe on %1$s.</string>
     <!-- Shown over the lock screen while a Turbo link is open (TurboScreenActivity). -->
     <string name="turbo_screen_receiving">Receiving with Turbo…</string>
+    <string name="turbo_start_channel">Fast transfer requests</string>
+    <string name="turbo_start_title">Tap to start fast transfer</string>
+    <string name="turbo_start_text">A sending device wants to send with Turbo.</string>
 </resources>

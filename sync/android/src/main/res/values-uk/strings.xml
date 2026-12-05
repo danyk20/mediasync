@@ -28,4 +28,7 @@
     </plurals>
     <string name="sync_notification_sent_to">Їх збережено на %1$s.</string>
     <string name="turbo_screen_receiving">Отримання через Turbo…</string>
+    <string name="turbo_start_channel">Запити на швидку передачу</string>
+    <string name="turbo_start_title">Торкніться, щоб почати швидку передачу</string>
+    <string name="turbo_start_text">Пристрій-відправник хоче надіслати через Turbo.</string>
 </resources>

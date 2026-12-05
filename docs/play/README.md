@@ -88,6 +88,8 @@ These answers follow [Google's definitions](https://support.google.com/googlepla
 
   Upload it to YouTube as *Unlisted* and paste the link.
 
+**Not requested:** display over other apps (`SYSTEM_ALERT_WINDOW`) and full-screen intents (`USE_FULL_SCREEN_INTENT`). Before Android 13, Turbo's screen comes from a notification the user taps.
+
 ## 4. Store listing (Grow users → Store presence → Main store listing)
 
 Paste the texts from [listing.md](listing.md) and upload the graphics: the icon, the feature graphic, and the phone screenshots, in order.
