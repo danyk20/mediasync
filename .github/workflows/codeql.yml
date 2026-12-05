@@ -3,18 +3,13 @@ name: CodeQL
 on:
   push:
     branches: [main]
-  # Not for a pull request that changes only docs: nothing CodeQL reads.
-  pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
+  # Weekly, on Mondays. Not on pull requests: the analysis takes minutes on each one.
   schedule:
     - cron: "41 4 * * 1"
 
-# A newer push to a pull request makes its running analysis pointless.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read

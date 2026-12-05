@@ -26,6 +26,8 @@ jobs:
       desktop: ${{ steps.filter.outputs.desktop }}
       ios: ${{ steps.filter.outputs.ios }}
       ios_app: ${{ steps.filter.outputs.ios_app }}
+      desktop_native: ${{ steps.filter.outputs.desktop_native }}
+      rendezvous: ${{ steps.filter.outputs.rendezvous }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,9 +37,19 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then
-            { echo "android=true"; echo "heavy=true"; echo "desktop=true"; echo "ios=true"; echo "ios_app=true"; } >> "$GITHUB_OUTPUT"
+            { echo "android=true"; echo "heavy=true"; echo "desktop=true"; echo "desktop_native=true"; echo "ios=true"; echo "ios_app=true"; echo "rendezvous=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # The desktop's WebRTC (webrtc-java, one native library per OS) is built and tested on macOS and Windows only when
+          # its own code or its library version changes.
+          native=$(git diff --name-only "$BASE"...HEAD | grep -E '^(transport/webrtc-desktop/|desktopApp/)' || true)
+          webrtc=$(git diff "$BASE"...HEAD -- gradle/libs.versions.toml | grep -E '^[-+](webrtcJava|webrtc-java)' || true)
+          if [ -n "$webrtc" ]; then native="${native}
+          gradle/libs.versions.toml (webrtc-java)"; fi
+          if [ -n "$native" ]; then echo "desktop_native=true"; else echo "desktop_native=false"; fi >> "$GITHUB_OUTPUT"
+          # The rendezvous Worker's job runs when the Worker or this workflow changes (and always on main and merge groups).
+          rendezvous=$(git diff --name-only "$BASE"...HEAD | grep -E '^(infra/rendezvous/|\.github/workflows/ci\.yml$)' || true)
+          if [ -n "$rendezvous" ]; then echo "rendezvous=true"; else echo "rendezvous=false"; fi >> "$GITHUB_OUTPUT"
           # The desktop installer is built only when what goes into it changes: the app, its platform code, the build.
           desktop=$(git diff --name-only "$BASE"...HEAD | grep -E '^(desktopApp/|platform/desktop/|core/|sync/|transport/|connector/|build-logic/|gradle/|scripts/gradlew-retrying\.sh)|(^|/)[^/]*\.gradle\.kts$|^(version\.txt|LICENSE)$|^\.github/workflows/ci\.yml$' || true)
           if [ -n "$desktop" ]; then echo "desktop=true"; else echo "desktop=false"; fi >> "$GITHUB_OUTPUT"
@@ -47,7 +59,7 @@ jobs:
           # The iPhone app job builds the app and tests :iosShared, the shared UI, with what it is made of.
           ios_app=$(git diff --name-only "$BASE"...HEAD | grep -E '^(iosShared/|iosApp/|platform/ios/|sync/runtime/|sync/engine/|core/model/|core/database/|core/datastore/|transport/channel/|transport/lan-apple/|build-logic/|gradle/|scripts/ios-|scripts/gradlew-retrying\.sh)|(^|/)[^/]*\.gradle\.kts$|^\.github/workflows/ci\.yml$' || true)
           if [ -n "$ios_app" ]; then echo "ios_app=true"; else echo "ios_app=false"; fi >> "$GITHUB_OUTPUT"
-          others=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|infra/rendezvous/)|\.md$' || true)
+          others=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|infra/rendezvous/|iosApp/|scripts/ios-)|\.md$' || true)
           echo "Changes outside docs and the Worker:"
           echo "${others:-none}"
           if [ -n "$others" ]; then echo "android=true"; else echo "android=false"; fi >> "$GITHUB_OUTPUT"
@@ -158,70 +170,6 @@ jobs:
             **/src/test/screenshots/*_actual.png
           if-no-files-found: ignore
 
-  benchmark:
-    name: Throughput benchmark
-    needs: changes
-    # Skipped only on an explicit "docs or Worker only": if the filter failed, everything runs.
-    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # actions: write lets the last step replace the history entry (gh cache delete) before saving it again.
-    permissions:
-      contents: read
-      actions: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-          cache-read-only: true
-      # Whole sync sessions over loopback TLS and over a simulated Wi-Fi hop (docs/PLAN.md §7).
-      - name: Measure sync throughput
-        run: scripts/gradlew-retrying.sh :transport:lan:benchmark
-      # The history comes from runs on main; pull requests compare against it without changing it.
-      - name: Restore earlier results
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: benchmark-history
-          key: benchmark-history
-          restore-keys: benchmark-
-      # GitHub's runners don't all have the same CPU, and on the same code runs measured either 218–265 MB/s or
-      # 535–604 MB/s (one 128 MB video over TLS): a slow runner after a fast one failed the check. Each CPU model keeps
-      # its own history, so a run is compared with one on the same kind of machine.
-      - name: Runner CPU
-        id: cpu
-        run: |
-          model=$(lscpu | sed -n 's/^Model name:[[:space:]]*//p' | head -n 1)
-          echo "Runner CPU: ${model:-unknown}"
-          echo "model=${model:-unknown}" >> "$GITHUB_OUTPUT"
-      # Shared CI machines still vary: only a halving fails the check.
-      - name: Compare with earlier results
-        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
-        with:
-          name: Sync throughput on ${{ steps.cpu.outputs.model }}
-          tool: customBiggerIsBetter
-          output-file-path: transport/lan/build/benchmark/results.json
-          external-data-json-path: benchmark-history/data.json
-          alert-threshold: 200%
-          fail-on-alert: true
-          summary-always: true
-      # actions/cache never overwrites an entry: the fixed key's previous copy is deleted first, so main keeps one history.
-      - name: Replace the earlier results of main
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh cache delete benchmark-history --repo ${{ github.repository }} || true
-      - name: Keep the results of main
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: benchmark-history
-          key: benchmark-history
-
   build:
     name: Build
     needs: changes
@@ -258,15 +206,20 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
-  # The desktop installer still builds (docs/desktop.md). Release builds all three systems; here one Linux package
-  # is enough to catch a broken packaging setup (missing icon, bad version, jlink failure).
-  desktop-package:
-    name: Desktop package
+  # Throughput (docs/PLAN.md §7) and the desktop installer's Linux package, in one job: one checkout and one Gradle setup.
+  # The benchmark runs when Android changed, the package when the desktop did, and the package runs even if the benchmark
+  # fails. Neither is a required check.
+  benchmark-desktop-package:
+    name: Benchmark & desktop package
     needs: changes
-    # Skipped only on an explicit "nothing desktop changed": if the filter failed, it runs.
-    if: ${{ !cancelled() && needs.changes.outputs.desktop != 'false' }}
+    # Skipped only when neither part's inputs changed (explicit "false"): if the filter failed, everything runs.
+    if: ${{ !cancelled() && (needs.changes.outputs.android != 'false' || needs.changes.outputs.desktop != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # actions: write lets the benchmark's last step replace the history entry (gh cache delete) before saving it again.
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -277,7 +230,57 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-read-only: true
+      # Whole sync sessions over loopback TLS and over a simulated Wi-Fi hop (docs/PLAN.md §7).
+      - name: Measure sync throughput
+        if: ${{ success() && needs.changes.outputs.android != 'false' }}
+        run: scripts/gradlew-retrying.sh :transport:lan:benchmark
+      # The history comes from runs on main; pull requests compare against it without changing it.
+      - name: Restore earlier results
+        if: ${{ success() && needs.changes.outputs.android != 'false' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: benchmark-history
+          key: benchmark-history
+          restore-keys: benchmark-
+      # GitHub's runners don't all have the same CPU, and on the same code runs measured either 218–265 MB/s or
+      # 535–604 MB/s (one 128 MB video over TLS): a slow runner after a fast one failed the check. Each CPU model keeps
+      # its own history, so a run is compared with one on the same kind of machine.
+      - name: Runner CPU
+        if: ${{ success() && needs.changes.outputs.android != 'false' }}
+        id: cpu
+        run: |
+          model=$(lscpu | sed -n 's/^Model name:[[:space:]]*//p' | head -n 1)
+          echo "Runner CPU: ${model:-unknown}"
+          echo "model=${model:-unknown}" >> "$GITHUB_OUTPUT"
+      # Shared CI machines still vary: only a halving fails the check.
+      - name: Compare with earlier results
+        if: ${{ success() && needs.changes.outputs.android != 'false' }}
+        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+        with:
+          name: Sync throughput on ${{ steps.cpu.outputs.model }}
+          tool: customBiggerIsBetter
+          output-file-path: transport/lan/build/benchmark/results.json
+          external-data-json-path: benchmark-history/data.json
+          alert-threshold: 200%
+          fail-on-alert: true
+          summary-always: true
+      # actions/cache never overwrites an entry: the fixed key's previous copy is deleted first, so main keeps one history.
+      - name: Replace the earlier results of main
+        if: ${{ success() && needs.changes.outputs.android != 'false' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete benchmark-history --repo ${{ github.repository }} || true
+      - name: Keep the results of main
+        if: ${{ success() && needs.changes.outputs.android != 'false' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: benchmark-history
+          key: benchmark-history
+
+      # The desktop installer still builds (docs/desktop.md). Release builds all three systems; here one Linux package
+      # is enough to catch a broken packaging setup (missing icon, bad version, jlink failure).
       - name: Build the .deb
+        if: ${{ !cancelled() && needs.changes.outputs.desktop != 'false' }}
         run: scripts/gradlew-retrying.sh :desktopApp:packageDeb
 
   # The desktop's WebRTC (M11 F1): webrtc-java's native library is one per OS and loads only where it was built for, so
@@ -289,8 +292,9 @@ jobs:
     if: ${{ !cancelled() && needs.changes.outputs.desktop != 'false' }}
     strategy:
       fail-fast: false
+      # The macOS and Windows legs only on main, in a merge group, or when the desktop's WebRTC changes (desktop_native).
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_native == 'false' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest","macos-26"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -333,14 +337,14 @@ jobs:
   # Simulator; on main they also compile for a device. Apple's compilers only run on a Mac. The first run downloads Kotlin/Native
   # (about 1.6 GB) and is cached per Kotlin version, see the "Kotlin/Native" steps below.
   # Not a required check: a skipped job counts as passed, and branch protection is unchanged by this job.
-  # If the default Xcode on macos-latest stops matching Kotlin, pin it with maxim-lobanov/setup-xcode as a step
+  # If the default Xcode on macos-26 stops matching Kotlin, pin it with maxim-lobanov/setup-xcode as a step
   # before the build (look up the current SHA; do not guess). Not active.
   ios:
     name: iOS
     needs: changes
     # Skipped only on an explicit "nothing iOS changed": if the filter failed, it runs.
     if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -435,7 +439,7 @@ jobs:
     needs: changes
     # Skipped only on an explicit "nothing iPhone-app related changed": if the filter failed, it runs.
     if: ${{ !cancelled() && needs.changes.outputs.ios_app != 'false' }}
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -592,7 +596,7 @@ jobs:
   ios-e2e:
     name: iOS end to end
     if: ${{ contains(github.event.pull_request.labels.*.name, 'ios-e2e') }}
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -633,6 +637,9 @@ jobs:
 
   rendezvous:
     name: Rendezvous Worker
+    needs: changes
+    # Skipped only on a pull request that changes neither the Worker nor this workflow; if the filter failed, it runs.
+    if: ${{ !cancelled() && needs.changes.outputs.rendezvous != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
