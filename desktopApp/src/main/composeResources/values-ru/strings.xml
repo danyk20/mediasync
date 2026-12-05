@@ -45,4 +45,20 @@
         <item quantity="many">%1$s не синхронизируется уже %2$d дней.</item>
         <item quantity="other">%1$s не синхронизируется уже %2$d дня.</item>
     </plurals>
+    <string name="desktop_status_not_synced">Ещё не синхронизировано</string>
+    <string name="desktop_status_sending">Отправка…</string>
+    <string name="desktop_status_receiving">Приём…</string>
+    <string name="desktop_status_last_sync">Последняя синхронизация: %1$s</string>
+    <string name="desktop_status_last_sync_sent">Последняя синхронизация: %1$s · отправлено: %2$d</string>
+    <string name="desktop_status_last_sync_received">Последняя синхронизация: %1$s · получено: %2$d</string>
+    <string name="desktop_when_today">сегодня в %1$s</string>
+    <string name="desktop_when_yesterday">вчера в %1$s</string>
+    <string name="desktop_when_date">%1$s %2$s</string>
+    <string name="desktop_tray_tooltip">MediaSync: %1$s</string>
+    <string name="desktop_keychain_mac">Ожидание разблокировки Keychain…</string>
+    <string name="desktop_keychain_windows">Ожидание Windows Credential Manager…</string>
+    <string name="desktop_keychain_linux">Ожидание разблокировки системной связки ключей…</string>
+    <string name="desktop_sync_now">Синхронизировать сейчас</string>
+    <string name="desktop_open_app">Открыть MediaSync</string>
+    <string name="desktop_quit">Выйти</string>
 </resources>

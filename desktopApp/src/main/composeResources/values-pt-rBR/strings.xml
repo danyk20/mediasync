@@ -41,4 +41,20 @@
         <item quantity="many">%1$s não sincroniza há %2$d dias.</item>
         <item quantity="other">%1$s não sincroniza há %2$d dias.</item>
     </plurals>
+    <string name="desktop_status_not_synced">Ainda não sincronizado</string>
+    <string name="desktop_status_sending">Enviando…</string>
+    <string name="desktop_status_receiving">Recebendo…</string>
+    <string name="desktop_status_last_sync">Última sincronização: %1$s</string>
+    <string name="desktop_status_last_sync_sent">Última sincronização: %1$s · %2$d enviados</string>
+    <string name="desktop_status_last_sync_received">Última sincronização: %1$s · %2$d recebidos</string>
+    <string name="desktop_when_today">hoje às %1$s</string>
+    <string name="desktop_when_yesterday">ontem às %1$s</string>
+    <string name="desktop_when_date">%1$s %2$s</string>
+    <string name="desktop_tray_tooltip">MediaSync: %1$s</string>
+    <string name="desktop_keychain_mac">Aguardando o desbloqueio do Keychain…</string>
+    <string name="desktop_keychain_windows">Aguardando o Windows Credential Manager…</string>
+    <string name="desktop_keychain_linux">Aguardando o desbloqueio do chaveiro do sistema…</string>
+    <string name="desktop_sync_now">Sincronizar agora</string>
+    <string name="desktop_open_app">Abrir o MediaSync</string>
+    <string name="desktop_quit">Sair</string>
 </resources>

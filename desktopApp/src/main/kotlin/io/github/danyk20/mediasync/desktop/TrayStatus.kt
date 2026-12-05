@@ -12,9 +12,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** The tray's status line before any sync is known. */
-internal const val NOT_SYNCED = "Not synced yet"
-
 /** What the computer is doing now, as the tray's status line says it. */
 enum class TrayActivity { IDLE, SENDING, RECEIVING }
 
@@ -35,43 +32,75 @@ internal fun senderCount(state: ProducerState): Int? =
 internal fun receiverActivity(state: ReceiverState): TrayActivity =
     if (state.transfers.isNotEmpty() || state.sessions > 0) TrayActivity.RECEIVING else TrayActivity.IDLE
 
+/** When a sync happened, as the tray's status line says it: the times are already formatted for the locale. */
+sealed interface When {
+    /** Today, at [time] (e.g. "14:02"). */
+    data class Today(val time: String) : When
+
+    /** Yesterday, at [time]. */
+    data class Yesterday(val time: String) : When
+
+    /** An older day: its medium [date] (e.g. "30 Nov 2026"), at [time]. */
+    data class OnDate(val date: String, val time: String) : When
+}
+
 /**
- * The tray's status line, e.g. "Last sync: today 14:02 · 12 sent" (sending computer) or "Receiving…". [count] is the
- * photos and videos of the last sync, when it is known. Times are read on [clock]'s zone; an older date is medium.
+ * The tray's status line as data: what the computer is doing, or when its last sync was. It is turned into words by
+ * the resources (TrayLineText.kt), so this model holds no English.
  */
-fun trayStatus(
+sealed interface TrayLine {
+    /** No sync is known yet. */
+    data object NotSynced : TrayLine
+
+    /** A sync is sending now. */
+    data object Sending : TrayLine
+
+    /** A sync is receiving now. */
+    data object Receiving : TrayLine
+
+    /**
+     * The last sync at [at], with the photos and videos it moved ([count], when known): sent by a sending computer
+     * ([sends]), else received.
+     */
+    data class LastSync(val at: When, val count: Int?, val sends: Boolean) : TrayLine
+}
+
+/**
+ * The tray's status line for a computer that [sends] or receives, doing [activity], with its last sync at
+ * [lastSyncMillis] (`null` if none) moving [count] photos and videos. Times are read on [time]'s clock and locale.
+ */
+fun trayLine(
     sends: Boolean,
     activity: TrayActivity,
     lastSyncMillis: Long?,
     count: Int?,
     time: TrayTime = TrayTime(Clock.systemDefaultZone()),
-): String = when {
-    activity == TrayActivity.SENDING -> "Sending…"
-
-    activity == TrayActivity.RECEIVING -> "Receiving…"
-
-    lastSyncMillis == null -> NOT_SYNCED
-
-    else -> {
-        val counted = count?.let { " · $it ${if (sends) "sent" else "received"}" }.orEmpty()
-        "Last sync: ${syncWhen(Instant.ofEpochMilli(lastSyncMillis), time)}$counted"
-    }
+): TrayLine = when {
+    activity == TrayActivity.SENDING -> TrayLine.Sending
+    activity == TrayActivity.RECEIVING -> TrayLine.Receiving
+    lastSyncMillis == null -> TrayLine.NotSynced
+    else -> TrayLine.LastSync(syncWhen(Instant.ofEpochMilli(lastSyncMillis), time), count, sends)
 }
 
 /** When the tray's times are read: the [clock] (its zone and now), and the [locale] of the clock format. */
 data class TrayTime(val clock: Clock, val locale: Locale = Locale.getDefault())
 
-/** "today 14:02", "yesterday 14:02", or else the medium date and the time, for [moment] as [clock] reads it. */
-internal fun syncWhen(moment: Instant, time: TrayTime): String {
+/** Today, yesterday, or else the medium date, with the time of [moment] as [TrayTime]'s clock reads it. */
+internal fun syncWhen(moment: Instant, time: TrayTime): When {
     val clock = time.clock
     val locale = time.locale
     val zone = clock.zone
     val local = moment.atZone(zone)
     val today = clock.instant().atZone(zone).toLocalDate()
-    val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(local)
+    val clockTime = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(local)
     return when (local.toLocalDate()) {
-        today -> "today $time"
-        today.minusDays(1) -> "yesterday $time"
-        else -> "${DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(local)} $time"
+        today -> When.Today(clockTime)
+
+        today.minusDays(1) -> When.Yesterday(clockTime)
+
+        else -> When.OnDate(
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(local),
+            clockTime,
+        )
     }
 }

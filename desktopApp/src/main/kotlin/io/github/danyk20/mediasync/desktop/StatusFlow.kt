@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 
 /** The tray's status line as this computer's syncs change it: sending, or receiving, and the last sync. */
-internal fun DesktopGraph.trayStatusFlow(sends: Boolean): Flow<String> = combine(
+internal fun DesktopGraph.trayStatusFlow(sends: Boolean): Flow<TrayLine> = combine(
     producerSync.state,
     receiver.state,
     syncRecorder.record,
@@ -18,13 +18,13 @@ internal fun DesktopGraph.trayStatusFlow(sends: Boolean): Flow<String> = combine
     everyMinute(),
 ) { sending, receiving, record, stored, _ ->
     if (sends) {
-        trayStatus(true, senderActivity(sending), record.lastSyncMillis, senderCount(sending))
+        trayLine(true, senderActivity(sending), record.lastSyncMillis, senderCount(sending))
     } else {
         // This run's last sync, else the one kept from an earlier run.
         val session = receiving.lastSession
         val at = session?.atMillis ?: stored?.atMillis
         val received = session?.received ?: stored?.received
-        trayStatus(false, receiverActivity(receiving), at, received)
+        trayLine(false, receiverActivity(receiving), at, received)
     }
 }
 

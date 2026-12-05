@@ -14,15 +14,18 @@ import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.isTraySupported
 import androidx.compose.ui.window.rememberTrayState
+import io.github.danyk20.mediasync.desktop.generated.resources.Res
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_open_app
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_quit
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_sync_now
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_tray_tooltip
 import javax.imageio.ImageIO
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 
-/** The tooltip for [status], as the tray shows it. */
-internal fun trayTooltip(status: String): String = "MediaSync: $status"
-
-/** The tray tooltip while the OS keychain is locked: the keychain wording of this computer's OS. */
-internal val TRAY_WAITING_TOOLTIP: String
-    get() = "MediaSync: " + keychainWaitingText(System.getProperty("os.name").orEmpty())
+/** The tooltip for [status] (the status line or the keychain wording), in the computer's language. */
+@Composable
+internal fun trayTooltip(status: String): String = stringResource(Res.string.desktop_tray_tooltip, status)
 
 /**
  * The tray icon: a disabled status line, *Sync now* (a sending computer only), *Open MediaSync* and *Quit*. [notices]
@@ -30,8 +33,8 @@ internal val TRAY_WAITING_TOOLTIP: String
  */
 @Composable
 internal fun ApplicationScope.MediaSyncTray(
-    tooltip: String,
-    status: String,
+    line: TrayLine,
+    waitingForKeychain: Boolean,
     sends: Boolean,
     notices: Flow<DesktopNotice>,
     onSyncNow: () -> Unit,
@@ -39,6 +42,8 @@ internal fun ApplicationScope.MediaSyncTray(
     onQuit: () -> Unit,
 ) {
     val trayState = rememberTrayState()
+    val status = line.render()
+    val tooltip = trayTooltip(if (waitingForKeychain) stringResource(keychainWaitingText(osName())) else status)
     LaunchedEffect(notices) {
         notices.collect { notice ->
             val (title, message) = notice.text()
@@ -47,9 +52,9 @@ internal fun ApplicationScope.MediaSyncTray(
     }
     Tray(icon = AppIcon, state = trayState, tooltip = tooltip, onAction = onShow) {
         Item(status, enabled = false, onClick = {})
-        if (sends) Item("Sync now", onClick = onSyncNow)
-        Item("Open MediaSync", onClick = onShow)
-        Item("Quit", onClick = onQuit)
+        if (sends) Item(stringResource(Res.string.desktop_sync_now), onClick = onSyncNow)
+        Item(stringResource(Res.string.desktop_open_app), onClick = onShow)
+        Item(stringResource(Res.string.desktop_quit), onClick = onQuit)
     }
 }
 

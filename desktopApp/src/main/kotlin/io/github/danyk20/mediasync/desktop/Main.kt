@@ -33,6 +33,10 @@ import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.core.diagnostics.Area
 import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
 import io.github.danyk20.mediasync.core.model.DeviceRole
+import io.github.danyk20.mediasync.desktop.generated.resources.Res
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_keychain_linux
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_keychain_mac
+import io.github.danyk20.mediasync.desktop.generated.resources.desktop_keychain_windows
 import io.github.danyk20.mediasync.feature.diagnostics.LocalResetMediaSync
 import io.github.danyk20.mediasync.feature.producer.DropBanner
 import io.github.danyk20.mediasync.feature.producer.MediaDropTarget
@@ -49,6 +53,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val WINDOW_TITLE = "MediaSync"
 
@@ -194,7 +200,7 @@ private fun ApplicationScope.MediaSyncApp(
     }.collectAsState(initial = null)
     val role by remember { graph.settings.role }.collectAsState(initial = null)
     val sends = role == DeviceRole.PRODUCER
-    val status by remember(sends) { graph.trayStatusFlow(sends) }.collectAsState(initial = NOT_SYNCED)
+    val statusLine by remember(sends) { graph.trayStatusFlow(sends) }.collectAsState(initial = TrayLine.NotSynced)
     val quit: () -> Unit = { quitInBackground(shutdown, hide = { visible = false }, exit = { exitApplication() }) }
     LaunchedEffect(Unit) {
         // The command line may come from any thread: the window changes on the UI thread.
@@ -204,8 +210,8 @@ private fun ApplicationScope.MediaSyncApp(
     if (trayAvailable) {
         val notices = remember { graph.notifier.notices() }
         MediaSyncTray(
-            tooltip = if (state == StartState.WAITING_FOR_KEYCHAIN) TRAY_WAITING_TOOLTIP else trayTooltip(status),
-            status = status,
+            line = statusLine,
+            waitingForKeychain = state == StartState.WAITING_FOR_KEYCHAIN,
             sends = sends,
             notices = notices,
             onSyncNow = {
@@ -314,7 +320,9 @@ internal fun DesktopRoot(
         MediaSyncTheme {
             if (waitingForKeychain) {
                 // The screens read the device identity, which is locked: show them once it is not.
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(WAITING_TEXT) }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(keychainWaitingText(osName())))
+                }
             } else {
                 val roleState by remember(graph) {
                     graph.settings.role.map<DeviceRole?, RoleState> { RoleState.Known(it) }
@@ -362,20 +370,19 @@ private fun DropResult.toBanner(): DropBanner = when (this) {
     DropResult.NotPaired -> DropBanner.NotPaired
 }
 
-/** The text shown while the keychain is locked, named after the OS store of this computer. */
-internal val WAITING_TEXT: String
-    get() = keychainWaitingText(System.getProperty("os.name").orEmpty())
+/** This computer's OS name (`os.name`), which names its keychain. */
+internal fun osName(): String = System.getProperty("os.name").orEmpty()
 
 /**
  * The keychain wording for the OS named [osName] (`os.name`): the macOS Keychain, Windows Credential Manager,
- * or the Linux keyring.
+ * or the Linux keyring. The product names stay as they are in every language.
  */
-internal fun keychainWaitingText(osName: String): String {
+internal fun keychainWaitingText(osName: String): StringResource {
     val os = osName.lowercase()
     return when {
-        "mac" in os || "darwin" in os -> "Waiting for the Keychain to unlock…"
-        "windows" in os -> "Waiting for Windows Credential Manager…"
-        else -> "Waiting for the system keyring to unlock…"
+        "mac" in os || "darwin" in os -> Res.string.desktop_keychain_mac
+        "windows" in os -> Res.string.desktop_keychain_windows
+        else -> Res.string.desktop_keychain_linux
     }
 }
 

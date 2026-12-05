@@ -72,7 +72,7 @@ internal suspend fun DesktopGraph.statusFacts(): StatusFacts {
     return StatusFacts(
         version = AppVersion.current,
         role = role,
-        status = trayStatusFlow(role == DeviceRole.PRODUCER).first(),
+        status = trayStatusFlow(role == DeviceRole.PRODUCER).first().englishText(),
         listening = if (role == DeviceRole.CONSUMER) receiverState.listening else null,
         port = if (role == DeviceRole.CONSUMER) receiverState.port else null,
         partners = partners,

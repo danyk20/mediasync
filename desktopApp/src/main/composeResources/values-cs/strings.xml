@@ -45,4 +45,20 @@
         <item quantity="many">%1$s se nesynchronizuje %2$d dne.</item>
         <item quantity="other">%1$s se nesynchronizuje %2$d dní.</item>
     </plurals>
+    <string name="desktop_status_not_synced">Zatím nesynchronizováno</string>
+    <string name="desktop_status_sending">Odesílám…</string>
+    <string name="desktop_status_receiving">Přijímám…</string>
+    <string name="desktop_status_last_sync">Poslední synchronizace: %1$s</string>
+    <string name="desktop_status_last_sync_sent">Poslední synchronizace: %1$s · odesláno %2$d</string>
+    <string name="desktop_status_last_sync_received">Poslední synchronizace: %1$s · přijato %2$d</string>
+    <string name="desktop_when_today">dnes v %1$s</string>
+    <string name="desktop_when_yesterday">včera v %1$s</string>
+    <string name="desktop_when_date">%1$s %2$s</string>
+    <string name="desktop_tray_tooltip">MediaSync: %1$s</string>
+    <string name="desktop_keychain_mac">Čekání, až se odemkne Keychain…</string>
+    <string name="desktop_keychain_windows">Čekání na Windows Credential Manager…</string>
+    <string name="desktop_keychain_linux">Čekání, až se odemkne systémová klíčenka…</string>
+    <string name="desktop_sync_now">Synchronizovat teď</string>
+    <string name="desktop_open_app">Otevřít MediaSync</string>
+    <string name="desktop_quit">Ukončit</string>
 </resources>
