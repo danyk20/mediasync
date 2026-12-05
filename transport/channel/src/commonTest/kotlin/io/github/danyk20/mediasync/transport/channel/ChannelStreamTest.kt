@@ -7,6 +7,7 @@ package io.github.danyk20.mediasync.transport.channel
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import kotlin.random.Random
 import kotlin.test.Test
 import okio.ByteString.Companion.toByteString
@@ -50,8 +51,32 @@ class ChannelStreamTest {
         val (a, b) = loopbackPair(timeoutMillis = 100)
 
         shouldThrow<IOException> { b.source.readByte() }.message shouldBe
-            "Nothing from the other phone for 100 ms"
+            "Nothing from the other device for 100 ms"
         a.onClosed(IOException("ICE failed"))
         shouldThrow<IOException> { a.source.readByte() }.message shouldBe "ICE failed"
+    }
+
+    @Test
+    fun aReaderThatFallsTooFarBehindFailsTheStream() {
+        val channel = Loopback()
+        channel.other = ChannelStream(Loopback())
+        val receiver = ChannelStream(channel, maxBufferedBytes = 1024)
+
+        repeat(20) { receiver.onMessage(ByteArray(100)) }
+
+        shouldThrow<IOException> { receiver.source.readByte() }.message shouldContain "faster than it was read"
+        channel.closed shouldBe true
+    }
+
+    @Test
+    fun trafficUnderTheLimitIsUnaffected() {
+        val receiver = ChannelStream(Loopback(), maxBufferedBytes = 2L * 1024 * 1024)
+        val bytes = Random(2).nextBytes(1024 * 1024)
+
+        for (offset in bytes.indices step 64 * 1024) {
+            receiver.onMessage(bytes.copyOfRange(offset, minOf(offset + 64 * 1024, bytes.size)))
+        }
+
+        receiver.source.readByteArray(bytes.size.toLong()).toByteString() shouldBe bytes.toByteString()
     }
 }
