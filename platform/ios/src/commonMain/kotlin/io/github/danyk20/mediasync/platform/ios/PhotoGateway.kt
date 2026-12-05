@@ -23,6 +23,12 @@ interface PhotoGateway {
     /** The photos and videos [query] selects, originals only (an edit is not an original). */
     fun assets(query: PhotoQuery = PhotoQuery.Everything): List<PhotoAsset>
 
+    /**
+     * The photos and videos with these local ids, whatever a [PhotoQuery] would leave out; originals only. An id that
+     * is no longer in the library is absent from the result. Same access check as [assets].
+     */
+    fun assetsById(ids: Set<String>): List<PhotoAsset>
+
     /** The user's albums (not the smart albums), by title. Same access check as [assets]. */
     fun albums(): List<PhotoAlbum>
 

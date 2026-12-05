@@ -102,6 +102,14 @@ class PhotoKitGateway : PhotoGateway {
         return fetched.mapNotNull { it.toPhotoAsset(index) }
     }
 
+    override fun assetsById(ids: Set<String>): List<PhotoAsset> {
+        requireAccess()
+        if (ids.isEmpty()) return emptyList()
+        val fetched = PHAsset.fetchAssetsWithLocalIdentifiers(ids.toList(), null).all<PHAsset>()
+        val index = albumIndex()
+        return fetched.mapNotNull { it.toPhotoAsset(index) }
+    }
+
     override fun albums(): List<PhotoAlbum> {
         requireAccess()
         return regularAlbums().mapNotNull { album ->

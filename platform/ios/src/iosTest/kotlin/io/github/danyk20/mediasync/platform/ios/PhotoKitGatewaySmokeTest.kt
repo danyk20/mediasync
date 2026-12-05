@@ -47,6 +47,12 @@ class PhotoKitGatewaySmokeTest {
     }
 
     @Test
+    fun aQueuedPhotoFetchIsRefusedWithoutAccessOrAccepted() {
+        val failure = runCatching { gateway.assetsById(setOf("x")) }.exceptionOrNull()
+        if (failure != null) failure.shouldBeInstanceOf<PhotoAccessDenied>()
+    }
+
+    @Test
     fun theChangeFlowCanBeCollectedAndCancelled() = runBlocking {
         val job = launch { gateway.changes().collect { } }
         delay(100)

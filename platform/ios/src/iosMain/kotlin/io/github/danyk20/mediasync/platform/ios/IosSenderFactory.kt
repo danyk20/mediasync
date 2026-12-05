@@ -48,6 +48,7 @@ fun createIosSender(
     val deviceId = appleIdentity.id
     val names = UserDefaultsStore()
     val sourceFilter = SourceFilterStore(names)
+    val shared = SharedAssets(names)
     // The shared "internet sync over mobile data" setting, read without suspending (allowed() is not a suspend call).
     val mobileData = settings.internetOverMobileData.stateIn(scope, SharingStarted.Eagerly, false)
     val internet = internetBridge?.let {
@@ -65,6 +66,7 @@ fun createIosSender(
         settings = settings,
         gateway = gateway,
         sourceFilter = sourceFilter,
+        shared = shared,
         lan = lan,
         discovery = discovery,
         internet = internet,

@@ -35,6 +35,9 @@ class FakePhotoGateway(
 
     override fun albums(): List<PhotoAlbum> = albums
 
+    /** The photos in [assets] with these ids, whatever a query would leave out. */
+    override fun assetsById(ids: Set<String>): List<PhotoAsset> = assets.filter { it.localId in ids }
+
     override fun stream(localId: String, sink: (ByteArray, Int) -> Unit) {
         streams++
         val bytes = contents.getValue(localId)

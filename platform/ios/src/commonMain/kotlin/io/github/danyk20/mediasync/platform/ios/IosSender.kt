@@ -39,6 +39,8 @@ class IosSender(
     val gateway: PhotoGateway,
     /** What the user chose to send: the albums and the screenshot rule. The dates come from [settings]. */
     val sourceFilter: SourceFilterStore,
+    /** The photos queued to send now. They go first and bypass [sourceFilter]. */
+    val shared: SharedAssets,
     lan: LanLinks,
     discovery: ServiceDiscovery,
     internet: InternetLinks,
@@ -67,6 +69,7 @@ class IosSender(
             val range = blocking { settings.sendRange.first() }
             sourceFilter.read().toQuery(range, TimeZone.currentSystemDefault())
         },
+        shared = shared,
     )
 
     val leftOut = LeftOutItems(leftOutStore, source)

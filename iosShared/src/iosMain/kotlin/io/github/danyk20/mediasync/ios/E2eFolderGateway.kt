@@ -46,6 +46,9 @@ internal class E2eFolderGateway(private val folder: Path, private val fileSystem
 
     override fun albums(): List<PhotoAlbum> = emptyList()
 
+    override fun assetsById(ids: Set<String>): List<PhotoAsset> =
+        assets(PhotoQuery.Everything).filter { it.localId in ids }
+
     override fun stream(localId: String, sink: (ByteArray, Int) -> Unit) {
         fileSystem.read(folder / localId) {
             val buffer = ByteArray(CHUNK)
