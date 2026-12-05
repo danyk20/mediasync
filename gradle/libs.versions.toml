@@ -35,7 +35,7 @@ okio = "3.18.2"
 serialization = "1.13.0"
 okhttp = "5.5.1"
 webrtc = "150.7871.09"
-# The JVM desktop's WebRTC (M11 F1), Apache-2.0. 1.0.1 released 14 Nov 2026; 1.0.2 (27 Nov) is not yet two weeks old.
+# The JVM desktop's WebRTC (M11 F1), Apache-2.0. 1.0.1 was released on 14 Nov 2026, 1.0.2 on 27 Nov 2026.
 # Native library: one jar per platform, classifiers windows-x86_64, windows-aarch64, macos-x86_64, macos-aarch64,
 # linux-x86_64, linux-aarch64, linux-aarch32. The build picks the host's (transport/webrtc-desktop/build.gradle.kts).
 webrtcJava = "1.0.2"
@@ -116,7 +116,6 @@ webrtc-java = { module = "dev.onvoid.webrtc:webrtc-java", version.ref = "webrtcJ
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver3", version.ref = "okhttp" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
-androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version = "2.6.2" }

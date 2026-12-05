@@ -21,6 +21,7 @@ MediaSync copies the photos and videos from your family's phones to one phone yo
 
 HOW IT WORKS
 • Pick a receiving phone and pair each sending phone with it once, by scanning a QR code.
+• Computers (Mac, Windows and Linux) and iPhones can send to the receiving phone too. The iPhone app is installed separately, from the project's GitHub page.
 • Every night while the phones charge (at 3:00 unless you choose another time), new photos and videos are copied over Wi-Fi. Or tap Sync now at any time, also from the Quick Settings tile or the home-screen widget.
 • Share photos and videos to MediaSync from any gallery app, and they're sent first, right away.
 • Everything arrives exactly as taken: the same bytes, with date, time zone, place, camera details, album and file name.

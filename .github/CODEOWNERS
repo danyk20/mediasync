@@ -1,2 +1,2 @@
-# Every change needs a review from a code owner (enforced by branch protection on main).
+# Code owner for every path. Not enforced: branch protection on main doesn't require a code-owner review.
 * @danyk20

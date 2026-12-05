@@ -2,7 +2,7 @@
  * Copyright 2026 The MediaSync Authors
  * SPDX-License-Identifier: Apache-2.0
  */
-@file:Suppress("DEPRECATION") // The current APIs are not in Compose Multiplatform Material3 (desktop) yet.
+@file:Suppress("DEPRECATION") // New ListItem overload not in CMP Material3 1.9.0 yet; remove once it is.
 
 package io.github.danyk20.mediasync.feature.producer
 

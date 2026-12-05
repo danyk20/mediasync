@@ -37,7 +37,7 @@ The APK is written to `app/build/outputs/apk/debug/`.
 | Formatting, static analysis, lint, licenses | `./gradlew spotlessCheck detekt lintDebug licenseeDebug` |
 | Auto-format | `./gradlew spotlessApply` |
 | Coverage report | `./gradlew koverXmlReportCi` (`build/reports/kover/`) |
-| Re-record screenshots after an intended UI change | `./gradlew testDebugUnitTest -Proborazzi.test.verify=false -Proborazzi.test.record=true` |
+| Re-record screenshots after an intended UI change | `./gradlew testDebugUnitTest testAndroidHostTest -Proborazzi.test.verify=false -Proborazzi.test.record=true` |
 
 ## Desktop app
 
