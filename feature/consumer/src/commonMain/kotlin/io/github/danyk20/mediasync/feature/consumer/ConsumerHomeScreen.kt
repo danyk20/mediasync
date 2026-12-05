@@ -131,9 +131,6 @@ import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_turbo_receive_waiting_body
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_turbo_receive_waiting_title
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_turbo_receiving_title
-import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_turbo_screen_allow
-import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_turbo_screen_body
-import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_turbo_screen_title
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_turbo_title
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_waiting
 import io.github.danyk20.mediasync.feature.consumer.generated.resources.consumer_wake_ups_failing_body
@@ -212,7 +209,6 @@ fun ConsumerHomeRoute(
             }
         },
         onStopTurboReceive = viewModel::stopTurboReceive,
-        onAllowTurboScreen = system.openDisplayOverOtherApps,
     )
 }
 
@@ -251,7 +247,6 @@ fun ConsumerHomeScreen(
     onDismissTurbo: () -> Unit = {},
     onStartTurboReceive: () -> Unit = {},
     onStopTurboReceive: () -> Unit = {},
-    onAllowTurboScreen: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -295,7 +290,6 @@ fun ConsumerHomeScreen(
                     }
                     StorageNotice(state, onOpenStorage)
                     TurboNotice(state, onAllowTurbo, onDismissTurbo)
-                    TurboScreenNotice(state.askTurboScreen, onAllowTurboScreen) { onDismiss(SetupPrompt.TURBO_SCREEN) }
                     BackgroundSetupNotices(
                         askNotifications = state.askNotifications,
                         askBattery = state.askBattery,
@@ -349,23 +343,6 @@ private fun TurboNotice(state: ConsumerHomeUiState, onAllowTurbo: () -> Unit, on
         ),
         onAction = onAllowTurbo,
         onDismiss = onDismissTurbo,
-    )
-}
-
-/**
- * Before Android 13, a Turbo link needs MediaSync on screen (docs/PLAN.md §8.3): allowed to display over other apps, it
- * shows itself when a sending phone asks, even with the screen off.
- */
-@Composable
-private fun TurboScreenNotice(ask: Boolean, onAllow: () -> Unit, onDismiss: () -> Unit) {
-    if (!ask) return
-    NoticeCard(
-        title = stringResource(Res.string.consumer_turbo_screen_title),
-        body = stringResource(Res.string.consumer_turbo_screen_body),
-        icon = MediaSyncIcons.Turbo,
-        action = stringResource(Res.string.consumer_turbo_screen_allow),
-        onAction = onAllow,
-        onDismiss = onDismiss,
     )
 }
 

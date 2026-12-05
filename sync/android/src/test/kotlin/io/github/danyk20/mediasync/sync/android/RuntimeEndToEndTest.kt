@@ -124,8 +124,6 @@ class RuntimeEndToEndTest {
             override fun hide() {
                 screenCalls += if (receiver.state.value.directLinkOpen) "hide, link open" else "hide"
             }
-
-            override val needsPermission = false
         },
         testFiles = consumerTestFiles,
     )

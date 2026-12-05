@@ -53,9 +53,6 @@ internal actual fun rememberConsumerSystemActions(
             },
             openStorageSettings = { context.startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) },
             openLocationSettings = { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
-            openDisplayOverOtherApps = {
-                context.startActivity(settingsOfThisApp(context, Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
-            },
         )
     }
 }

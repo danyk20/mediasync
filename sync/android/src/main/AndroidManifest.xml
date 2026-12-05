@@ -38,10 +38,6 @@
     <uses-feature
         android:name="android.hardware.wifi.aware"
         android:required="false" />
-    <!-- Before Android 13, a Turbo link needs location, which the user may allow only while MediaSync is in use.
-         Woken in the background for one, MediaSync shows itself over the lock screen if the user allows it
-         (TurboScreen). -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <application>
         <activity

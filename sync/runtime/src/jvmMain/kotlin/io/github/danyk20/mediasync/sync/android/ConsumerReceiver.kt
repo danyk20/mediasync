@@ -590,12 +590,6 @@ class ConsumerReceiver(
         /** Whether sending phones can use Turbo transfer with this phone now. */
         fun availability(): TurboAvailability = directLinks.availability()
 
-        /**
-         * Before Android 13, a sending phone's Turbo needs MediaSync on screen here, and the user hasn't let it show
-         * itself: with the screen off, the photos then go over the internet instead.
-         */
-        fun screenNeedsPermission(): Boolean = linkScreen.needsPermission
-
         /** The user allowed Turbo here, or dismissed the request: stop asking. */
         fun permissionHandled() = _state.update { it.copy(turboNeedsPermission = false) }
 

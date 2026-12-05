@@ -22,8 +22,6 @@ internal class ConsumerSystemActions(
     val openStorageSettings: () -> Unit,
     /** The page where the location is turned on. */
     val openLocationSettings: () -> Unit,
-    /** MediaSync's *Display over other apps* switch in the system settings. */
-    val openDisplayOverOtherApps: () -> Unit,
 )
 
 /**

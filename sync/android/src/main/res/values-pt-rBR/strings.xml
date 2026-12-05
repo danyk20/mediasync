@@ -27,4 +27,7 @@
     </plurals>
     <string name="sync_notification_sent_to">Estão a salvo no %1$s.</string>
     <string name="turbo_screen_receiving">Recebendo com Turbo…</string>
+    <string name="turbo_start_channel">Pedidos de transferência rápida</string>
+    <string name="turbo_start_title">Toque para iniciar a transferência rápida</string>
+    <string name="turbo_start_text">Um dispositivo de envio quer enviar com o Turbo.</string>
 </resources>
