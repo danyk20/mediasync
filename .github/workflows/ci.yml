@@ -89,6 +89,8 @@ jobs:
           cache-read-only: true
       - name: Formatting, detekt, Android Lint, dependency licenses
         run: scripts/gradlew-retrying.sh spotlessCheck detekt lintDebug licenseeDebug --continue
+      - name: Translations (missing keys only warn; see docs/TRANSLATING.md)
+        run: python3 scripts/check-translations.py --github
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
