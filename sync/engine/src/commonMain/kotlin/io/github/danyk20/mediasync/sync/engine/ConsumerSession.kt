@@ -69,6 +69,7 @@ sealed interface ServeResult {
  * Every file is hashed while it's written and only becomes visible after its SHA-256 matches. A dropped
  * connection keeps the partial file so the next session resumes where this one stopped.
  */
+@Suppress("LongParameterList") // One collaborator each, as the receiver hands them over.
 class ConsumerSession(
     private val local: LocalDevice,
     private val registry: PeerRegistry,
@@ -85,6 +86,8 @@ class ConsumerSession(
      * take them, and says so.
      */
     private val testFiles: TestFileStore? = null,
+    /** Called once the peer's first message after Hello has arrived, before anything is decided about it. */
+    private val onFirstMessage: () -> Unit = {},
 ) {
 
     fun serve(connection: PeerConnection): ServeResult {
@@ -97,7 +100,8 @@ class ConsumerSession(
                 local.name,
                 WireRole.CONSUMER,
                 local.appVersion,
-                sink.availableBytes(),
+                // Free space is only for phones paired already: an unpaired one may only pair.
+                if (paired) sink.availableBytes() else 0L,
                 local.schedule?.encode().orEmpty(),
                 local.turboKey?.takeIf { paired } ?: ByteString.EMPTY, // Only for phones paired already.
                 (if (paired) registry.pairSecret(connection.peerId) else null) ?: ByteString.EMPTY,
@@ -112,6 +116,7 @@ class ConsumerSession(
         }
         val producer = connection.peerId
         val first = channel.receive()
+        onFirstMessage()
         return when {
             first is PairRequest -> pair(channel, producer, hello.deviceName, first)
 
