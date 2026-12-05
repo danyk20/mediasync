@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.23.0](https://github.com/danyk20/mediasync/compare/v0.22.0...v0.23.0) (2026-12-05)
+
+
+### Features
+
+* accept v2 signaling envelopes with replay protection ([#266](https://github.com/danyk20/mediasync/issues/266)) ([d883ca7](https://github.com/danyk20/mediasync/commit/d883ca705d0c403bb0a807a1b701cb41eb1ab85c))
+
+
+### Performance Improvements
+
+* **android:** ship a baseline profile so the app starts faster ([#264](https://github.com/danyk20/mediasync/issues/264)) ([607fb24](https://github.com/danyk20/mediasync/commit/607fb2472ff35f7ab7575c81b61512525a3ce3b6))
+
 ## [0.22.0](https://github.com/danyk20/mediasync/compare/v0.21.0...v0.22.0) (2026-12-05)
 
 
