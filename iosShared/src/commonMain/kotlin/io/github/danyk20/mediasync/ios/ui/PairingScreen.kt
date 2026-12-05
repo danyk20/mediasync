@@ -29,10 +29,13 @@ import io.github.danyk20.mediasync.ios.components.NoticeBanner
 import io.github.danyk20.mediasync.ios.components.ScreenScaffold
 import io.github.danyk20.mediasync.ios.components.StatusCard
 import io.github.danyk20.mediasync.ios.components.Tone
+import io.github.danyk20.mediasync.ios.generated.resources.Res
+import io.github.danyk20.mediasync.ios.generated.resources.ios_cancel
 import io.github.danyk20.mediasync.ios.model.CameraProblem
 import io.github.danyk20.mediasync.ios.model.PairingModel
 import io.github.danyk20.mediasync.ios.model.PairingProblem
 import io.github.danyk20.mediasync.ios.model.PairingUi
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The pairing screen: the user scans the receiving device's `mediasync://pair` QR code with the camera, or pastes the
@@ -80,7 +83,9 @@ fun PairingScreen(
                     title = { Text(Strings.pairWith(state.link.consumerName)) },
                     text = { Text(Strings.PAIRING_CONFIRM_BODY) },
                     confirmButton = { TextButton(onClick = model::confirm) { Text(Strings.PAIRING_CONFIRM_ACTION) } },
-                    dismissButton = { TextButton(onClick = model::cancel) { Text(Strings.CANCEL) } },
+                    dismissButton = {
+                        TextButton(onClick = model::cancel) { Text(stringResource(Res.string.ios_cancel)) }
+                    },
                 )
             }
 

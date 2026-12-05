@@ -4,6 +4,11 @@ plugins {
     alias(libs.plugins.mediasync.ios.app)
 }
 
+compose.resources {
+    // The iPhone's own strings (src/commonMain/composeResources), read through Res.string in this module.
+    packageOfResClass = "io.github.danyk20.mediasync.ios.generated.resources"
+}
+
 // The shared UI of the iPhone app (docs/PLAN.md, M10). Built as the static framework MediaSyncShared, which the Xcode
 // project (step 13) links and calls through MainViewController(). Only the sync modules the iPhone uses are depended on.
 kotlin {
