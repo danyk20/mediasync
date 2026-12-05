@@ -90,7 +90,7 @@ class InternetPath(
         val ice = client.iceServers(pair)
         if (!ice.relay.available) log("The relay is unavailable (${ice.relay.reason}); direct connections only", null)
         val queue = LinkedBlockingQueue<Signal>()
-        val mailbox = Mailbox(worker, pair, pairSecret, onSignal = queue::put)
+        val mailbox = Mailbox(worker, pair, pairSecret, SignalingRole.CONSUMER, onSignal = queue::put)
         try {
             mailbox.open()
             when (mailbox.awaitReady(timeouts.ready)) {
@@ -182,7 +182,7 @@ class InternetPath(
                 client.registerPair(producer, pushToken?.let(PushToken::Of) ?: PushToken.Keep)
                 synchronized(this) {
                     if (closed) return
-                    Mailbox(worker, pair, secret, ::onSignal, ::onDown).also {
+                    Mailbox(worker, pair, secret, SignalingRole.PRODUCER, ::onSignal, ::onDown).also {
                         mailbox = it
                         it.open()
                     }
@@ -254,6 +254,8 @@ class InternetPath(
         private val worker: URI,
         private val pair: String,
         secret: ByteArray,
+        /** The phone on the other end, which the signals that come in are checked to be sealed by. */
+        private val peerRole: SignalingRole,
         private val onSignal: (Signal) -> Unit,
         private val onDown: (reconnect: Boolean) -> Unit = {},
     ) : SignalingMailbox.Listener {
@@ -310,9 +312,10 @@ class InternetPath(
 
         override fun onMessage(message: ByteArray) {
             val signal = try {
-                codec.open(message)
+                codec.open(message, peerRole)
             } catch (e: IOException) {
-                log("A signal that wasn't sealed for this pair was ignored", e)
+                val reason = (e as? SignalingRejectedException)?.reason
+                log("A signal that wasn't sealed for this pair was ignored (${reason ?: "malformed"})", e)
                 return
             }
             onSignal(signal)

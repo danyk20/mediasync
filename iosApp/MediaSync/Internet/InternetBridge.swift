@@ -97,8 +97,16 @@ final class InternetBridge: NSObject, IosInternetBridge {
                 }
                 _ = mailbox.send(sealed)
             }
+            // The phone on the other end is the consumer: its signals are sealed as the consumer.
+            let replays = SignalingReplayGuard()
             mailbox.setHandler { sealed in
-                guard let opened = try? SignalingCrypto.open(sealed, pairSecret: secret, pairId: pair),
+                guard let opened = try? SignalingCrypto.open(
+                    sealed,
+                    pairSecret: secret,
+                    pairId: pair,
+                    expectedSenderRole: .consumer,
+                    replays: replays
+                ),
                       let signal = try? Signal.decode(opened) else {
                     self.log("A signal that wasn't sealed for this pair was ignored")
                     return

@@ -7,5 +7,11 @@
   "keyHex": "e10dc41d4107700e1981660f393c3c72eda3f6228d2a1dedf1b1ccf121157853",
   "nonceHex": "000102030405060708090a0b",
   "plaintextUtf8": "{\"type\":\"offer\",\"session\":\"golden\"}",
-  "sealedHex": "01000102030405060708090a0bf9544f6ea6f6049db4f22bf969de00929f3285155a48ac4376a9a4932c8bfbee89ea4abd0f8eb6a591c2014eee0cd763627eff"
+  "sealedHex": "01000102030405060708090a0bf9544f6ea6f6049db4f22bf969de00929f3285155a48ac4376a9a4932c8bfbee89ea4abd0f8eb6a591c2014eee0cd763627eff",
+  "v2Layout": "version 2 | timestamp 8 (big-endian unix millis) | nonce 12 | ciphertext and tag; associated data = pair id | 0x00 | sender role | 0x00 | timestamp. Same key as version 1. Computed independently with Python (hmac, cryptography).",
+  "v2Ts": 1765000000000,
+  "v2SenderRole": "producer",
+  "v2NonceHex": "a1a2a3a4a5a6a7a8a9aaabac",
+  "v2PlaintextUtf8": "{\"type\":\"answer\",\"session\":\"golden-v2\"}",
+  "v2SealedHex": "020000019af232b200a1a2a3a4a5a6a7a8a9aaabacafd379dc7372e6260d30b22f312f76f79d8f1e9ac598a615d3690e2c4ea998bdf4ded5b6f4d29bc9d9c122973eaaa7f824e2ae7fa94fc1"
 }
