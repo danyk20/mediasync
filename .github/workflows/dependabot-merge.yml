@@ -4,8 +4,8 @@
 # Not run by Dependabot's own events: those can't read the repository's secrets, and anything done with
 # GITHUB_TOKEN wouldn't start CI or release-please. So it looks every half hour, and after each push to main, with
 # the token release-please uses. For each open Dependabot PR:
-#   - auto-merge (squash) is switched on: GitHub merges it as soon as all required checks pass;
-#   - one behind main (another merged first) is brought up to date, so CI runs again on it.
+#   - auto-merge (squash) is switched on: GitHub merges it as soon as all required checks pass.
+#     Branch protection doesn't require a PR to be up to date with main, so one that is behind needs no update.
 # A PR with a failed check or a conflict is left alone: it never merges until that's fixed (Dependabot rebases
 # conflicts by itself; a failed check needs a person).
 name: Dependabot merge
@@ -49,12 +49,6 @@ jobs:
             if [ "$auto" != true ]; then
               gh pr merge "$number" --squash --auto < /dev/null || echo "::warning::#$number: couldn't switch on auto-merge"
             fi
-            case "$state" in
-              BEHIND)
-                gh pr update-branch "$number" < /dev/null || echo "::warning::#$number: couldn't update the branch"
-                ;;
-              *)
-                # CLEAN merges by itself now; BLOCKED waits for checks (or a fix); DIRTY waits for Dependabot's rebase.
-                ;;
-            esac
+            # CLEAN, BEHIND and BLOCKED need nothing here: auto-merge takes the PR once its checks pass.
+            # DIRTY waits for Dependabot's rebase.
           done

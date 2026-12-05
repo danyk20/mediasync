@@ -60,6 +60,8 @@ Run the same checks CI runs:
 - The PR title follows [Conventional Commits](https://www.conventionalcommits.org/), for example `feat: show pairing QR code` or `fix(protocol): reject empty offers`. Titles drive the changelog and version numbers.
 - All CI checks must pass, and the title check must accept the title. Branch protection on `main` does not require an approving review or a code-owner review. PRs are squash-merged.
 
+A PR doesn't need to be up to date with `main` before it merges: the required checks must pass on the PR itself. Turn on auto-merge (`gh pr merge --squash --auto`) to merge it as soon as they do.
+
 ## Architecture decisions
 
 Significant decisions are recorded in [docs/adr](docs/adr). If your change alters one, add or update an ADR in the same PR.
