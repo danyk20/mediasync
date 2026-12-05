@@ -6,8 +6,9 @@
 #
 # A repository that doesn't answer for a moment (Maven Central, Google's Maven, the Gradle Plugin Portal) once failed
 # a nightly run before any test ran: "Plugin [id: 'io.gitlab.arturbosch.detekt', …] was not found". Gradle retries a
-# single request itself (gradle.properties); this covers an outage that outlasts those retries. Any other failure, a
-# failed test or check among them, fails at once: nothing is hidden by running it again.
+# single request itself (gradle.properties); this covers an outage that outlasts those retries, and a repository that
+# answers 429 (Too Many Requests) for a while. Any other failure, a failed test or check among them, fails at once:
+# nothing is hidden by running it again.
 set -uo pipefail
 
 ATTEMPTS=3
@@ -16,7 +17,7 @@ log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 
 # What Gradle says when it couldn't download something.
-DOWNLOAD_FAILED='was not found in any of the following sources|Could not resolve|Could not (GET|HEAD|download)|Received status code 5[0-9][0-9]|Read timed out|Connect timed out|Connection reset|Remote host terminated the handshake|No cached version of .* available for offline mode'
+DOWNLOAD_FAILED='was not found in any of the following sources|Could not resolve|Could not (GET|HEAD|download)|Received status code (429|5[0-9][0-9])|Too Many Requests|Read timed out|Connect timed out|Connection reset|Remote host terminated the handshake|No cached version of .* available for offline mode'
 # What Gradle says when a test or a check failed: never run again for these.
 CHECK_FAILED='There were failing tests|tests completed, [0-9]+ failed|Verification failed|Lint found errors|detekt found|spotless.*violations|Rule violated'
 

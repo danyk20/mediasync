@@ -13,9 +13,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  GRADLE_OPTS: -Dorg.gradle.daemon=false
-
 jobs:
   # Which parts a pull request touches: one changing only docs or the Worker skips the Android jobs (skipped jobs
   # count as passed). Everything else, workflows included, runs them all.
@@ -75,6 +72,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
       - name: Formatting, detekt, Android Lint, dependency licenses
         run: scripts/gradlew-retrying.sh spotlessCheck detekt lintDebug licenseeDebug --continue
       - name: Upload reports
@@ -102,6 +102,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       # webrtc-java's Linux library links against X11 and Mesa libraries that a headless runner lacks.
       - name: Install WebRTC's system libraries
         run: >
@@ -163,6 +165,10 @@ jobs:
     if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # actions: write lets the last step replace the history entry (gh cache delete) before saving it again.
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -170,6 +176,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
       # Whole sync sessions over loopback TLS and over a simulated Wi-Fi hop (docs/PLAN.md §7).
       - name: Measure sync throughput
         run: scripts/gradlew-retrying.sh :transport:lan:benchmark
@@ -178,7 +187,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: benchmark-history
-          key: benchmark-${{ github.run_id }}
+          key: benchmark-history
           restore-keys: benchmark-
       # GitHub's runners don't all have the same CPU, and on the same code runs measured either 218–265 MB/s or
       # 535–604 MB/s (one 128 MB video over TLS): a slow runner after a fast one failed the check. Each CPU model keeps
@@ -200,12 +209,18 @@ jobs:
           alert-threshold: 200%
           fail-on-alert: true
           summary-always: true
+      # actions/cache never overwrites an entry: the fixed key's previous copy is deleted first, so main keeps one history.
+      - name: Replace the earlier results of main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete benchmark-history --repo ${{ github.repository }} || true
       - name: Keep the results of main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: benchmark-history
-          key: benchmark-${{ github.run_id }}
+          key: benchmark-history
 
   build:
     name: Build
@@ -221,6 +236,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - name: Assemble debug and (unsigned) release
         run: scripts/gradlew-retrying.sh :app:assembleDebug :app:assembleRelease
       # WebRTC's native code looks these classes up by name when it loads. Without them in the release build, the
@@ -257,6 +274,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
       - name: Build the .deb
         run: scripts/gradlew-retrying.sh :desktopApp:packageDeb
 
@@ -283,6 +303,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
       # webrtc-java's Linux library links against X11 and Mesa libraries that a headless runner lacks.
       - name: Install WebRTC's system libraries
         if: runner.os == 'Linux'
@@ -326,6 +349,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
       - name: Kotlin version
         id: kotlin
         run: echo "version=$(sed -nE 's/^kotlin = "([^"]+)".*/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
@@ -338,9 +364,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
-            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-
+            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-
             konan-${{ runner.os }}-
       - name: Xcode and simulators
         run: |
@@ -393,12 +419,6 @@ jobs:
         run: >
           scripts/gradlew-retrying.sh
           :core:model:compileKotlinIosArm64 :core:metadata:compileKotlinIosArm64 :core:diagnostics:compileKotlinIosArm64 :core:util:compileKotlinIosArm64 :sync:protocol:compileKotlinIosArm64 :sync:engine:compileKotlinIosArm64 :sync:engine-testing:compileKotlinIosArm64 :sync:runtime:compileKotlinIosArm64 :transport:api:compileKotlinIosArm64 :transport:channel:compileKotlinIosArm64 :transport:lan-apple:compileKotlinIosArm64 :core:database:compileKotlinIosArm64 :core:datastore:compileKotlinIosArm64 :platform:ios:compileKotlinIosArm64
-      - name: Keep the Kotlin/Native toolchain and caches
-        if: ${{ success() && github.ref == 'refs/heads/main' && steps.konan.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -417,10 +437,6 @@ jobs:
     if: ${{ !cancelled() && needs.changes.outputs.ios_app != 'false' }}
     runs-on: macos-latest
     timeout-minutes: 40
-    # The Gradle daemon stays up for the whole job: the build phase of Xcode (scripts/ios-build.sh) reuses the daemon
-    # of the test steps instead of starting a new JVM that configures the build again.
-    env:
-      GRADLE_OPTS: ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -428,6 +444,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       # The Kotlin/Native toolchain is about 1.6 GB: kept per Kotlin version, it is not downloaded again each run.
       - name: Kotlin version
         id: kotlin
@@ -441,9 +459,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
-            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-
+            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-
             konan-${{ runner.os }}-
       # The Swift packages (the WebRTC framework, about 100-200 MB) are downloaded and built by Xcode: kept per project
       # file, restored everywhere, written only by main (as the Kotlin/Native entry above).
@@ -547,7 +565,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Keep the Swift packages
         if: ${{ success() && github.ref == 'refs/heads/main' && steps.spm.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -583,6 +601,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
       # Read-only: the entry is the one the `ios-app` job saves on main.
       - name: Kotlin version
         id: kotlin
@@ -591,9 +612,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
-            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-
+            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-
             konan-${{ runner.os }}-
       - name: XcodeGen
         run: command -v xcodegen >/dev/null || brew install xcodegen
@@ -675,6 +696,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
       - name: Enable KVM for hardware-accelerated emulators
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

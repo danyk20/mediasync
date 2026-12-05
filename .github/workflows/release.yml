@@ -68,6 +68,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-read-only: true
       - name: Restore signing key
         env:
@@ -184,6 +185,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-read-only: true
       # jpackage builds .rpm with rpmbuild and .deb with fakeroot.
       - name: Install the Linux packaging tools
@@ -300,6 +302,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-read-only: true
       # The Kotlin/Native toolchain (about 1.6 GB) is the slow part of the first run. Read-only: the entry is the one
       # the `ios-app` job of ci.yml saves on main (a release does not write a cache of its own).
@@ -310,9 +313,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
-            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-ios-app-
+            konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-
             konan-${{ runner.os }}-
       - name: Xcode and XcodeGen
         run: |
