@@ -17,6 +17,7 @@ kotlin {
 
 dependencies {
     compileOnly(libs.android.gradlePlugin)
+    compileOnly(libs.baselineprofile.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
     compileOnly(libs.compose.multiplatform.gradlePlugin)
     compileOnly(libs.detekt.gradlePlugin)
@@ -40,6 +41,14 @@ gradlePlugin {
         register("androidApplication") {
             id = libs.plugins.mediasync.android.application.get().pluginId
             implementationClass = "AndroidApplicationConventionPlugin"
+        }
+        register("baselineProfileProducer") {
+            id = libs.plugins.mediasync.baseline.profile.producer.get().pluginId
+            implementationClass = "BaselineProfileProducerConventionPlugin"
+        }
+        register("baselineProfileConsumer") {
+            id = libs.plugins.mediasync.baseline.profile.consumer.get().pluginId
+            implementationClass = "BaselineProfileConsumerConventionPlugin"
         }
         register("androidLibrary") {
             id = libs.plugins.mediasync.android.library.get().pluginId

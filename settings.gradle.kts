@@ -37,6 +37,7 @@ rootProject.name = "mediasync"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
+include(":baselineprofile")
 include(":connector:android")
 include(":connector:api")
 include(":connector:api-testing")

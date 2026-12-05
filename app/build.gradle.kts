@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.mediasync.android.application)
     alias(libs.plugins.mediasync.android.compose)
     alias(libs.plugins.mediasync.di)
+    alias(libs.plugins.mediasync.baseline.profile.consumer)
 }
 
 // Firebase, for waking the receiving phone over the internet (docs/PLAN.md §10.4), when the project's
@@ -146,6 +147,7 @@ dependencies {
     implementation(projects.feature.share)
     implementation(projects.sync.android)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.profileinstaller)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
