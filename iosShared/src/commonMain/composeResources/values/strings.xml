@@ -174,4 +174,33 @@
     <string name="ios_settings_diagnostics_body">The log of recent steps, to help find what went wrong.</string>
     <string name="ios_settings_copy_diagnostics">Copy diagnostics</string>
     <string name="ios_settings_diagnostics_copied">Copied. Paste it into a message to the developer.</string>
+
+    <string name="ios_ok">OK</string>
+    <string name="ios_settings_source_section">Photos to send</string>
+    <string name="ios_settings_source_all">All photos and videos</string>
+    <string name="ios_settings_source_all_body">Everything in the library is sent.</string>
+    <string name="ios_settings_source_albums">Only chosen albums</string>
+    <string name="ios_settings_source_albums_body">Only the photos and videos in the albums you tick are sent.</string>
+    <string name="ios_settings_source_no_albums">No albums to choose from. Photo access may be off or limited.</string>
+    <string name="ios_settings_source_none_chosen">Nothing is sent until you tick an album.</string>
+    <string name="ios_settings_source_screenshots">Leave out screenshots</string>
+    <string name="ios_settings_source_screenshots_body">Screenshots aren't sent. Everything else is.</string>
+    <string name="ios_settings_range_section">Dates to send</string>
+    <string name="ios_settings_range_body">Only photos and videos taken on these days are sent. The first and last day are included.</string>
+    <string name="ios_settings_range_from">Send from</string>
+    <string name="ios_settings_range_until">Send until</string>
+    <string name="ios_settings_range_any_day">Any day</string>
+    <string name="ios_settings_range_choose">Choose</string>
+    <string name="ios_settings_range_clear">Clear</string>
+    <string name="ios_settings_range_invalid">The first day can't be after the last day. The date wasn't changed.</string>
+
+    <string name="ios_home_send_photos">Send photos now</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d photo queued to go first.</item>
+        <item quantity="other">%1$d photos queued to go first.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d photo couldn't be added: allow access to it in Settings.</item>
+        <item quantity="other">%1$d photos couldn't be added: allow access to them in Settings.</item>
+    </plurals>
 </resources>

@@ -186,4 +186,35 @@
     <string name="ios_settings_diagnostics_body">El registro de los pasos recientes, para ayudar a encontrar qué salió mal.</string>
     <string name="ios_settings_copy_diagnostics">Copiar diagnóstico</string>
     <string name="ios_settings_diagnostics_copied">Copiado. Pégalo en un mensaje al desarrollador.</string>
+
+    <string name="ios_ok">Aceptar</string>
+    <string name="ios_settings_source_section">Fotos para enviar</string>
+    <string name="ios_settings_source_all">Todas las fotos y vídeos</string>
+    <string name="ios_settings_source_all_body">Se envía toda la biblioteca.</string>
+    <string name="ios_settings_source_albums">Solo los álbumes elegidos</string>
+    <string name="ios_settings_source_albums_body">Solo se envían las fotos y los vídeos de los álbumes que marques.</string>
+    <string name="ios_settings_source_no_albums">No hay álbumes para elegir. Puede que el acceso a las fotos esté desactivado o limitado.</string>
+    <string name="ios_settings_source_none_chosen">No se envía nada hasta que marques un álbum.</string>
+    <string name="ios_settings_source_screenshots">Excluir capturas de pantalla</string>
+    <string name="ios_settings_source_screenshots_body">Las capturas de pantalla no se envían. Lo demás sí.</string>
+    <string name="ios_settings_range_section">Fechas para enviar</string>
+    <string name="ios_settings_range_body">Solo se envían las fotos y los vídeos hechos en estos días. Se incluyen el primer y el último día.</string>
+    <string name="ios_settings_range_from">Enviar desde</string>
+    <string name="ios_settings_range_until">Enviar hasta</string>
+    <string name="ios_settings_range_any_day">Cualquier día</string>
+    <string name="ios_settings_range_choose">Elegir</string>
+    <string name="ios_settings_range_clear">Quitar</string>
+    <string name="ios_settings_range_invalid">El primer día no puede ser posterior al último. La fecha no se ha cambiado.</string>
+
+    <string name="ios_home_send_photos">Enviar fotos ahora</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d foto en cola, se envía primero.</item>
+        <item quantity="many">%1$d fotos en cola, se envían primero.</item>
+        <item quantity="other">%1$d fotos en cola, se envían primero.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">No se pudo añadir %1$d foto: permita el acceso a ella en Ajustes.</item>
+        <item quantity="many">No se pudieron añadir %1$d fotos: permita el acceso a ellas en Ajustes.</item>
+        <item quantity="other">No se pudieron añadir %1$d fotos: permita el acceso a ellas en Ajustes.</item>
+    </plurals>
 </resources>

@@ -4,6 +4,7 @@
  */
 package io.github.danyk20.mediasync.ios.model
 
+import io.github.danyk20.mediasync.core.util.ioDispatcher
 import io.github.danyk20.mediasync.platform.ios.IosSender
 import io.github.danyk20.mediasync.platform.ios.KeyValueStore
 import io.github.danyk20.mediasync.sync.android.ProducerState
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withContext
 
 /**
  * The whole app's state, built over the [iosSender]: the sender's screens ([sender]), the pairing ([pairing]), which
@@ -66,6 +68,13 @@ class AppModel(
         forget = { sender.unpair() },
         diagnosticsText = diagnostics,
         manualSyncOnlyTurnedOn = manualSyncOnlyTurnedOn,
+        source = SourceSettings(
+            sending = RepositorySendingPreferences(iosSender.settings),
+            filter = iosSender.sourceFilter,
+            scope = scope,
+            loadAlbums = { withContext(ioDispatcher) { iosSender.gateway.albums() } },
+            sourceChanged = { sender.refreshAccess() },
+        ),
     )
 
     init {

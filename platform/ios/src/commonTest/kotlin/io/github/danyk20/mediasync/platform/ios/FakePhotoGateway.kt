@@ -27,7 +27,16 @@ class FakePhotoGateway(
 
     override fun access(): PhotoAccess = access
 
-    override fun assets(): List<PhotoAsset> = assets.toList()
+    /** The albums [albums] lists; their members are set through each asset's [PhotoAsset.albumIds]. */
+    var albums: List<PhotoAlbum> = emptyList()
+
+    /** Filters [assets] by [query] the way PhotoKit's fetch does: album membership, screenshots, then the dates. */
+    override fun assets(query: PhotoQuery): List<PhotoAsset> = assets.filter { query.matches(it) }
+
+    override fun albums(): List<PhotoAlbum> = albums
+
+    /** The photos in [assets] with these ids, whatever a query would leave out. */
+    override fun assetsById(ids: Set<String>): List<PhotoAsset> = assets.filter { it.localId in ids }
 
     override fun stream(localId: String, sink: (ByteArray, Int) -> Unit) {
         streams++
@@ -49,6 +58,17 @@ class FakePhotoGateway(
     }
 
     override fun changes(): Flow<Unit> = emptyFlow()
+
+    /** A photo with no creation date falls outside any date bound, as it does in the PhotoKit predicate. */
+    private fun PhotoQuery.matches(asset: PhotoAsset): Boolean {
+        val chosen = albumIds
+        val taken = asset.createdAtMillis
+        val inAlbum = chosen == null || asset.albumIds.any { it in chosen }
+        val notScreenshot = !excludeScreenshots || !asset.screenshot
+        val afterFrom = fromMillis == null || (taken != null && taken >= fromMillis)
+        val beforeUntil = untilMillis == null || (taken != null && taken < untilMillis)
+        return inAlbum && notScreenshot && afterFrom && beforeUntil
+    }
 }
 
 /** An original that is on the phone, with the given bytes and no optional details. */

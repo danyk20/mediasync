@@ -198,4 +198,37 @@
     <string name="ios_settings_diagnostics_body">Журнал останніх кроків, щоб знайти причину проблеми.</string>
     <string name="ios_settings_copy_diagnostics">Копіювати діагностику</string>
     <string name="ios_settings_diagnostics_copied">Скопійовано. Вставте в повідомлення розробнику.</string>
+
+    <string name="ios_ok">OK</string>
+    <string name="ios_settings_source_section">Що надсилати</string>
+    <string name="ios_settings_source_all">Усі фото й відео</string>
+    <string name="ios_settings_source_all_body">Надсилається вся медіатека.</string>
+    <string name="ios_settings_source_albums">Лише вибрані альбоми</string>
+    <string name="ios_settings_source_albums_body">Надсилаються лише фото й відео з позначених альбомів.</string>
+    <string name="ios_settings_source_no_albums">Немає альбомів для вибору. Доступ до фото може бути вимкнено або обмежено.</string>
+    <string name="ios_settings_source_none_chosen">Доки ви не позначите альбом, нічого не надсилається.</string>
+    <string name="ios_settings_source_screenshots">Не надсилати скриншоти</string>
+    <string name="ios_settings_source_screenshots_body">Скриншоти не надсилаються. Усе інше надсилається.</string>
+    <string name="ios_settings_range_section">Дні для надсилання</string>
+    <string name="ios_settings_range_body">Надсилаються лише фото й відео, зняті в ці дні. Перший і останній день враховуються.</string>
+    <string name="ios_settings_range_from">Надсилати з</string>
+    <string name="ios_settings_range_until">Надсилати до</string>
+    <string name="ios_settings_range_any_day">Будь-який день</string>
+    <string name="ios_settings_range_choose">Вибрати</string>
+    <string name="ios_settings_range_clear">Очистити</string>
+    <string name="ios_settings_range_invalid">Перший день не може бути пізніше за останній. Дату не змінено.</string>
+
+    <string name="ios_home_send_photos">Надіслати фото зараз</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d фото в черзі, буде надіслано першим.</item>
+        <item quantity="few">%1$d фото в черзі, будуть надіслані першими.</item>
+        <item quantity="many">%1$d фото в черзі, будуть надіслані першими.</item>
+        <item quantity="other">%1$d фото в черзі, будуть надіслані першими.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d фото не вдалося додати: дозвольте доступ до нього в Налаштуваннях.</item>
+        <item quantity="few">%1$d фото не вдалося додати: дозвольте доступ до них у Налаштуваннях.</item>
+        <item quantity="many">%1$d фото не вдалося додати: дозвольте доступ до них у Налаштуваннях.</item>
+        <item quantity="other">%1$d фото не вдалося додати: дозвольте доступ до них у Налаштуваннях.</item>
+    </plurals>
 </resources>

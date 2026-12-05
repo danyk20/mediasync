@@ -186,4 +186,35 @@
     <string name="ios_settings_diagnostics_body">Le journal des dernières étapes, pour trouver ce qui s'est mal passé.</string>
     <string name="ios_settings_copy_diagnostics">Copier le diagnostic</string>
     <string name="ios_settings_diagnostics_copied">Copié. Collez-le dans un message au développeur.</string>
+
+    <string name="ios_ok">OK</string>
+    <string name="ios_settings_source_section">Photos à envoyer</string>
+    <string name="ios_settings_source_all">Toutes les photos et vidéos</string>
+    <string name="ios_settings_source_all_body">Toute la bibliothèque est envoyée.</string>
+    <string name="ios_settings_source_albums">Seulement les albums choisis</string>
+    <string name="ios_settings_source_albums_body">Seules les photos et vidéos des albums cochés sont envoyées.</string>
+    <string name="ios_settings_source_no_albums">Aucun album à choisir. L'accès aux photos est peut-être désactivé ou limité.</string>
+    <string name="ios_settings_source_none_chosen">Rien n'est envoyé tant que vous ne cochez pas un album.</string>
+    <string name="ios_settings_source_screenshots">Exclure les captures d'écran</string>
+    <string name="ios_settings_source_screenshots_body">Les captures d'écran ne sont pas envoyées. Le reste l'est.</string>
+    <string name="ios_settings_range_section">Dates à envoyer</string>
+    <string name="ios_settings_range_body">Seules les photos et vidéos prises ces jours-là sont envoyées. Le premier et le dernier jour sont inclus.</string>
+    <string name="ios_settings_range_from">Envoyer à partir du</string>
+    <string name="ios_settings_range_until">Envoyer jusqu'au</string>
+    <string name="ios_settings_range_any_day">N'importe quel jour</string>
+    <string name="ios_settings_range_choose">Choisir</string>
+    <string name="ios_settings_range_clear">Effacer</string>
+    <string name="ios_settings_range_invalid">Le premier jour ne peut pas être après le dernier. La date n'a pas été modifiée.</string>
+
+    <string name="ios_home_send_photos">Envoyer des photos maintenant</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d photo mise en file, envoyée en premier.</item>
+        <item quantity="many">%1$d photos mises en file, envoyées en premier.</item>
+        <item quantity="other">%1$d photos mises en file, envoyées en premier.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d photo n'a pas pu être ajoutée : autorisez l'accès à cette photo dans Réglages.</item>
+        <item quantity="many">%1$d photos n'ont pas pu être ajoutées : autorisez l'accès à ces photos dans Réglages.</item>
+        <item quantity="other">%1$d photos n'ont pas pu être ajoutées : autorisez l'accès à ces photos dans Réglages.</item>
+    </plurals>
 </resources>

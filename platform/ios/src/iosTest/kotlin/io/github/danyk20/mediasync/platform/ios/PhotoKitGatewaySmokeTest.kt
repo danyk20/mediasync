@@ -36,6 +36,23 @@ class PhotoKitGatewaySmokeTest {
     }
 
     @Test
+    fun theAlbumsAndAFilteredFetchAreRefusedWithoutAccessOrAccepted() {
+        // The predicate string is only checked by PhotoKit when it runs, so the filtered fetch runs here too.
+        val query = PhotoQuery(excludeScreenshots = true, fromMillis = 0L, untilMillis = 4_000_000_000_000L)
+        val failure = runCatching {
+            gateway.albums()
+            gateway.assets(query)
+        }.exceptionOrNull()
+        if (failure != null) failure.shouldBeInstanceOf<PhotoAccessDenied>()
+    }
+
+    @Test
+    fun aQueuedPhotoFetchIsRefusedWithoutAccessOrAccepted() {
+        val failure = runCatching { gateway.assetsById(setOf("x")) }.exceptionOrNull()
+        if (failure != null) failure.shouldBeInstanceOf<PhotoAccessDenied>()
+    }
+
+    @Test
     fun theChangeFlowCanBeCollectedAndCancelled() = runBlocking {
         val job = launch { gateway.changes().collect { } }
         delay(100)

@@ -174,4 +174,33 @@
     <string name="ios_settings_diagnostics_body">Das Protokoll der letzten Schritte, um Fehler zu finden.</string>
     <string name="ios_settings_copy_diagnostics">Diagnose kopieren</string>
     <string name="ios_settings_diagnostics_copied">Kopiert. Füge es in eine Nachricht an den Entwickler ein.</string>
+
+    <string name="ios_ok">OK</string>
+    <string name="ios_settings_source_section">Zu sendende Fotos</string>
+    <string name="ios_settings_source_all">Alle Fotos und Videos</string>
+    <string name="ios_settings_source_all_body">Die gesamte Mediathek wird gesendet.</string>
+    <string name="ios_settings_source_albums">Nur ausgewählte Alben</string>
+    <string name="ios_settings_source_albums_body">Gesendet werden nur die Fotos und Videos in den angehakten Alben.</string>
+    <string name="ios_settings_source_no_albums">Keine Alben zur Auswahl. Der Zugriff auf Fotos ist möglicherweise aus oder eingeschränkt.</string>
+    <string name="ios_settings_source_none_chosen">Es wird nichts gesendet, bis Sie ein Album anhaken.</string>
+    <string name="ios_settings_source_screenshots">Screenshots auslassen</string>
+    <string name="ios_settings_source_screenshots_body">Screenshots werden nicht gesendet. Alles andere schon.</string>
+    <string name="ios_settings_range_section">Zu sendende Tage</string>
+    <string name="ios_settings_range_body">Gesendet werden nur Fotos und Videos, die an diesen Tagen entstanden sind. Der erste und der letzte Tag zählen mit.</string>
+    <string name="ios_settings_range_from">Senden ab</string>
+    <string name="ios_settings_range_until">Senden bis</string>
+    <string name="ios_settings_range_any_day">Beliebiger Tag</string>
+    <string name="ios_settings_range_choose">Auswählen</string>
+    <string name="ios_settings_range_clear">Entfernen</string>
+    <string name="ios_settings_range_invalid">Der erste Tag darf nicht nach dem letzten liegen. Das Datum wurde nicht geändert.</string>
+
+    <string name="ios_home_send_photos">Fotos jetzt senden</string>
+    <plurals name="ios_send_queued">
+        <item quantity="one">%1$d Foto steht ganz vorn in der Warteschlange.</item>
+        <item quantity="other">%1$d Fotos stehen ganz vorn in der Warteschlange.</item>
+    </plurals>
+    <plurals name="ios_send_unreadable">
+        <item quantity="one">%1$d Foto konnte nicht hinzugefügt werden: Erlauben Sie den Zugriff darauf in den Einstellungen.</item>
+        <item quantity="other">%1$d Fotos konnten nicht hinzugefügt werden: Erlauben Sie den Zugriff auf sie in den Einstellungen.</item>
+    </plurals>
 </resources>

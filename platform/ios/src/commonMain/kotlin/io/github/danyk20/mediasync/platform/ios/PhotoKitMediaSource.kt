@@ -38,6 +38,10 @@ class PhotoKitMediaSource(
     private val fingerprints: MediaFingerprintDao,
     private val exportDir: Path,
     private val fileSystem: FileSystem = FileSystem.SYSTEM,
+    /** Which photos to list, read at each [items] call so a change in settings applies to the next sync. */
+    private val query: () -> PhotoQuery = { PhotoQuery.Everything },
+    /** The photos the user chose to send now. They are listed first, ahead of the filtered library. */
+    private val shared: SharedAssets,
 ) : MediaSource {
 
     /** How many iCloud-only originals the last [items] call left out, for the UI to show. */
@@ -56,10 +60,17 @@ class PhotoKitMediaSource(
     override fun items(): List<SourceItem> {
         val access = gateway.access()
         if (access == PhotoAccess.DENIED || access == PhotoAccess.NOT_DETERMINED) throw PhotoAccessDenied()
-        val assets = gateway.assets()
+        val queued = shared.all()
+        val queuedSet = queued.toSet()
+        val queuedById = gateway.assetsById(queuedSet).associateBy { it.localId }
+        // A queued photo that is no longer in the library cannot be sent: it leaves the queue rather than wait a week.
+        shared.remove(queued.filter { it !in queuedById })
+        val queuedAssets = queued.mapNotNull { queuedById[it] }
+        val libraryAssets = gateway.assets(query()).filter { it.localId !in queuedSet }
+        val assets = queuedAssets + libraryAssets
         val local = assets.filter { it.availableLocally }
         skippedInCloud = assets.size - local.size
-        return local.map(::itemOf)
+        return local.map { asset -> itemOf(asset).copy(shared = asset.localId in queuedSet) }
     }
 
     override fun open(item: SourceItem): Source = fileSystem.source(ensureExported(item))
@@ -82,9 +93,15 @@ class PhotoKitMediaSource(
         }
     }
 
-    override fun confirmed(item: SourceItem) = discard(item)
+    override fun confirmed(item: SourceItem) = finished(item)
 
-    override fun withdrawn(item: SourceItem) = discard(item)
+    override fun withdrawn(item: SourceItem) = finished(item)
+
+    /** The item is done for this queue: its copy goes, and a queued photo leaves the queue so it is not sent again. */
+    private fun finished(item: SourceItem) {
+        discard(item)
+        if (item.shared) shared.remove(listOf(item.key))
+    }
 
     /**
      * Removes the exports of earlier runs, except those of [keepIds]. Called once at start, before anything is sent,
