@@ -414,20 +414,43 @@ describe("a household's Worker, without an FCM service account", () => {
 describe("POST /v1/relay/wake, the developer's wake relay", () => {
     const body = (fields: unknown) => new TextEncoder().encode(JSON.stringify(fields));
     const asRelay = { ...env, WAKE_RELAY_ENABLED: "true" };
+    const allow = { limit: async () => ({ success: true }) } as unknown as RateLimit;
+    const deny = { limit: async () => ({ success: false }) } as unknown as RateLimit;
+    const pair = "a".repeat(64);
+    const wakeKey = `wake-${"a".repeat(32)}`;
+    const checkKey = `check-${"b".repeat(32)}`;
+    const wakeData = { type: "wake", v: "1", pair };
+    const checkData = { type: "wake-check", v: "1", pair };
 
-    it("sends a household Worker's wake-up through FCM", async () => {
+    it("sends a household Worker's wake-up through FCM, payload included", async () => {
         const google: Google = { tokenRequests: 0, fcmStatus: [] };
         const { requests } = fakeGoogle(google);
-        const data = { type: "wake", v: "1", pair: "p" };
+        const data = { ...wakeData, payload: "c2VhbGVk" };
 
-        const response = await relayedWake(asRelay, body({ token: "fcm-token-2", data, collapseKey: "wake-x" }));
+        const response = await relayedWake(asRelay, body({ token: "fcm-token-2", data, collapseKey: wakeKey }));
 
         expect(await response.json()).toEqual({ sent: true });
         expect(requests.find((r) => r.url === FCM_URL)!.json()).toEqual({
-            message: { token: "fcm-token-2", data, android: { priority: "HIGH", ttl: "60s", collapse_key: "wake-x" } },
+            message: { token: "fcm-token-2", data, android: { priority: "HIGH", ttl: "60s", collapse_key: wakeKey } },
         });
     });
 
+    it("sends a wake-check, which carries no payload", async () => {
+        const { requests } = fakeGoogle({ tokenRequests: 0, fcmStatus: [] });
+
+        const response = await relayedWake(asRelay, body({ token: "fcm-token-2", data: checkData, collapseKey: checkKey }));
+
+        expect(await response.json()).toEqual({ sent: true });
+        expect(requests.find((r) => r.url === FCM_URL)!.json()).toEqual({
+            message: {
+                token: "fcm-token-2",
+                data: checkData,
+                android: { priority: "HIGH", ttl: "60s", collapse_key: checkKey },
+            },
+        });
+    });
+
+    // Deployed household Workers depend on this 410 to forget dead tokens: keep it (see relayedWake's doc comment).
     it("tells the household's Worker when FCM no longer knows the token", async () => {
         fakeGoogle({
             tokenRequests: 0,
@@ -436,27 +459,82 @@ describe("POST /v1/relay/wake, the developer's wake relay", () => {
         });
 
         await expect(
-            relayedWake(asRelay, body({ token: "gone", data: { type: "wake" }, collapseKey: "k" })),
+            relayedWake(asRelay, body({ token: "gone", data: wakeData, collapseKey: wakeKey })),
         ).rejects.toMatchObject({ status: 410, code: "push_token_unregistered" });
     });
 
-    it("refuses what isn't a wake-up", async () => {
-        fakeGoogle({ tokenRequests: 0, fcmStatus: [] });
-        for (const fields of [
-            { data: { type: "wake" }, collapseKey: "k" },
-            { token: "t", data: "wake", collapseKey: "k" },
-            { token: "t", data: { n: 1 }, collapseKey: "k" },
-            { token: "t", data: { big: "x".repeat(4000) }, collapseKey: "k" },
+    it("refuses data that isn't a MediaSync wake-up, before FCM is called", async () => {
+        const { requests } = fakeGoogle({ tokenRequests: 0, fcmStatus: [] });
+        for (const data of [
+            { ...wakeData, evil: "x" },
+            { ...wakeData, type: "other" },
+            { ...wakeData, v: "2" },
+            { ...wakeData, v: 1 },
+            { ...wakeData, pair: "A".repeat(64) },
+            { ...wakeData, pair: "a".repeat(63) },
+            { ...wakeData, pair: 42 },
+            { ...checkData, payload: "c2VhbGVk" },
+            { ...wakeData, payload: "c2+VhbGVk" },
+            { ...wakeData, payload: "c2/VhbGVk" },
+            { ...wakeData, payload: "x".repeat(2049) },
+            { ...wakeData, payload: 7 },
+            { type: "wake", pair },
+            null,
+            "wake",
+            ["wake"],
         ]) {
-            await expect(relayedWake(asRelay, body(fields))).rejects.toMatchObject({ status: 400 });
+            await expect(relayedWake(asRelay, body({ token: "t", data, collapseKey: wakeKey }))).rejects.toMatchObject({
+                status: 400,
+                code: "bad_request",
+            });
         }
+        expect(requests).toEqual([]);
+    });
+
+    it("refuses a collapseKey that isn't a wake-up's own", async () => {
+        const { requests } = fakeGoogle({ tokenRequests: 0, fcmStatus: [] });
+        for (const [data, collapseKey] of [
+            [wakeData, "k"],
+            [wakeData, checkKey],
+            [checkData, wakeKey],
+            [wakeData, `wake-${"a".repeat(31)}`],
+            [wakeData, `wake-${"A".repeat(32)}`],
+            [wakeData, `wake-${"a".repeat(33)}`],
+        ] as const) {
+            await expect(relayedWake(asRelay, body({ token: "t", data, collapseKey }))).rejects.toMatchObject({
+                status: 400,
+            });
+        }
+        expect(requests).toEqual([]);
+    });
+
+    it("refuses a token that is too long or isn't a token", async () => {
+        const { requests } = fakeGoogle({ tokenRequests: 0, fcmStatus: [] });
+        for (const token of ["t".repeat(4097), "not a token", "tok/en"]) {
+            await expect(relayedWake(asRelay, body({ token, data: wakeData, collapseKey: wakeKey }))).rejects.toMatchObject({
+                status: 400,
+            });
+        }
+        expect(requests).toEqual([]);
+    });
+
+    it("limits wake-ups per token through WAKE_LIMITER, not TURN_LIMITER", async () => {
+        fakeGoogle({ tokenRequests: 0, fcmStatus: [] });
+        const fields = { token: "fcm-token-2", data: wakeData, collapseKey: wakeKey };
+
+        await expect(relayedWake({ ...asRelay, WAKE_LIMITER: deny }, body(fields))).rejects.toMatchObject({
+            status: 429,
+            code: "rate_limited",
+        });
+        const response = await relayedWake({ ...asRelay, TURN_LIMITER: deny, WAKE_LIMITER: allow }, body(fields));
+        expect(await response.json()).toEqual({ sent: true });
     });
 
     it("doesn't exist on a household's Worker", async () => {
         const response = await send(
             new Request("https://rendezvous.example/v1/relay/wake", {
                 method: "POST",
-                body: JSON.stringify({ token: "t", data: { type: "wake" }, collapseKey: "k" }),
+                body: JSON.stringify({ token: "t", data: wakeData, collapseKey: wakeKey }),
             }),
         );
         expect(response.status).toBe(404);

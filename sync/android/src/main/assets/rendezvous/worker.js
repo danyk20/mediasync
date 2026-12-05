@@ -1369,26 +1369,46 @@ async function delivered(pair, token, outcome) {
 }
 __name(delivered, "delivered");
 var MAX_TOKEN_LENGTH = 4096;
-var MAX_DATA_ENTRIES = 8;
-var MAX_DATA_LENGTH = 3072;
+var TOKEN_PATTERN = /^[A-Za-z0-9_:.-]+$/;
 var MAX_COLLAPSE_KEY_LENGTH = 100;
+var COLLAPSE_KEY_PATTERN = /^(wake|check)-[0-9a-f]{32}$/;
+var PAIR_PATTERN = /^[0-9a-f]{64}$/;
+var RELAY_DATA_KEYS = /* @__PURE__ */ new Set(["type", "v", "pair", "payload"]);
+function parseRelayData(data) {
+  const refused = badRequest('"data" must be a MediaSync wake-up');
+  if (typeof data !== "object" || data === null || Array.isArray(data)) throw refused;
+  if (Object.getPrototypeOf(data) !== Object.prototype) throw refused;
+  const fields = data;
+  if (Object.keys(fields).some((key) => !RELAY_DATA_KEYS.has(key))) throw refused;
+  const { type, v, pair, payload } = fields;
+  if (type !== "wake" && type !== "wake-check") throw refused;
+  if (v !== "1") throw refused;
+  if (typeof pair !== "string" || !PAIR_PATTERN.test(pair)) throw refused;
+  const checked = { type, v, pair };
+  if (payload !== void 0) {
+    if (type !== "wake" || typeof payload !== "string") throw refused;
+    if (payload.length > MAX_PAYLOAD_LENGTH || !PAYLOAD_PATTERN.test(payload)) throw refused;
+    checked.payload = payload;
+  }
+  return checked;
+}
+__name(parseRelayData, "parseRelayData");
 async function relayedWake(env, body) {
   if (env.WAKE_RELAY_ENABLED !== "true") throw new ApiError(404, "not_found", "No such endpoint");
   const account = serviceAccount(env);
   const fields = parseJsonObject(body);
   const token = optionalString(fields, "token", MAX_TOKEN_LENGTH);
   const collapseKey = optionalString(fields, "collapseKey", MAX_COLLAPSE_KEY_LENGTH);
-  const data = fields.data;
   if (!token || !collapseKey) throw badRequest('"token" and "collapseKey" are required');
-  if (typeof data !== "object" || data === null || Array.isArray(data)) throw badRequest('"data" must be an object');
-  const entries = Object.entries(data);
-  const strings = entries.every(([, value]) => typeof value === "string");
-  if (!strings || entries.length > MAX_DATA_ENTRIES || JSON.stringify(data).length > MAX_DATA_LENGTH) {
-    throw badRequest('"data" must be a few short strings');
+  if (!TOKEN_PATTERN.test(token)) throw badRequest(`"token" isn't an FCM token`);
+  const data = parseRelayData(fields.data);
+  const prefix = data.type === "wake" ? "wake-" : "check-";
+  if (!COLLAPSE_KEY_PATTERN.test(collapseKey) || !collapseKey.startsWith(prefix)) {
+    throw badRequest(`"collapseKey" doesn't match the wake-up`);
   }
   const key = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
   const hex = Array.from(key.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
-  await enforceLimit(env.TURN_LIMITER, `wake:${hex}`);
+  await enforceLimit(env.WAKE_LIMITER, `wake:${hex}`);
   let outcome;
   try {
     outcome = await sendWake({ account, token, data, collapseKey });
