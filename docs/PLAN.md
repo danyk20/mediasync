@@ -1,7 +1,7 @@
 # MediaSync — Development Plan
 
-> Status: **rev. 5: approved; M0 in progress** · 2026-10-13 · Author: Daniel Kosc (with Claude)
-> Approved. Key decisions are recorded as ADRs in [docs/adr](adr). M0 (foundations) is implemented.
+> Status: **rev. 5: approved** · 2026-12-05 · v0.21.0 · Author: Daniel Kosc (with Claude)
+> Approved. Key decisions are recorded as ADRs in [docs/adr](adr). M0 to M5 and M7 to M10 are built (the real-device checks still open are listed in §15); M6 (polish and release) is in progress; M11 is partly done.
 
 MediaSync is an Android app that moves photos and videos from one or more **producer** phones to a single **consumer** device as fast as the network allows. All metadata is kept. The consumer can optionally back the media up to the cloud (Google Photos first, more connectors later) and then free local space safely.
 
@@ -1204,7 +1204,7 @@ mediasync/
 
 ### 14.3 Engineering standards
 
-- **Trunk-based development.** `main` is protected: required checks, linear history, squash merges, CODEOWNERS review.
+- **Trunk-based development.** `main` is protected: required checks (CI and the Conventional Commit PR title), linear history, squash merges. Review by CODEOWNERS is not required.
 - **Conventional Commits** drive semantic versioning.
   - `versionCode` is derived from the semantic version (`MAJOR*1_000_000 + MINOR*1_000 + PATCH`).
 - **Architecture Decision Records** in `docs/adr/`. The first ones:
@@ -1266,7 +1266,7 @@ Estimates assume one developer working full-time with AI assistance. They are ro
 | **M8** | Desktop receiver | `platform:desktop` (network, mDNS, identity in the OS keychain, power), **folder connector**, desktop app (window, tray icon, start at login, schedule), installers for macOS, Windows and Linux on GitHub Releases | A phone pairs by scanning the computer's QR code and its photos land in the chosen folder with byte-identical metadata, on all three systems. | 3 wks |
 | **M9** | Desktop sender | Folder source (chosen folders, capture time from `core:metadata`, change watching), role choice on desktop, pairing by pasting a pairing link | A computer sends a folder to a receiving phone and to another computer; nothing is sent twice. *(built: the sending computer, pairing by pasted link and the loopback test of a sending and a receiving computer, [docs/desktop.md](desktop.md#sending-from-a-computer); real devices still to test)* | 1.5 wks |
 | **M10** | iOS sender (sideloaded) | Engine without JVM-only APIs (coroutines, cryptography-kotlin, Okio), Network.framework TLS with the same pinning, PhotoKit source (full access, originals, iCloud downloads), background processing while charging, iOS app shell, unsigned `.ipa` on GitHub Releases | An iPhone pairs with a receiving phone or computer and sends 1,000 photos and 5 videos with zero loss and byte-identical metadata. | 4 wks |
-| **M11** | Later, optional | Internet sync on desktop and iOS (WebRTC), Turbo on Windows, Immich / iCloud Photos / Google Photos API connectors on desktop, sending from the Apple Photos library on a Mac | — | — |
+| **M11** | Later, optional | **Internet sync on desktop and iOS (WebRTC)** *(done: a computer in 0.17.0 and 0.18.0, the iPhone in 0.18.0)*, Turbo on Windows *(done in 0.18.0)*, Immich / iCloud Photos / Google Photos API connectors on desktop, sending from the Apple Photos library on a Mac | — | — |
 | **v1.1** | Google Photos API connector | OAuth verification (submitted during M6), upload pipeline that backs up as soon as items are received (§9.6), per-connector *Photo details*, metadata-preserving Storage saver, ledger and verification, MediaSync's own Free-up flow (trash on 11+, permanent delete on 10), `MANAGE_MEDIA` | End to end: received → uploaded → verified → trashed. Remote deletion blocks the local delete. | 3 wks |
 
 Total ≈ **16 weeks** to 1.0, and v1.1 about 3 weeks later. M1 already gives you a usable app for Wi-Fi sync with full metadata.

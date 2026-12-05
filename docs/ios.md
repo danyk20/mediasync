@@ -1,15 +1,16 @@
 # iPhone app
 
-The iPhone app sends photos and videos to your own receiving device over your Wi-Fi network. It only sends: it does not
-receive, and it does not upload to any server. This page explains how to install it and how sending works in the
-background.
+The iPhone app sends photos and videos to your own receiving device, over your Wi-Fi network or, with internet sync, over
+the internet through that device's own Cloudflare Worker. It only sends: it does not receive, and it sends nothing to any
+server of ours. This page explains how to install it and how sending works in the background.
 
 ## What it sends
 
 - Photos and videos from the Photos library. Live Photos are sent as still images.
 - Only originals that are on the iPhone. A photo that exists only in iCloud is downloaded first when the iPhone has
   Wi-Fi; if it cannot be downloaded, it is left for a later run.
-- Over Wi-Fi only, to a receiving device you own: an Android phone or a computer running MediaSync.
+- To a receiving device you own: an Android phone or a computer running MediaSync. Over your Wi-Fi network, and over the
+  internet when the two share no network (see [Internet sync](#internet-sync)).
 
 ## Requirements
 
@@ -75,8 +76,9 @@ app is renewed.
 
 ## Privacy
 
-Photos go only from your iPhone to your receiving device, over your own network. There is no account, no analytics and
-no server of ours in between. The app does not show your photos to anyone else.
+Photos go only from your iPhone to your receiving device: over your own Wi-Fi network, or, with internet sync, directly
+or through the relay of the Cloudflare Worker in your own account. There is no account, no analytics and no server of
+ours in between. The app does not show your photos to anyone else. See [PRIVACY.md](PRIVACY.md) for what the Worker keeps.
 
 ## Troubleshooting
 
@@ -125,7 +127,8 @@ it is not a schedule, and sending may wait for hours or for days.
   the app has been opened recently. Opening the app once a day keeps sending regular.
 - **Only while charging:** on by default, so a background run waits for the charger. It keeps a phone that is not
   plugged in from spending its battery on sending.
-- **Wi-Fi only:** a run does not start on cellular data or in Low Data Mode.
+- **Wi-Fi only:** a background run does not start on cellular data or in Low Data Mode, unless you turn on mobile data
+  for internet sync (see [Internet sync](#internet-sync)).
 - **Paused by the phone:** a run stops after the file it is sending when the phone gets hot, or when Low Power Mode is on
   and the phone is not charging. The next run picks up where it stopped.
 - **Short refresh:** after a run that did not finish, iOS may also give a short background time of about 30 seconds to
@@ -138,4 +141,4 @@ it is not a schedule, and sending may wait for hours or for days.
   and Sideloadly renew it while the computer that installed it is reachable. A renewal is needed before background
   sending works again.
 
-The iPhone and the receiving device talk over your local Wi-Fi network.
+The iPhone and the receiving device talk over your local Wi-Fi network, or over the internet with internet sync.
