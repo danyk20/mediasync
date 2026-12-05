@@ -43,6 +43,11 @@ class ChannelStream(
     private val maxMessageBytes: Int = MAX_MESSAGE_BYTES,
     private val highWaterBytes: Long = HIGH_WATER_BYTES,
     private val timeoutMillis: Long = TIMEOUT_MILLIS,
+    /**
+     * Most bytes received and not yet read. WebRTC gives no way to hold back the sender, so a reader that falls this
+     * far behind fails the stream rather than letting memory grow until it runs out.
+     */
+    private val maxBufferedBytes: Long = MAX_BUFFERED_BYTES,
 ) {
     private val lock = Lock()
     private val incoming = Buffer()
@@ -52,14 +57,32 @@ class ChannelStream(
     /** When something last moved either way: a message arrived, or some of what was queued left. */
     private var lastMoved = monotonicNanos()
 
-    fun onMessage(message: ByteArray) = lock.withLock {
-        incoming.write(message)
-        lastMoved = monotonicNanos()
-        lock.signalAll()
+    fun onMessage(message: ByteArray) {
+        val overflowed = lock.withLock {
+            if (closed) return@withLock false
+            if (incoming.size + message.size > maxBufferedBytes) {
+                closed = true
+                failure = IOException(
+                    "The other device sent more than ${describeLimit()} faster than it was read",
+                )
+                incoming.clear()
+                lock.signalAll()
+                return@withLock true
+            }
+            incoming.write(message)
+            lastMoved = monotonicNanos()
+            lock.signalAll()
+            false
+        }
+        // Outside the lock: closing the channel may call back into this stream.
+        if (overflowed) channel.close()
     }
 
+    private fun describeLimit(): String =
+        if (maxBufferedBytes >= BYTES_PER_MIB) "${maxBufferedBytes / BYTES_PER_MIB} MiB" else "$maxBufferedBytes bytes"
+
     /**
-     * The channel's queue changed from [previousAmount] (`null`: not known): when it shrank, the other phone took some
+     * The channel's queue changed from [previousAmount] (`null`: not known): when it shrank, the other device took some
      * of it, and a waiting writer may go on.
      */
     fun onBufferedAmountChange(previousAmount: Long? = null) = lock.withLock {
@@ -78,7 +101,7 @@ class ChannelStream(
     /** The channel closed; with [error] when it failed. Reads end after what arrived before. */
     fun onClosed(error: IOException? = null) = lock.withLock {
         closed = true
-        failure = error
+        if (failure == null) failure = error
         lock.signalAll()
     }
 
@@ -99,7 +122,7 @@ class ChannelStream(
                     return@withLock -1L
                 }
                 val left = timeLeft()
-                if (left <= 0) throw IOException("Nothing from the other phone for $timeoutMillis ms")
+                if (left <= 0) throw IOException("Nothing from the other device for $timeoutMillis ms")
                 waitFor(left)
             }
             incoming.read(sink, minOf(byteCount, incoming.size))
@@ -131,7 +154,7 @@ class ChannelStream(
         private fun awaitRoom() = lock.withLock {
             while (!closed && channel.bufferedAmount() > highWaterBytes) {
                 val left = timeLeft()
-                if (left <= 0) throw IOException("The other phone took nothing for $timeoutMillis ms")
+                if (left <= 0) throw IOException("The other device took nothing for $timeoutMillis ms")
                 waitFor(minOf(left, RECHECK_MILLIS * NANOS_PER_MILLI))
             }
             if (closed) throw failure ?: IOException("The connection closed")
@@ -146,6 +169,10 @@ class ChannelStream(
         /** Well under the 256 KiB WebRTC data channels deliver in one message everywhere. */
         const val MAX_MESSAGE_BYTES = 64 * 1024
         const val HIGH_WATER_BYTES = 4L * 1024 * 1024
+
+        /** Normal traffic stays near one message plus the sender's high-water mark, far below this. */
+        const val MAX_BUFFERED_BYTES = 64L * 1024 * 1024
+        const val BYTES_PER_MIB = 1024L * 1024
         const val TIMEOUT_MILLIS = 60_000L
         const val RECHECK_MILLIS = 50L
         const val NANOS_PER_MILLI = 1_000_000L

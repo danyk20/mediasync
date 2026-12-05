@@ -69,7 +69,7 @@ class ChannelStreamThreadsTest {
             repeat(5) {
                 Thread.sleep(100)
                 val before = channel.queued
-                channel.queued = before + 1_000 // Ours, queued: the other phone took nothing.
+                channel.queued = before + 1_000 // Ours, queued: the other device took nothing.
                 sender.onBufferedAmountChange(previousAmount = before)
             }
         }
