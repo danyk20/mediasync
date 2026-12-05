@@ -4,6 +4,13 @@
  */
 package io.github.danyk20.mediasync.ios
 
+import io.github.danyk20.mediasync.ios.generated.resources.Res
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_days
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_hours
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_just_now
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_minutes
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_yesterday
+import io.github.danyk20.mediasync.ios.model.UiText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -35,17 +42,17 @@ class FormattingTest {
 
     @Test
     fun recentTimesReadAsJustNow() {
-        assertEquals("just now", formatRelative(nowMillis = 1_000_000, thenMillis = 1_000_000))
-        assertEquals("just now", formatRelative(nowMillis = 1_000_000, thenMillis = 1_030_000))
+        assertEquals(UiText.Single(Res.string.ios_ago_just_now), formatRelative(1_000_000, 1_000_000))
+        assertEquals(UiText.Single(Res.string.ios_ago_just_now), formatRelative(1_000_000, 1_030_000))
     }
 
     @Test
     fun olderTimesReadInMinutesHoursAndDays() {
         val now = 10 * DAY
-        assertEquals("2 min ago", formatRelative(now, now - 2 * MINUTE))
-        assertEquals("3 h ago", formatRelative(now, now - 3 * HOUR))
-        assertEquals("yesterday", formatRelative(now, now - DAY - HOUR))
-        assertEquals("4 days ago", formatRelative(now, now - 4 * DAY))
+        assertEquals(UiText.Plural(Res.plurals.ios_ago_minutes, 2, listOf(2)), formatRelative(now, now - 2 * MINUTE))
+        assertEquals(UiText.Single(Res.string.ios_ago_hours, listOf(3)), formatRelative(now, now - 3 * HOUR))
+        assertEquals(UiText.Single(Res.string.ios_ago_yesterday), formatRelative(now, now - DAY - HOUR))
+        assertEquals(UiText.Plural(Res.plurals.ios_ago_days, 4, listOf(4)), formatRelative(now, now - 4 * DAY))
     }
 
     private companion object {

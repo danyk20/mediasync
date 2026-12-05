@@ -4,6 +4,13 @@
  */
 package io.github.danyk20.mediasync.ios
 
+import io.github.danyk20.mediasync.ios.generated.resources.Res
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_days
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_hours
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_just_now
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_minutes
+import io.github.danyk20.mediasync.ios.generated.resources.ios_ago_yesterday
+import io.github.danyk20.mediasync.ios.model.UiText
 import kotlin.math.roundToLong
 
 private const val KB = 1000.0
@@ -36,16 +43,20 @@ fun formatRate(bytesPerSecond: Long): String = formatBytes(bytesPerSecond) + "/s
  * How long ago [thenMillis] was, as people say it: "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago". A
  * time in the future reads as "just now" too.
  */
-fun formatRelative(nowMillis: Long, thenMillis: Long): String {
+fun formatRelative(nowMillis: Long, thenMillis: Long): UiText {
     val age = nowMillis - thenMillis
     return when {
-        age < MILLIS_PER_MINUTE -> "just now"
-        age < MILLIS_PER_HOUR -> "${age / MILLIS_PER_MINUTE} min ago"
-        age < MILLIS_PER_DAY -> "${age / MILLIS_PER_HOUR} h ago"
-        age < 2 * MILLIS_PER_DAY -> "yesterday"
-        else -> "${age / MILLIS_PER_DAY} days ago"
+        age < MILLIS_PER_MINUTE -> UiText.Single(Res.string.ios_ago_just_now)
+        age < MILLIS_PER_HOUR -> minutesAgo((age / MILLIS_PER_MINUTE).toInt())
+        age < MILLIS_PER_DAY -> UiText.Single(Res.string.ios_ago_hours, listOf((age / MILLIS_PER_HOUR).toInt()))
+        age < 2 * MILLIS_PER_DAY -> UiText.Single(Res.string.ios_ago_yesterday)
+        else -> daysAgo((age / MILLIS_PER_DAY).toInt())
     }
 }
+
+private fun minutesAgo(minutes: Int): UiText = UiText.Plural(Res.plurals.ios_ago_minutes, minutes, listOf(minutes))
+
+private fun daysAgo(days: Int): UiText = UiText.Plural(Res.plurals.ios_ago_days, days, listOf(days))
 
 /** One decimal with a dot, rounded half up (as the Android app's "%.1f" rounds positive values). */
 private fun oneDecimal(value: Double): String {

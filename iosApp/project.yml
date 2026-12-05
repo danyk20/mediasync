@@ -3,6 +3,8 @@
 name: MediaSync
 options:
   bundleIdPrefix: io.github.danyk20.mediasync
+  # The English text is the base; each <lang>.lproj/InfoPlist.strings translates the permission texts below.
+  developmentLanguage: en
   deploymentTarget:
     iOS: "16.0"
 settings:
@@ -34,6 +36,9 @@ targets:
       path: MediaSync/Info.plist
       properties:
         CFBundleDisplayName: MediaSync
+        CFBundleDevelopmentRegion: en
+        # The languages iOS offers the app in. Each one has a <lang>.lproj folder with InfoPlist.strings.
+        CFBundleLocalizations: [en, cs, de, es, fr, it, pt-BR, ru, sk, uk]
         # The version comes from the build settings, so scripts/ios-ipa.sh can set it per release.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

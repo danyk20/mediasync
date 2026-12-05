@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ios_app_name">MediaSync</string>
+    <string name="ios_back">Назад</string>
+    <string name="ios_cancel">Отмена</string>
+    <string name="ios_try_again">Попробовать снова</string>
+    <string name="ios_stop">Остановить</string>
+    <string name="ios_sync_now">Синхронизировать сейчас</string>
+    <plurals name="ios_items">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элементов</item>
+    </plurals>
+    <plurals name="ios_photos">
+        <item quantity="one">%1$d фото</item>
+        <item quantity="few">%1$d фото</item>
+        <item quantity="many">%1$d фото</item>
+        <item quantity="other">%1$d фото</item>
+    </plurals>
+
+    <string name="ios_nav_home">Главная</string>
+    <string name="ios_nav_settings">Настройки</string>
+    <string name="ios_home_title">MediaSync</string>
+
+    <string name="ios_pairing_title">Сопряжение с приёмником</string>
+    <string name="ios_pairing_instructions">На принимающем устройстве откройте MediaSync и покажите код сопряжения. Отсканируйте его камерой или скопируйте показанную ссылку и нажмите «Вставить».</string>
+    <string name="ios_pairing_scan_code">Сканировать код</string>
+    <string name="ios_pairing_scan_hint">Наведите камеру на QR-код на принимающем устройстве.</string>
+    <string name="ios_pairing_type_instead">Вставить ссылку вместо этого</string>
+    <string name="ios_pairing_camera_denied">MediaSync не может использовать камеру. Разрешите камеру для MediaSync в «Настройках» или вставьте ссылку.</string>
+    <string name="ios_pairing_no_camera">На этом устройстве нет камеры. Вставьте ссылку.</string>
+    <string name="ios_pairing_paste">Вставить</string>
+    <string name="ios_pairing_check_link">Проверить ссылку</string>
+    <string name="ios_pairing_link_label">Ссылка для сопряжения</string>
+    <string name="ios_pairing_not_a_code">Это не ссылка сопряжения MediaSync. Скопируйте всю ссылку с принимающего устройства.</string>
+    <string name="ios_pairing_confirm_action">Сопрячь</string>
+    <string name="ios_pairing_confirm_title">Сопрячь с %1$s?</string>
+    <string name="ios_pairing_confirm_body">Сопрягайте только с принимающим устройством, которое принадлежит вам. После сопряжения этот iPhone будет отправлять на него новые фото и видео.</string>
+    <string name="ios_pairing_pairing_title">Сопряжение с %1$s</string>
+    <string name="ios_pairing_paired_title">Сопряжено с %1$s</string>
+    <string name="ios_pairing_in_progress_body">На принимающем устройстве нажмите «Разрешить».</string>
+    <string name="ios_pairing_paired_body">Новые фото и видео отправляются на него, когда этот iPhone с ним связывается, по Wi-Fi или через интернет.</string>
+    <string name="ios_pairing_failed_title">Сопряжение не удалось</string>
+    <string name="ios_pairing_declined">Принимающее устройство отклонило сопряжение.</string>
+    <string name="ios_pairing_expired">Срок действия этого кода сопряжения истёк. Покажите новый код на принимающем устройстве.</string>
+    <string name="ios_pairing_no_answer">Принимающее устройство не ответило вовремя.</string>
+    <string name="ios_pairing_unreachable">Принимающее устройство не найдено. Проверьте, что оба устройства в одной сети и MediaSync открыт на нём.</string>
+    <string name="ios_pairing_connection_lost">Соединение прервалось во время сопряжения.</string>
+    <string name="ios_pairing_incompatible">На принимающем устройстве другая версия MediaSync, не совместимая с этим приложением.</string>
+    <string name="ios_no_media_access_body">Нет доступа к фото. Разрешите MediaSync читать их в настройках и синхронизируйте снова.</string>
+
+    <string name="ios_home_not_paired_title">Ещё не сопряжён</string>
+    <string name="ios_home_not_paired_body">Сначала сопрягите принимающее устройство. Пока этого нет, ничего не отправляется.</string>
+    <string name="ios_home_pair_now">Сопрячь с приёмником</string>
+    <string name="ios_home_needs_photos_title">Разрешите доступ к фото</string>
+    <string name="ios_home_needs_photos_body">MediaSync отправляет фото и видео, которые вы выберете. Ему нужен доступ к медиатеке, чтобы их найти.</string>
+    <string name="ios_home_allow_access">Разрешить доступ</string>
+    <string name="ios_home_denied_title">Доступ к фото выключен</string>
+    <string name="ios_home_denied_body">Включите доступ к фото для MediaSync в «Настройках», чтобы отправлять фото и видео.</string>
+    <string name="ios_home_open_settings">Открыть «Настройки»</string>
+    <string name="ios_home_limited_title">Отправляются только некоторые фото</string>
+    <string name="ios_home_limited_body">Отправляются только разрешённые вами фото. Выберите больше, чтобы отправить и их.</string>
+    <string name="ios_home_choose_photos">Выбрать фото</string>
+    <string name="ios_home_waiting_wifi_title">Ожидание Wi-Fi</string>
+    <string name="ios_home_waiting_wifi_body">Отправка ждёт Wi-Fi без режима «Режим низкого объёма данных». Подключитесь к такой сети, и отправка продолжится.</string>
+    <string name="ios_home_connecting_title">Подключение</string>
+    <string name="ios_home_connecting_body">Связь с принимающим устройством. Файлы ещё не передавались.</string>
+    <string name="ios_home_sending_title">Отправка</string>
+    <string name="ios_home_sending_internet_title">Отправка через интернет</string>
+    <string name="ios_home_done_title">Всё отправлено</string>
+    <string name="ios_home_ready_title">Готово</string>
+    <string name="ios_home_ready_body">Новые фото и видео отправляются, когда этот iPhone связывается с принимающим устройством, по Wi-Fi или через интернет.</string>
+    <string name="ios_home_failed_title">Последняя синхронизация не завершилась</string>
+    <string name="ios_home_stalled_title">Последняя попытка не удалась</string>
+    <string name="ios_home_stalled_body">%1$s MediaSync повторит попытку позже.</string>
+    <string name="ios_failure_not_paired">Принимающее устройство не сопряжено.</string>
+    <string name="ios_failure_connection_dropped">Соединение прервалось. Отправленное сохранено, остальное уйдёт в следующий раз.</string>
+    <string name="ios_failure_not_allowed">Принимающее устройство больше не узнаёт этот iPhone. Сопрягите их снова.</string>
+    <string name="ios_failure_turbo_unreachable">Принимающее устройство не в этой Wi-Fi-сети, и его приём Turbo выключен.</string>
+    <string name="ios_failure_turbo_not_set_up">Turbo ещё не настроен. Одна синхронизация по Wi-Fi его настроит.</string>
+    <string name="ios_problem_no_wifi">Wi-Fi не был доступен.</string>
+    <string name="ios_problem_connection">Соединение прервалось.</string>
+    <string name="ios_problem_hot">Этот iPhone слишком нагрелся, чтобы продолжать отправку.</string>
+    <string name="ios_problem_low_battery">Заряд батареи слишком низкий, чтобы продолжать отправку.</string>
+    <string name="ios_problem_unreachable">Принимающее устройство не найдено в этой сети.</string>
+    <plurals name="ios_note_held_back">
+        <item quantity="one">%1$d элемент отложен по настройке деталей фото.</item>
+        <item quantity="few">%1$d элемента отложены по настройке деталей фото.</item>
+        <item quantity="many">%1$d элементов отложены по настройке деталей фото.</item>
+        <item quantity="other">%1$d элементов отложены по настройке деталей фото.</item>
+    </plurals>
+    <plurals name="ios_note_left_out">
+        <item quantity="one">%1$d элемент исключён вами.</item>
+        <item quantity="few">%1$d элемента исключены вами.</item>
+        <item quantity="many">%1$d элементов исключены вами.</item>
+        <item quantity="other">%1$d элементов исключены вами.</item>
+    </plurals>
+    <plurals name="ios_note_icloud_only">
+        <item quantity="one">%1$d фото только в iCloud, не отправлено.</item>
+        <item quantity="few">%1$d фото только в iCloud, не отправлено.</item>
+        <item quantity="many">%1$d фото только в iCloud, не отправлено.</item>
+        <item quantity="other">%1$d фото только в iCloud, не отправлено.</item>
+    </plurals>
+    <plurals name="ios_note_waiting_for_space">
+        <item quantity="one">%1$d элемент не поместился на принимающее устройство в прошлый раз.</item>
+        <item quantity="few">%1$d элемента не поместились на принимающее устройство в прошлый раз.</item>
+        <item quantity="many">%1$d элементов не поместились на принимающее устройство в прошлый раз.</item>
+        <item quantity="other">%1$d элементов не поместились на принимающее устройство в прошлый раз.</item>
+    </plurals>
+    <string name="ios_waiting_to_send">Ожидают отправки: %1$s, %2$s.</string>
+    <string name="ios_last_sync_ago">Последняя синхронизация: %1$s.</string>
+    <plurals name="ios_time_left_seconds">
+        <item quantity="one">Осталась %1$d секунда</item>
+        <item quantity="few">Осталось %1$d секунды</item>
+        <item quantity="many">Осталось %1$d секунд</item>
+        <item quantity="other">Осталось %1$d секунды</item>
+    </plurals>
+    <string name="ios_time_left_minutes">примерно %1$d мин до конца</string>
+    <plurals name="ios_sending_progress">
+        <item quantity="one">%1$d из %2$d элемента, %3$s из %4$s</item>
+        <item quantity="few">%1$d из %2$d элемента, %3$s из %4$s</item>
+        <item quantity="many">%1$d из %2$d элементов, %3$s из %4$s</item>
+        <item quantity="other">%1$d из %2$d элемента, %3$s из %4$s</item>
+    </plurals>
+    <plurals name="ios_sending_progress_speed">
+        <item quantity="one">%1$d из %2$d элемента, %3$s из %4$s, %5$s</item>
+        <item quantity="few">%1$d из %2$d элемента, %3$s из %4$s, %5$s</item>
+        <item quantity="many">%1$d из %2$d элементов, %3$s из %4$s, %5$s</item>
+        <item quantity="other">%1$d из %2$d элемента, %3$s из %4$s, %5$s</item>
+    </plurals>
+    <plurals name="ios_sending_progress_speed_left">
+        <item quantity="one">%1$d из %2$d элемента, %3$s из %4$s, %5$s, %6$s</item>
+        <item quantity="few">%1$d из %2$d элемента, %3$s из %4$s, %5$s, %6$s</item>
+        <item quantity="many">%1$d из %2$d элементов, %3$s из %4$s, %5$s, %6$s</item>
+        <item quantity="other">%1$d из %2$d элемента, %3$s из %4$s, %5$s, %6$s</item>
+    </plurals>
+    <string name="ios_ago_just_now">только что</string>
+    <plurals name="ios_ago_minutes">
+        <item quantity="one">%1$d мин назад</item>
+        <item quantity="few">%1$d мин назад</item>
+        <item quantity="many">%1$d мин назад</item>
+        <item quantity="other">%1$d мин назад</item>
+    </plurals>
+    <string name="ios_ago_hours">%1$d ч назад</string>
+    <string name="ios_ago_yesterday">вчера</string>
+    <plurals name="ios_ago_days">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+
+    <string name="ios_local_network_title">Найти приёмники в этой Wi-Fi-сети</string>
+    <string name="ios_local_network_body">iOS запрашивает разрешение находить устройства в локальной сети. Разрешите сейчас, чтобы вопрос не появился во время синхронизации.</string>
+    <string name="ios_local_network_find">Найти приёмники</string>
+    <string name="ios_local_network_searching">Поиск приёмников...</string>
+    <string name="ios_local_network_found">Принимающее устройство ответило. Отправка может до него достучаться.</string>
+    <string name="ios_local_network_not_found">Ни одно принимающее устройство не ответило. Проверьте, открыт ли MediaSync на нём и в этой Wi-Fi-сети, и разрешена ли «Локальная сеть» для MediaSync в «Настройках».</string>
+
+    <string name="ios_settings_title">Настройки</string>
+    <string name="ios_settings_receiver_section">Приёмник</string>
+    <string name="ios_settings_receiver_name">Имя</string>
+    <string name="ios_settings_not_paired_row">Не сопряжено</string>
+    <string name="ios_settings_forget_receiver">Забыть приёмник</string>
+    <string name="ios_settings_forget_title">Забыть %1$s?</string>
+    <string name="ios_settings_forget_body">Этот iPhone перестанет отправлять на него, пока вы не сопрягите их снова. Уже отправленное останется в записях.</string>
+    <string name="ios_settings_forget_action">Забыть</string>
+    <string name="ios_settings_photo_details">Данные фото</string>
+    <string name="ios_settings_photo_keep">Сохранять все данные</string>
+    <string name="ios_settings_photo_keep_body">Всё отправляется как есть.</string>
+    <string name="ios_settings_photo_remove_location">Удалить местоположение</string>
+    <string name="ios_settings_photo_remove_location_body">Места удаляются: GPS, названия мест и местоположение видео. Всё остальное остаётся.</string>
+    <string name="ios_settings_photo_remove_all">Удалить все данные</string>
+    <string name="ios_settings_photo_remove_all_body">Удаляются местоположение, камера, телефон, подписи, альбом и избранное. Дата, ориентация и цвета сохраняются. Живые фото и фото Ultra HDR отправляются как обычные. RAW-фото не отправляются.</string>
+    <string name="ios_settings_sending_order">Порядок отправки</string>
+    <string name="ios_settings_order_automatic">Автоматически</string>
+    <string name="ios_settings_order_automatic_body">Сначала новые. По интернету сначала фото, потом видео, чтобы быстрее пришло больше.</string>
+    <string name="ios_settings_order_newest">Сначала новые</string>
+    <string name="ios_settings_order_newest_body">Что вы сняли последним, придёт первым.</string>
+    <string name="ios_settings_order_oldest">Сначала старые</string>
+    <string name="ios_settings_order_oldest_body">Начиная с самых старых фото и видео.</string>
+    <string name="ios_settings_device_name">Имя устройства</string>
+    <string name="ios_settings_device_name_label">Имя, которое видит принимающее устройство</string>
+    <string name="ios_settings_device_name_save">Сохранить имя</string>
+    <string name="ios_settings_device_name_hint">Оставьте поле пустым, чтобы использовать имя по умолчанию.</string>
+    <string name="ios_settings_manual_only">Только ручная синхронизация</string>
+    <string name="ios_settings_manual_only_body">Отправляет только когда вы нажимаете «Синхронизировать сейчас». Без фоновых и автоматических синхронизаций.</string>
+    <string name="ios_settings_sync_on_open">Синхронизировать при открытии приложения</string>
+    <string name="ios_settings_sync_on_open_body">Запускает синхронизацию при каждом открытии MediaSync, если есть ожидающие фото.</string>
+    <string name="ios_settings_background_charging">Только при зарядке</string>
+    <string name="ios_settings_background_charging_body">Отправлять в фоне только когда iPhone подключён к питанию.</string>
+    <string name="ios_settings_mobile_data">Мобильные данные для синхронизации через интернет</string>
+    <string name="ios_settings_mobile_data_body">Отправлять через интернет и по мобильной сети. Сначала выключено: мобильный интернет может стоить денег.</string>
+    <string name="ios_settings_about">О программе</string>
+    <string name="ios_settings_version">Версия</string>
+    <string name="ios_settings_diagnostics">Диагностика</string>
+    <string name="ios_settings_diagnostics_body">Журнал последних действий, чтобы найти причину сбоя.</string>
+    <string name="ios_settings_copy_diagnostics">Копировать диагностику</string>
+    <string name="ios_settings_diagnostics_copied">Скопировано. Вставьте в сообщение разработчику.</string>
+</resources>

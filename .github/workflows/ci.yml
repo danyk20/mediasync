@@ -91,6 +91,10 @@ jobs:
         run: scripts/gradlew-retrying.sh spotlessCheck detekt lintDebug licenseeDebug --continue
       - name: Translations (missing keys only warn; see docs/TRANSLATING.md)
         run: python3 scripts/check-translations.py --github
+      - name: iPhone permission texts (InfoPlist.strings in every language)
+        run: python3 scripts/check-ios-plist-strings.py
+      - name: iPhone colors match the Android and desktop theme
+        run: python3 scripts/check-theme-colors.py
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

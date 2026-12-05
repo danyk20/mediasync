@@ -5,6 +5,7 @@
 package io.github.danyk20.mediasync.ios.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -21,18 +22,49 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.danyk20.mediasync.ios.ClipboardReader
-import io.github.danyk20.mediasync.ios.Strings
 import io.github.danyk20.mediasync.ios.components.CardAction
 import io.github.danyk20.mediasync.ios.components.NoticeBanner
 import io.github.danyk20.mediasync.ios.components.ScreenScaffold
 import io.github.danyk20.mediasync.ios.components.StatusCard
 import io.github.danyk20.mediasync.ios.components.Tone
+import io.github.danyk20.mediasync.ios.generated.resources.Res
+import io.github.danyk20.mediasync.ios.generated.resources.ios_cancel
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_camera_denied
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_check_link
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_confirm_action
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_confirm_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_confirm_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_connection_lost
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_declined
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_expired
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_failed_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_in_progress_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_incompatible
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_instructions
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_link_label
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_no_answer
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_no_camera
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_not_a_code
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_paired_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_paired_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_pairing_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_paste
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_scan_code
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_scan_hint
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_type_instead
+import io.github.danyk20.mediasync.ios.generated.resources.ios_pairing_unreachable
+import io.github.danyk20.mediasync.ios.generated.resources.ios_try_again
 import io.github.danyk20.mediasync.ios.model.CameraProblem
 import io.github.danyk20.mediasync.ios.model.PairingModel
 import io.github.danyk20.mediasync.ios.model.PairingProblem
 import io.github.danyk20.mediasync.ios.model.PairingUi
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The pairing screen: the user scans the receiving device's `mediasync://pair` QR code with the camera, or pastes the
@@ -50,7 +82,7 @@ fun PairingScreen(
     onBack: (() -> Unit)? = null,
 ) {
     val ui by model.ui.collectAsState()
-    ScreenScaffold(title = Strings.PAIRING_TITLE, onBack = onBack) {
+    ScreenScaffold(title = stringResource(Res.string.ios_pairing_title), onBack = onBack) {
         when (val state = ui) {
             is PairingUi.Idle -> PasteForm(
                 notAPairingCode = state.notAPairingCode,
@@ -77,30 +109,36 @@ fun PairingScreen(
                 )
                 AlertDialog(
                     onDismissRequest = model::cancel,
-                    title = { Text(Strings.pairWith(state.link.consumerName)) },
-                    text = { Text(Strings.PAIRING_CONFIRM_BODY) },
-                    confirmButton = { TextButton(onClick = model::confirm) { Text(Strings.PAIRING_CONFIRM_ACTION) } },
-                    dismissButton = { TextButton(onClick = model::cancel) { Text(Strings.CANCEL) } },
+                    title = { Text(stringResource(Res.string.ios_pairing_confirm_title, state.link.consumerName)) },
+                    text = { Text(stringResource(Res.string.ios_pairing_confirm_body)) },
+                    confirmButton = {
+                        TextButton(onClick = model::confirm) {
+                            Text(stringResource(Res.string.ios_pairing_confirm_action))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = model::cancel) { Text(stringResource(Res.string.ios_cancel)) }
+                    },
                 )
             }
 
             is PairingUi.Pairing -> StatusCard(
-                title = Strings.pairingWith(state.consumerName),
-                body = Strings.PAIRING_IN_PROGRESS_BODY,
+                title = stringResource(Res.string.ios_pairing_pairing_title, state.consumerName),
+                body = stringResource(Res.string.ios_pairing_in_progress_body),
                 tone = Tone.INFO,
             )
 
             is PairingUi.Paired -> StatusCard(
-                title = Strings.pairedWith(state.consumerName),
-                body = Strings.PAIRING_PAIRED_BODY,
+                title = stringResource(Res.string.ios_pairing_paired_title, state.consumerName),
+                body = stringResource(Res.string.ios_pairing_paired_body),
                 tone = Tone.OK,
             )
 
             is PairingUi.Failed -> StatusCard(
-                title = Strings.PAIRING_FAILED_TITLE,
-                body = problemText(state.problem),
+                title = stringResource(Res.string.ios_pairing_failed_title),
+                body = stringResource(problemText(state.problem)),
                 tone = Tone.ERROR,
-                action = CardAction(Strings.TRY_AGAIN, model::retry),
+                action = CardAction(stringResource(Res.string.ios_try_again), model::retry),
             )
         }
     }
@@ -114,11 +152,19 @@ private fun ScanPanel(
     onCode: (String) -> Unit,
     onTypeInstead: () -> Unit,
 ) {
+    val scanHint = stringResource(Res.string.ios_pairing_scan_hint)
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(Strings.SCAN_HINT, style = MaterialTheme.typography.bodyLarge)
-        if (notAPairingCode) NoticeBanner(Strings.PAIRING_NOT_A_CODE, Tone.ERROR)
-        camera(onCode)
-        OutlinedButton(onClick = onTypeInstead, modifier = Modifier.fillMaxWidth()) { Text(Strings.SCAN_TYPE_INSTEAD) }
+        Text(scanHint, style = MaterialTheme.typography.bodyLarge)
+        if (notAPairingCode) NoticeBanner(stringResource(Res.string.ios_pairing_not_a_code), Tone.ERROR)
+        // The camera view is one element for VoiceOver, described by the hint above it.
+        Box(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+                contentDescription = scanHint
+            },
+        ) { camera(onCode) }
+        OutlinedButton(onClick = onTypeInstead, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.ios_pairing_type_instead))
+        }
     }
 }
 
@@ -136,43 +182,45 @@ private fun PasteForm(
 ) {
     var text by remember { mutableStateOf("") }
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(Strings.PAIRING_INSTRUCTIONS, style = MaterialTheme.typography.bodyLarge)
-        if (notAPairingCode) NoticeBanner(Strings.PAIRING_NOT_A_CODE, Tone.ERROR)
-        cameraProblem?.let { NoticeBanner(cameraProblemText(it), Tone.WARNING) }
+        Text(stringResource(Res.string.ios_pairing_instructions), style = MaterialTheme.typography.bodyLarge)
+        if (notAPairingCode) NoticeBanner(stringResource(Res.string.ios_pairing_not_a_code), Tone.ERROR)
+        cameraProblem?.let { NoticeBanner(stringResource(cameraProblemText(it)), Tone.WARNING) }
         if (cameraProblem != CameraProblem.NO_CAMERA) {
-            Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) { Text(Strings.SCAN_CODE) }
+            Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.ios_pairing_scan_code))
+            }
         }
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
-            label = { Text(Strings.PAIRING_LINK_LABEL) },
+            label = { Text(stringResource(Res.string.ios_pairing_link_label)) },
             modifier = Modifier.fillMaxWidth(),
             minLines = 2,
         )
         OutlinedButton(
             onClick = { clipboard.text()?.let { text = it } },
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(Strings.PAIRING_PASTE) }
+        ) { Text(stringResource(Res.string.ios_pairing_paste)) }
         Button(
             onClick = { onCheck(text) },
             enabled = text.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(Strings.PAIRING_CHECK_LINK) }
+        ) { Text(stringResource(Res.string.ios_pairing_check_link)) }
     }
 }
 
 /** Why the camera cannot scan, in plain words: the paste option is always there. */
-private fun cameraProblemText(problem: CameraProblem): String = when (problem) {
-    CameraProblem.DENIED -> Strings.CAMERA_DENIED
-    CameraProblem.NO_CAMERA -> Strings.NO_CAMERA
+private fun cameraProblemText(problem: CameraProblem): StringResource = when (problem) {
+    CameraProblem.DENIED -> Res.string.ios_pairing_camera_denied
+    CameraProblem.NO_CAMERA -> Res.string.ios_pairing_no_camera
 }
 
 /** What a failed pairing says, in plain words the user can act on. */
-private fun problemText(problem: PairingProblem): String = when (problem) {
-    PairingProblem.DECLINED -> Strings.PAIRING_DECLINED
-    PairingProblem.EXPIRED -> Strings.PAIRING_EXPIRED
-    PairingProblem.NO_ANSWER -> Strings.PAIRING_NO_ANSWER
-    PairingProblem.UNREACHABLE -> Strings.PAIRING_UNREACHABLE
-    PairingProblem.CONNECTION_LOST -> Strings.PAIRING_CONNECTION_LOST
-    PairingProblem.INCOMPATIBLE -> Strings.PAIRING_INCOMPATIBLE
+private fun problemText(problem: PairingProblem): StringResource = when (problem) {
+    PairingProblem.DECLINED -> Res.string.ios_pairing_declined
+    PairingProblem.EXPIRED -> Res.string.ios_pairing_expired
+    PairingProblem.NO_ANSWER -> Res.string.ios_pairing_no_answer
+    PairingProblem.UNREACHABLE -> Res.string.ios_pairing_unreachable
+    PairingProblem.CONNECTION_LOST -> Res.string.ios_pairing_connection_lost
+    PairingProblem.INCOMPATIBLE -> Res.string.ios_pairing_incompatible
 }

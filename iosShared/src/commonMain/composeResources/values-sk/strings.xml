@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ios_app_name">MediaSync</string>
+    <string name="ios_back">Späť</string>
+    <string name="ios_cancel">Zrušiť</string>
+    <string name="ios_try_again">Skúsiť znova</string>
+    <string name="ios_stop">Zastaviť</string>
+    <string name="ios_sync_now">Synchronizovať teraz</string>
+    <plurals name="ios_items">
+        <item quantity="one">%1$d položka</item>
+        <item quantity="few">%1$d položky</item>
+        <item quantity="many">%1$d položiek</item>
+        <item quantity="other">%1$d položiek</item>
+    </plurals>
+    <plurals name="ios_photos">
+        <item quantity="one">%1$d fotka</item>
+        <item quantity="few">%1$d fotky</item>
+        <item quantity="many">%1$d fotiek</item>
+        <item quantity="other">%1$d fotiek</item>
+    </plurals>
+
+    <string name="ios_nav_home">Domov</string>
+    <string name="ios_nav_settings">Nastavenia</string>
+    <string name="ios_home_title">MediaSync</string>
+
+    <string name="ios_pairing_title">Spárovať s prijímačom</string>
+    <string name="ios_pairing_instructions">Na prijímacom zariadení otvorte MediaSync a zobrazte jeho párovací kód. Naskenujte ho fotoaparátom, alebo skopírujte zobrazený odkaz a klepnite na Vložiť.</string>
+    <string name="ios_pairing_scan_code">Naskenovať kód</string>
+    <string name="ios_pairing_scan_hint">Namierte fotoaparát na QR kód na prijímacom zariadení.</string>
+    <string name="ios_pairing_type_instead">Namiesto toho vložiť odkaz</string>
+    <string name="ios_pairing_camera_denied">MediaSync nemôže použiť fotoaparát. Povoľte fotoaparát pre MediaSync v Nastaveniach, alebo namiesto toho vložte odkaz.</string>
+    <string name="ios_pairing_no_camera">Toto zariadenie nemá fotoaparát. Vložte odkaz.</string>
+    <string name="ios_pairing_paste">Vložiť</string>
+    <string name="ios_pairing_check_link">Skontrolovať odkaz</string>
+    <string name="ios_pairing_link_label">Párovací odkaz</string>
+    <string name="ios_pairing_not_a_code">Toto nie je párovací odkaz MediaSync. Skopírujte celý odkaz z prijímacieho zariadenia.</string>
+    <string name="ios_pairing_confirm_action">Spárovať</string>
+    <string name="ios_pairing_confirm_title">Spárovať s %1$s?</string>
+    <string name="ios_pairing_confirm_body">Párujte len s prijímacím zariadením, ktoré vlastníte. Po spárovaní tento iPhone na neho posiela nové fotky a videá.</string>
+    <string name="ios_pairing_pairing_title">Párovanie s %1$s</string>
+    <string name="ios_pairing_paired_title">Spárované s %1$s</string>
+    <string name="ios_pairing_in_progress_body">Na prijímacom zariadení zvoľte Povoliť.</string>
+    <string name="ios_pairing_paired_body">Nové fotky a videá sa na neho pošlú, keď sa k nemu tento iPhone dostane, cez Wi-Fi alebo cez internet.</string>
+    <string name="ios_pairing_failed_title">Párovanie sa nepodarilo</string>
+    <string name="ios_pairing_declined">Prijímacie zariadenie párovanie odmietlo.</string>
+    <string name="ios_pairing_expired">Platnosť tohto párovacieho kódu vypršala. Na prijímacom zariadení zobrazte nový kód.</string>
+    <string name="ios_pairing_no_answer">Prijímacie zariadenie neodpovedalo včas.</string>
+    <string name="ios_pairing_unreachable">Prijímacie zariadenie sa nenašlo. Skontrolujte, či sú obe zariadenia v rovnakej sieti a či je na ňom MediaSync otvorený.</string>
+    <string name="ios_pairing_connection_lost">Spojenie sa počas párovania prerušilo.</string>
+    <string name="ios_pairing_incompatible">Prijímacie zariadenie používa inú verziu MediaSync, než je táto aplikácia.</string>
+    <string name="ios_no_media_access_body">Nemá prístup k fotkám. Povoľte MediaSync čítať ich v nastaveniach a potom synchronizujte znova.</string>
+
+    <string name="ios_home_not_paired_title">Zatiaľ nespárované</string>
+    <string name="ios_home_not_paired_body">Najprv spárujte prijímacie zariadenie. Kým to neurobíte, nič sa neposiela.</string>
+    <string name="ios_home_pair_now">Spárovať s prijímačom</string>
+    <string name="ios_home_needs_photos_title">Povoľte prístup k fotkám</string>
+    <string name="ios_home_needs_photos_body">MediaSync posiela fotky a videá, ktoré vyberiete. Na ich nájdenie potrebuje prístup ku knižnici.</string>
+    <string name="ios_home_allow_access">Povoliť prístup</string>
+    <string name="ios_home_denied_title">Prístup k fotkám je vypnutý</string>
+    <string name="ios_home_denied_body">Zapnite v Nastaveniach prístup k fotkám pre MediaSync, aby mohol posielať fotky a videá.</string>
+    <string name="ios_home_open_settings">Otvoriť Nastavenia</string>
+    <string name="ios_home_limited_title">Posielajú sa len niektoré fotky</string>
+    <string name="ios_home_limited_body">Posielajú sa len fotky, ku ktorým ste povolili prístup. Vyberte ďalšie, aby sa poslali aj tie.</string>
+    <string name="ios_home_choose_photos">Vybrať fotky</string>
+    <string name="ios_home_waiting_wifi_title">Čaká sa na Wi-Fi</string>
+    <string name="ios_home_waiting_wifi_body">Odosielanie čaká na Wi-Fi, na ktorej nie je zapnutý Režim nízkych dát. Pripojte sa k takej sieti a odosielanie bude pokračovať.</string>
+    <string name="ios_home_connecting_title">Pripájanie</string>
+    <string name="ios_home_connecting_body">Spájanie s prijímacím zariadením. Zatiaľ sa neprenieslo žiadne súbor.</string>
+    <string name="ios_home_sending_title">Odosielanie</string>
+    <string name="ios_home_sending_internet_title">Odosielanie cez internet</string>
+    <string name="ios_home_done_title">Všetko je odoslané</string>
+    <string name="ios_home_ready_title">Pripravené</string>
+    <string name="ios_home_ready_body">Nové fotky a videá sa pošlú, keď sa tento iPhone dostane k prijímaciemu zariadeniu, cez Wi-Fi alebo cez internet.</string>
+    <string name="ios_home_failed_title">Posledná synchronizácia sa nedokončila</string>
+    <string name="ios_home_stalled_title">Posledný pokus neuspel</string>
+    <string name="ios_home_stalled_body">%1$s MediaSync to skúsi znova neskôr.</string>
+    <string name="ios_failure_not_paired">Nie je spárované žiadne prijímacie zariadenie.</string>
+    <string name="ios_failure_connection_dropped">Spojenie sa prerušilo. Čo sa odoslalo, zostane zachované; zvyšok pôjde nabudúce.</string>
+    <string name="ios_failure_not_allowed">Prijímacie zariadenie tento iPhone už nepozná. Spárujte ich znova.</string>
+    <string name="ios_failure_turbo_unreachable">Prijímacie zariadenie nie je v tejto Wi-Fi sieti a jeho príjem Turbo je vypnutý.</string>
+    <string name="ios_failure_turbo_not_set_up">Turbo ešte nie je nastavené. Jedna synchronizácia cez Wi-Fi ho nastaví.</string>
+    <string name="ios_problem_no_wifi">Wi-Fi nebolo použiteľné.</string>
+    <string name="ios_problem_connection">Spojenie sa prerušilo.</string>
+    <string name="ios_problem_hot">Tento iPhone bol príliš horúci na ďalšie odosielanie.</string>
+    <string name="ios_problem_low_battery">Batéria bola príliš slabá na ďalšie odosielanie.</string>
+    <string name="ios_problem_unreachable">Prijímacie zariadenie sa v tejto sieti nenašlo.</string>
+    <plurals name="ios_note_held_back">
+        <item quantity="one">%1$d položka zadržaná nastavením podrobností fotiek.</item>
+        <item quantity="few">%1$d položky zadržané nastavením podrobností fotiek.</item>
+        <item quantity="many">%1$d položiek zadržaných nastavením podrobností fotiek.</item>
+        <item quantity="other">%1$d položiek zadržaných nastavením podrobností fotiek.</item>
+    </plurals>
+    <plurals name="ios_note_left_out">
+        <item quantity="one">%1$d položka vynechaná vami.</item>
+        <item quantity="few">%1$d položky vynechané vami.</item>
+        <item quantity="many">%1$d položiek vynechaných vami.</item>
+        <item quantity="other">%1$d položiek vynechaných vami.</item>
+    </plurals>
+    <plurals name="ios_note_icloud_only">
+        <item quantity="one">%1$d fotka len v iCloude, neodoslaná.</item>
+        <item quantity="few">%1$d fotky len v iCloude, neodoslané.</item>
+        <item quantity="many">%1$d fotiek len v iCloude, neodoslaných.</item>
+        <item quantity="other">%1$d fotiek len v iCloude, neodoslaných.</item>
+    </plurals>
+    <plurals name="ios_note_waiting_for_space">
+        <item quantity="one">%1$d položka sa minule nezmestila do prijímacieho zariadenia.</item>
+        <item quantity="few">%1$d položky sa minule nezmestili do prijímacieho zariadenia.</item>
+        <item quantity="many">%1$d položiek sa minule nezmestilo do prijímacieho zariadenia.</item>
+        <item quantity="other">%1$d položiek sa minule nezmestilo do prijímacieho zariadenia.</item>
+    </plurals>
+    <string name="ios_waiting_to_send">Čaká na odoslanie: %1$s, %2$s.</string>
+    <string name="ios_last_sync_ago">Posledná synchronizácia %1$s.</string>
+    <plurals name="ios_time_left_seconds">
+        <item quantity="one">Zostáva %1$d sekunda</item>
+        <item quantity="few">Zostávajú %1$d sekundy</item>
+        <item quantity="many">Zostáva %1$d sekúnd</item>
+        <item quantity="other">Zostáva %1$d sekúnd</item>
+    </plurals>
+    <string name="ios_time_left_minutes">zostáva asi %1$d min</string>
+    <plurals name="ios_sending_progress">
+        <item quantity="one">%1$d z %2$d položky, %3$s z %4$s</item>
+        <item quantity="few">%1$d z %2$d položiek, %3$s z %4$s</item>
+        <item quantity="many">%1$d z %2$d položiek, %3$s z %4$s</item>
+        <item quantity="other">%1$d z %2$d položiek, %3$s z %4$s</item>
+    </plurals>
+    <plurals name="ios_sending_progress_speed">
+        <item quantity="one">%1$d z %2$d položky, %3$s z %4$s, %5$s</item>
+        <item quantity="few">%1$d z %2$d položiek, %3$s z %4$s, %5$s</item>
+        <item quantity="many">%1$d z %2$d položiek, %3$s z %4$s, %5$s</item>
+        <item quantity="other">%1$d z %2$d položiek, %3$s z %4$s, %5$s</item>
+    </plurals>
+    <plurals name="ios_sending_progress_speed_left">
+        <item quantity="one">%1$d z %2$d položky, %3$s z %4$s, %5$s, %6$s</item>
+        <item quantity="few">%1$d z %2$d položiek, %3$s z %4$s, %5$s, %6$s</item>
+        <item quantity="many">%1$d z %2$d položiek, %3$s z %4$s, %5$s, %6$s</item>
+        <item quantity="other">%1$d z %2$d položiek, %3$s z %4$s, %5$s, %6$s</item>
+    </plurals>
+    <string name="ios_ago_just_now">práve teraz</string>
+    <plurals name="ios_ago_minutes">
+        <item quantity="one">pred %1$d min</item>
+        <item quantity="few">pred %1$d min</item>
+        <item quantity="many">pred %1$d min</item>
+        <item quantity="other">pred %1$d min</item>
+    </plurals>
+    <string name="ios_ago_hours">pred %1$d h</string>
+    <string name="ios_ago_yesterday">včera</string>
+    <plurals name="ios_ago_days">
+        <item quantity="one">pred %1$d dňom</item>
+        <item quantity="few">pred %1$d dňami</item>
+        <item quantity="many">pred %1$d dňami</item>
+        <item quantity="other">pred %1$d dňami</item>
+    </plurals>
+
+    <string name="ios_local_network_title">Nájsť prijímače v tejto Wi-Fi sieti</string>
+    <string name="ios_local_network_body">iOS žiada o povolenie hľadať zariadenia v miestnej sieti. Povoľte to teraz, aby sa otázka neobjavila počas synchronizácie.</string>
+    <string name="ios_local_network_find">Nájsť prijímače</string>
+    <string name="ios_local_network_searching">Hľadanie prijímačov...</string>
+    <string name="ios_local_network_found">Prijímacie zariadenie odpovedalo. Odosielanie sa k nemu môže dostať.</string>
+    <string name="ios_local_network_not_found">Žiadne prijímacie zariadenie neodpovedalo. Skontrolujte, či je na ňom aj v tejto Wi-Fi sieti otvorený MediaSync a či je v Nastaveniach povolená Miestna sieť pre MediaSync.</string>
+
+    <string name="ios_settings_title">Nastavenia</string>
+    <string name="ios_settings_receiver_section">Prijímač</string>
+    <string name="ios_settings_receiver_name">Názov</string>
+    <string name="ios_settings_not_paired_row">Nespárované</string>
+    <string name="ios_settings_forget_receiver">Zabudnúť prijímač</string>
+    <string name="ios_settings_forget_title">Zabudnúť %1$s?</string>
+    <string name="ios_settings_forget_body">Tento iPhone naň prestane odosielať, kým ich znova nespárujete. Čo sa už odoslalo, zostane zaznamenané.</string>
+    <string name="ios_settings_forget_action">Zabudnúť</string>
+    <string name="ios_settings_photo_details">Podrobnosti fotiek</string>
+    <string name="ios_settings_photo_keep">Zachovať všetky podrobnosti</string>
+    <string name="ios_settings_photo_keep_body">Všetko sa odošle tak, ako je.</string>
+    <string name="ios_settings_photo_remove_location">Odstrániť polohu</string>
+    <string name="ios_settings_photo_remove_location_body">Miesta sa odstránia: GPS, názvy miest a poloha videa. Všetko ostatné zostane.</string>
+    <string name="ios_settings_photo_remove_all">Odstrániť všetky údaje</string>
+    <string name="ios_settings_photo_remove_all_body">Odstránia sa poloha, fotoaparát, telefón, popisky, album a obľúbené. Dátum, orientácia a farby zostanú. Pohyblivé fotky a fotky Ultra HDR sa odošlú ako bežné fotky. Fotky RAW sa neodosielajú.</string>
+    <string name="ios_settings_sending_order">Poradie odosielania</string>
+    <string name="ios_settings_order_automatic">Automaticky</string>
+    <string name="ios_settings_order_automatic_body">Najnovšie ako prvé. Cez internet najprv fotky, potom videá, aby prišlo viac skôr.</string>
+    <string name="ios_settings_order_newest">Najnovšie ako prvé</string>
+    <string name="ios_settings_order_newest_body">Čo ste nasnímali naposledy, príde ako prvé.</string>
+    <string name="ios_settings_order_oldest">Najstaršie ako prvé</string>
+    <string name="ios_settings_order_oldest_body">Od najstarších fotiek a videí ďalej.</string>
+    <string name="ios_settings_device_name">Názov zariadenia</string>
+    <string name="ios_settings_device_name_label">Názov zobrazený prijímaciemu zariadeniu</string>
+    <string name="ios_settings_device_name_save">Uložiť názov</string>
+    <string name="ios_settings_device_name_hint">Nechajte prázdne, ak chcete predvolený názov.</string>
+    <string name="ios_settings_manual_only">Len ručná synchronizácia</string>
+    <string name="ios_settings_manual_only_body">Odosiela len vtedy, keď klepnete na Synchronizovať teraz. Žiadne synchronizácie na pozadí ani automatické.</string>
+    <string name="ios_settings_sync_on_open">Synchronizovať pri otvorení aplikácie</string>
+    <string name="ios_settings_sync_on_open_body">Pri každom otvorení MediaSync spustí synchronizáciu, ak čakajú fotky.</string>
+    <string name="ios_settings_background_charging">Len pri nabíjaní</string>
+    <string name="ios_settings_background_charging_body">Na pozadí odosielať len vtedy, keď je iPhone pripojený k nabíjačke.</string>
+    <string name="ios_settings_mobile_data">Používať mobilné dáta na synchronizáciu cez internet</string>
+    <string name="ios_settings_mobile_data_body">Odosielať aj cez internet na mobilných dátach. Spočiatku vypnuté: mobilné dáta môžu stáť peniaze.</string>
+    <string name="ios_settings_about">O aplikácii</string>
+    <string name="ios_settings_version">Verzia</string>
+    <string name="ios_settings_diagnostics">Diagnostika</string>
+    <string name="ios_settings_diagnostics_body">Záznam posledných krokov, ktorý pomôže nájsť, čo sa pokazilo.</string>
+    <string name="ios_settings_copy_diagnostics">Kopírovať diagnostiku</string>
+    <string name="ios_settings_diagnostics_copied">Skopírované. Vložte to do správy vývojárovi.</string>
+</resources>

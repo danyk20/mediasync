@@ -19,12 +19,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.danyk20.mediasync.core.util.currentTimeMillis
 import io.github.danyk20.mediasync.ios.AppActions
-import io.github.danyk20.mediasync.ios.Strings
 import io.github.danyk20.mediasync.ios.components.CardAction
 import io.github.danyk20.mediasync.ios.components.NoticeBanner
 import io.github.danyk20.mediasync.ios.components.ScreenScaffold
 import io.github.danyk20.mediasync.ios.components.StatusCard
 import io.github.danyk20.mediasync.ios.components.Tone
+import io.github.danyk20.mediasync.ios.generated.resources.Res
+import io.github.danyk20.mediasync.ios.generated.resources.ios_home_allow_access
+import io.github.danyk20.mediasync.ios.generated.resources.ios_home_choose_photos
+import io.github.danyk20.mediasync.ios.generated.resources.ios_home_open_settings
+import io.github.danyk20.mediasync.ios.generated.resources.ios_home_pair_now
+import io.github.danyk20.mediasync.ios.generated.resources.ios_home_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_body
+import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_find
+import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_found
+import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_not_found
+import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_searching
+import io.github.danyk20.mediasync.ios.generated.resources.ios_local_network_title
+import io.github.danyk20.mediasync.ios.generated.resources.ios_stop
+import io.github.danyk20.mediasync.ios.generated.resources.ios_sync_now
+import io.github.danyk20.mediasync.ios.generated.resources.ios_try_again
 import io.github.danyk20.mediasync.ios.model.Headline
 import io.github.danyk20.mediasync.ios.model.LocalNetworkModel
 import io.github.danyk20.mediasync.ios.model.LocalNetworkPhase
@@ -35,6 +49,7 @@ import io.github.danyk20.mediasync.ios.model.headlineTitle
 import io.github.danyk20.mediasync.ios.model.homeNotices
 import io.github.danyk20.mediasync.platform.ios.PhotoAccess
 import io.github.danyk20.mediasync.sync.android.ProducerState
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The home screen: what this iPhone is doing or did last, what waits, and the buttons to sync or stop. The first-run
@@ -57,11 +72,11 @@ fun HomeScreen(
     val estimate = (ui.sync as? ProducerState.Syncing)?.estimate
     val syncing = ui.sync is ProducerState.Syncing || ui.sync is ProducerState.Connecting ||
         ui.sync is ProducerState.SettingUpTurbo || ui.sync is ProducerState.LookingForTurboReceive
-    ScreenScaffold(title = Strings.HOME_TITLE, onBack = null, bottomBar = bottomBar) {
+    ScreenScaffold(title = stringResource(Res.string.ios_home_title), onBack = null, bottomBar = bottomBar) {
         if (localShown) LocalNetworkCard(phase = localPhase, onFind = localNetwork::find)
         StatusCard(
-            title = headlineTitle(headline),
-            body = headlineBody(headline, currentTimeMillis(), estimate),
+            title = stringResource(headlineTitle(headline)),
+            body = headlineBody(headline, currentTimeMillis(), estimate).get(),
             tone = toneOf(headline),
             action = actionOf(headline, model, actions, onPair),
         )
@@ -69,12 +84,12 @@ fun HomeScreen(
             val fraction = if (sending.total > 0) sending.done.toFloat() / sending.total else 0f
             LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
         }
-        homeNotices(ui.pending, ui.cloudOnly, ui.record).forEach { NoticeBanner(it, Tone.INFO) }
+        homeNotices(ui.pending, ui.cloudOnly, ui.record).forEach { NoticeBanner(it.get(), Tone.INFO) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (syncing) {
-                OutlinedButton(onClick = model::stop) { Text(Strings.STOP) }
+                OutlinedButton(onClick = model::stop) { Text(stringResource(Res.string.ios_stop)) }
             } else {
-                Button(onClick = model::syncNow) { Text(Strings.SYNC_NOW) }
+                Button(onClick = model::syncNow) { Text(stringResource(Res.string.ios_sync_now)) }
             }
         }
     }
@@ -84,18 +99,18 @@ fun HomeScreen(
 @Composable
 private fun LocalNetworkCard(phase: LocalNetworkPhase, onFind: () -> Unit) {
     val body = when (phase) {
-        LocalNetworkPhase.IDLE -> Strings.LOCAL_NETWORK_BODY
-        LocalNetworkPhase.SEARCHING -> Strings.FIND_SEARCHING
-        LocalNetworkPhase.FOUND -> Strings.FIND_FOUND
-        LocalNetworkPhase.NOT_FOUND -> Strings.FIND_NOT_FOUND
+        LocalNetworkPhase.IDLE -> stringResource(Res.string.ios_local_network_body)
+        LocalNetworkPhase.SEARCHING -> stringResource(Res.string.ios_local_network_searching)
+        LocalNetworkPhase.FOUND -> stringResource(Res.string.ios_local_network_found)
+        LocalNetworkPhase.NOT_FOUND -> stringResource(Res.string.ios_local_network_not_found)
     }
     val tone = if (phase == LocalNetworkPhase.NOT_FOUND) Tone.WARNING else Tone.INFO
     val action = if (phase == LocalNetworkPhase.IDLE || phase == LocalNetworkPhase.NOT_FOUND) {
-        CardAction(Strings.FIND_RECEIVERS, onFind)
+        CardAction(stringResource(Res.string.ios_local_network_find), onFind)
     } else {
         null
     }
-    StatusCard(title = Strings.LOCAL_NETWORK_TITLE, body = body, tone = tone, action = action)
+    StatusCard(title = stringResource(Res.string.ios_local_network_title), body = body, tone = tone, action = action)
 }
 
 /** The colour of the status card for [headline]: calm for what runs, a warning for what needs the user. */
@@ -107,19 +122,20 @@ private fun toneOf(headline: Headline): Tone = when (headline) {
 }
 
 /** The one button on the status card, where the headline has a step the user can take. */
+@Composable
 private fun actionOf(headline: Headline, model: SenderModel, actions: AppActions, onPair: () -> Unit): CardAction? =
     when (headline) {
-        Headline.NotPaired -> CardAction(Strings.PAIR_NOW, onPair)
+        Headline.NotPaired -> CardAction(stringResource(Res.string.ios_home_pair_now), onPair)
 
         Headline.NeedsPhotos -> if (model.ui.value.photoAccess == PhotoAccess.DENIED) {
-            CardAction(Strings.OPEN_SETTINGS, actions::openSettings)
+            CardAction(stringResource(Res.string.ios_home_open_settings), actions::openSettings)
         } else {
-            CardAction(Strings.ALLOW_ACCESS, model::requestAccess)
+            CardAction(stringResource(Res.string.ios_home_allow_access), model::requestAccess)
         }
 
-        Headline.LimitedPhotos -> CardAction(Strings.CHOOSE_PHOTOS, actions::choosePhotos)
+        Headline.LimitedPhotos -> CardAction(stringResource(Res.string.ios_home_choose_photos), actions::choosePhotos)
 
-        is Headline.Failed, is Headline.Stalled -> CardAction(Strings.TRY_AGAIN, model::syncNow)
+        is Headline.Failed, is Headline.Stalled -> CardAction(stringResource(Res.string.ios_try_again), model::syncNow)
 
         else -> null
     }

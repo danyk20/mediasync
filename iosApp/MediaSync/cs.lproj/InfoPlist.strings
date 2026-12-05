@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "MediaSync používá fotoaparát ke skenování QR kódu na přijímacím zařízení při párování. Nic se nenahrává ani neodesílá.";
+"NSPhotoLibraryUsageDescription" = "MediaSync čte vaše fotky a videa, aby je odeslal na vaše vlastní přijímací zařízení, šifrovaně.";
+"NSLocalNetworkUsageDescription" = "MediaSync najde vaše přijímací zařízení v této síti Wi-Fi a komunikuje s ním.";
