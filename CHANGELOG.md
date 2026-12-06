@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/danyk20/mediasync/compare/v0.23.0...v0.24.0) (2026-12-06)
+
+
+### Features
+
+* send v2 signaling envelopes with sender role and timestamp ([#267](https://github.com/danyk20/mediasync/issues/267)) ([704ae0f](https://github.com/danyk20/mediasync/commit/704ae0ff73ec392721e1e7660788dd0065d83bc4))
+
 ## [0.23.0](https://github.com/danyk20/mediasync/compare/v0.22.0...v0.23.0) (2026-12-05)
 
 
