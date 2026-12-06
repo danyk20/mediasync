@@ -8,9 +8,9 @@ import Foundation
 /// relays them unread. The same as transport/rendezvous SignalingCipher.kt (ADR 0009 section 4, PLAN §8.4): HKDF-SHA256
 /// of the 32-byte pair secret gives an AES-256-GCM key.
 ///
-/// Sealing writes version 1: `1 | nonce (12) | ciphertext | tag (16)`, authenticated with the pair id.
-/// Opening also takes version 2: `2 | timestamp (8, big-endian unix millis) | nonce (12) | ciphertext | tag (16)`,
-/// authenticated with the associated data of `associatedData(pairId:role:timestamp:)`. A version 2 message is
+/// Sealing writes version 2: `2 | timestamp (8, big-endian unix millis) | nonce (12) | ciphertext | tag (16)`,
+/// authenticated with the associated data of `associatedData(pairId:role:timestamp:)`. Opening also takes version 1:
+/// `1 | nonce (12) | ciphertext | tag (16)`, authenticated with the pair id, accepted as legacy. A version 2 message is
 /// refused when its timestamp is more than `windowMillis` from now, and when its nonce was seen within the window
 /// (replay). The two sides must agree byte for byte: the golden vectors in
 /// transport/rendezvous/src/test/resources/golden check it.
@@ -63,9 +63,23 @@ enum SignalingCrypto {
         )
     }
 
-    /// Seals [message] for the pair as version 1. [nonce] is for the tests only: a sealed message always gets a random
-    /// nonce.
-    static func seal(_ message: Data, pairSecret: Data, pairId: String, nonce: Data? = nil) throws -> Data {
+    /// Seals [message] for the pair as version 2, sent by the producer (iOS always sends as the producer) at the
+    /// current time, with a random nonce.
+    static func seal(_ message: Data, pairSecret: Data, pairId: String) throws -> Data {
+        let nonce = AES.GCM.Nonce().withUnsafeBytes { Data($0) }
+        return try sealV2(
+            message,
+            pairSecret: pairSecret,
+            pairId: pairId,
+            senderRole: .producer,
+            timestampMillis: currentMillis(),
+            nonce: nonce
+        )
+    }
+
+    /// Seals [message] for the pair as version 1. Only the tests use it: the golden vector pins the version 1 layout.
+    /// [nonce] is for the tests only: a sealed message always gets a random nonce.
+    static func sealV1(_ message: Data, pairSecret: Data, pairId: String, nonce: Data? = nil) throws -> Data {
         let key = try key(pairSecret: pairSecret)
         let aesNonce: AES.GCM.Nonce
         if let nonce {
@@ -78,7 +92,8 @@ enum SignalingCrypto {
         return Data([version]) + nonceBytes + box.ciphertext + box.tag
     }
 
-    /// Seals [message] for the pair as version 2, sent by [senderRole] at [timestampMillis]. Only the tests use it.
+    /// Seals [message] for the pair as version 2, sent by [senderRole] at [timestampMillis], with [nonce]. [seal] uses
+    /// it with the clock and a random nonce; the golden vectors use it with fixed ones.
     static func sealV2(
         _ message: Data,
         pairSecret: Data,

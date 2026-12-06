@@ -21,7 +21,7 @@ import javax.crypto.spec.SecretKeySpec
  * the producer inside their pinned TLS session. The pair id is authenticated with every message, so one can't be
  * replayed into another pair's mailbox.
  *
- * Two layouts are understood. Sealing still writes version 1:
+ * Two layouts are understood. Sealing writes version 2:
  * - version 1: `1 | nonce (12) | ciphertext and tag`, authenticated with the pair id only. Accepted as legacy.
  * - version 2: `2 | timestamp (8, big-endian, unix millis) | nonce (12) | ciphertext and tag`, authenticated with
  *   the associated data of [v2AssociatedData]. Opening refuses a timestamp more than [WINDOW_MILLIS] away from now,
@@ -43,8 +43,17 @@ class SignalingCipher(
         require(pairSecret.size == SECRET_BYTES) { "A pair secret has $SECRET_BYTES bytes, not ${pairSecret.size}" }
     }
 
-    /** Seals [message] as version 1, the format every phone sends. */
-    fun seal(message: ByteArray): ByteArray {
+    /**
+     * Seals [message] as version 2, sent by [senderRole] at the clock's time, with a random nonce. The role must be
+     * the role of the phone that sends it: the other phone opens it expecting that role.
+     */
+    fun seal(message: ByteArray, senderRole: SignalingRole): ByteArray {
+        val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
+        return sealV2(message, senderRole, clock(), nonce)
+    }
+
+    /** Seals [message] as version 1. Only the tests use it: the golden vector pins the version 1 layout. */
+    internal fun sealV1(message: ByteArray): ByteArray {
         val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
         val sealed = encrypt(message, nonce, pairIdBytes)
         return byteArrayOf(VERSION_1) + nonce + sealed
@@ -70,8 +79,8 @@ class SignalingCipher(
     }
 
     /**
-     * Seals [message] as version 2, as [senderRole], at [timestampMillis], with [nonce]. Only the tests use it: the
-     * phones seal version 1 until every phone reads version 2.
+     * Seals [message] as version 2, as [senderRole], at [timestampMillis], with [nonce]. [seal] uses it with the
+     * clock and a random nonce; the golden vectors use it with fixed ones.
      */
     internal fun sealV2(
         message: ByteArray,
