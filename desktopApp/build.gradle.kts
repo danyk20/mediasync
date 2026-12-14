@@ -175,7 +175,7 @@ dependencies {
     implementation(libs.metrox.viewmodel.compose)
     // The Windows registry (WindowsRegistry.kt). Already on the runtime classpath through the keyring library, at the
     // same version: declared here because the app uses it directly.
-    implementation("net.java.dev.jna:jna-platform:5.13.0")
+    implementation("net.java.dev.jna:jna-platform:5.19.1")
 
     testImplementation(libs.compose.multiplatform.ui.test)
     testImplementation(projects.transport.rendezvousTesting) // the Worker that internet sync tests fake
