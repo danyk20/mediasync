@@ -83,8 +83,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toOkioPath
-import io.github.danyk20.mediasync.feature.diagnostics.AppUpdater
-import io.github.danyk20.mediasync.feature.diagnostics.LinkOnlyUpdater
 
 /**
  * The direct links Turbo transfer can use on the computer's [os] (its `os.name`). Windows joins a phone's Wi-Fi Direct
@@ -150,10 +148,9 @@ interface DesktopModule {
     val DesktopSyncRecorder.bindSyncRecorder: SyncRecorder
 
     companion object {
-        /** Until the desktop app installs its own updates (docs/adr/0011), the screen offers the download page only. */
+        /** Runs the update's helpers and installer tools (DesktopInstallers.kt). */
         @Provides
-        @SingleIn(AppScope::class)
-        fun provideAppUpdater(): AppUpdater = LinkOnlyUpdater()
+        fun provideProcessRunner(): ProcessRunner = SystemProcessRunner
 
         @Provides
         @SingleIn(AppScope::class)

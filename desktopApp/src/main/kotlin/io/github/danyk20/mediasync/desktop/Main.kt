@@ -206,6 +206,8 @@ private fun ApplicationScope.MediaSyncApp(
         // The command line may come from any thread: the window changes on the UI thread.
         commands.showWindow = { SwingUtilities.invokeLater { visible = true } }
         commands.quit = { SwingUtilities.invokeLater(quit) }
+        // An update quits this copy the same way, so the running copy finishes before its helper replaces the app.
+        graph.appExit.quit = { SwingUtilities.invokeLater(quit) }
     }
     if (trayAvailable) {
         val notices = remember { graph.notifier.notices() }

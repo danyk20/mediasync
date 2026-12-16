@@ -43,9 +43,9 @@ private fun readOk(connection: HttpURLConnection): String? = if (connection.resp
 
 /**
  * The installer of a release for a computer running [osName] on [osArch], by the names the Release workflow gives
- * them (`MediaSync-0.19.0-macos-arm64.dmg`): its download URL, or `null` if the release has none for it.
+ * them (`MediaSync-0.19.0-macos-arm64.dmg`): the file, or `null` if the release has none for it.
  */
-fun pickInstaller(assets: List<ReleaseAsset>, osName: String, osArch: String, hasDpkg: Boolean): String? {
+fun pickInstaller(assets: List<ReleaseAsset>, osName: String, osArch: String, hasDpkg: Boolean): ReleaseAsset? {
     val os = osName.lowercase()
     val arch = osArch.lowercase()
     val intel = arch in INTEL_ARCHITECTURES
@@ -66,7 +66,7 @@ fun pickInstaller(assets: List<ReleaseAsset>, osName: String, osArch: String, ha
 
         else -> null
     } ?: return null
-    return assets.firstOrNull { it.name.endsWith(suffix) }?.url
+    return assets.firstOrNull { it.name.endsWith(suffix) }
 }
 
 private val INTEL_ARCHITECTURES = setOf("amd64", "x86_64", "x64")

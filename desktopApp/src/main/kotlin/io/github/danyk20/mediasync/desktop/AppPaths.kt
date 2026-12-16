@@ -42,6 +42,9 @@ class AppPaths(val root: Path, val isolated: Boolean = false, val loopback: Bool
     /** Test files being received: written here while they're checked, then deleted; never in the inbox. */
     val testFiles: Path = root.resolve("test-files")
 
+    /** The installer of an in-app update, and its helper scripts and log (docs/adr/0011-in-app-updates.md). */
+    val updates: Path = root.resolve("updates")
+
     /** Held by the one running copy for this folder (see `InstanceLock`). */
     val controlLock: Path = root.resolve("control.lock")
 

@@ -148,7 +148,7 @@ class DesktopReleases : Releases {
  */
 internal fun latestForComputer(get: (String) -> String?, osName: String, osArch: String, hasDpkg: Boolean): Release? {
     val release = fetchLatestRelease(get) ?: return null
-    return release.copy(url = pickInstaller(release.assets, osName, osArch, hasDpkg) ?: release.url)
+    return release.copy(url = pickInstaller(release.assets, osName, osArch, hasDpkg)?.url ?: release.url)
 }
 
 /** Debian and Ubuntu have dpkg; the .deb installer needs it. */

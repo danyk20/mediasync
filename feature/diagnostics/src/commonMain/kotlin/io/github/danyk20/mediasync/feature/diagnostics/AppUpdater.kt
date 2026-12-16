@@ -5,9 +5,7 @@
 package io.github.danyk20.mediasync.feature.diagnostics
 
 import io.github.danyk20.mediasync.core.model.Release
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
 /** Where an in-app update of a GitHub copy stands. Only the user's taps start one (docs/adr/0011-in-app-updates.md). */
 sealed interface UpdateProgress {
@@ -48,19 +46,4 @@ interface AppUpdater {
 
     /** Opens the system setting that lets MediaSync install apps (Android). Other platforms do nothing. */
     fun openPermissionSettings() {}
-}
-
-/**
- * The updater of a platform that can't install: it never offers an update, so the screen shows the download page only.
- * Bound until a platform installs its own updates.
- */
-class LinkOnlyUpdater : AppUpdater {
-    private val state = MutableStateFlow<UpdateProgress>(UpdateProgress.Idle)
-    override val progress: StateFlow<UpdateProgress> = state.asStateFlow()
-
-    override fun canInstall(release: Release): Boolean = false
-
-    override fun install(release: Release) = Unit
-
-    override fun cancel() = Unit
 }

@@ -23,23 +23,23 @@ class LatestReleaseTest {
 
     @Test
     fun `picks the Apple silicon disk image on an arm64 Mac`() {
-        pickInstaller(assets, "Mac OS X", "aarch64", hasDpkg = false) shouldBe "https://example.test/macos-arm64.dmg"
+        pickInstaller(assets, "Mac OS X", "aarch64", hasDpkg = false)?.url shouldBe "https://example.test/macos-arm64.dmg"
     }
 
     @Test
     fun `picks the Intel disk image on an x86_64 Mac`() {
-        pickInstaller(assets, "Mac OS X", "x86_64", hasDpkg = false) shouldBe "https://example.test/macos-x64.dmg"
+        pickInstaller(assets, "Mac OS X", "x86_64", hasDpkg = false)?.url shouldBe "https://example.test/macos-x64.dmg"
     }
 
     @Test
     fun `picks the MSI on Windows`() {
-        pickInstaller(assets, "Windows 11", "amd64", hasDpkg = false) shouldBe "https://example.test/windows-x64.msi"
+        pickInstaller(assets, "Windows 11", "amd64", hasDpkg = false)?.url shouldBe "https://example.test/windows-x64.msi"
     }
 
     @Test
     fun `picks the deb on Linux with dpkg and the rpm without it`() {
-        pickInstaller(assets, "Linux", "amd64", hasDpkg = true) shouldBe "https://example.test/linux-amd64.deb"
-        pickInstaller(assets, "Linux", "amd64", hasDpkg = false) shouldBe "https://example.test/linux-x86_64.rpm"
+        pickInstaller(assets, "Linux", "amd64", hasDpkg = true)?.url shouldBe "https://example.test/linux-amd64.deb"
+        pickInstaller(assets, "Linux", "amd64", hasDpkg = false)?.url shouldBe "https://example.test/linux-x86_64.rpm"
     }
 
     @Test
