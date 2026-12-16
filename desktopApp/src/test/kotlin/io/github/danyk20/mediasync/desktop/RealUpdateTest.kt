@@ -235,12 +235,19 @@ class RealUpdateTest {
         const val FETCH_PAUSE_MILLIS = 20_000L
         const val FETCH_TIMEOUT_MILLIS = 10_000
 
-        /** Windows Installer's view of this project's upgrade code (docs/desktop.md: the MSI keeps one code). */
-        const val WINDOWS_VERSIONS_SCRIPT = "\$i = New-Object -ComObject WindowsInstaller.Installer; " +
-            "\$products = \$i.GetType().InvokeMember('RelatedProducts', 'InvokeMethod', \$null, \$i, " +
-            "@('{6F5B2C1E-8D4A-4E7B-9A31-52C0F7D0B6A4}')); " +
-            "foreach (\$p in \$products) { \$i.GetType().InvokeMember('ProductInfo', 'GetProperty', \$null, \$i, " +
-            "@(\$p, 'VersionString')) }"
+        /** Windows Installer's answer for the project's upgrade code, as PowerShell: one line per installed version. */
+        val WINDOWS_VERSIONS_SCRIPT = listOf(
+            "\$i = New-Object -ComObject WindowsInstaller.Installer",
+            "\$code = '{6F5B2C1E-8D4A-4E7B-9A31-52C0F7D0B6A4}'",
+            "\$list = \$i.GetType().InvokeMember('RelatedProducts', 'GetProperty', \$null, \$i, @(\$code))",
+            "\$type = \$list.GetType()",
+            "\$count = \$type.InvokeMember('Count', 'GetProperty', \$null, \$list, \$null)",
+            "for (\$n = 0; \$n -lt \$count; \$n++) {",
+            "    try { \$product = \$type.InvokeMember('Item', 'GetProperty', \$null, \$list, @(\$n)) }",
+            "    catch { \$product = \$type.InvokeMember('Item', 'GetProperty', \$null, \$list, @(\$n + 1)) }",
+            "    \$i.GetType().InvokeMember('ProductInfo', 'GetProperty', \$null, \$i, @(\$product, 'VersionString'))",
+            "}",
+        ).joinToString("\n")
 
         const val POLL_MILLIS = 500L
 

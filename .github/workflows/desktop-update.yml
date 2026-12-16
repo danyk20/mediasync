@@ -94,10 +94,18 @@ jobs:
           $launcher = Get-ChildItem $env:LOCALAPPDATA -Recurse -Filter MediaSync.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $launcher) { throw 'MediaSync.exe is not under LOCALAPPDATA after the install' }
           "launcher=$($launcher.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          # The same question RealUpdateTest asks after the update (Windows Installer's own record of the upgrade code).
+          # The same question RealUpdateTest asks after the update.
           $i = New-Object -ComObject WindowsInstaller.Installer
-          $products = $i.GetType().InvokeMember('RelatedProducts', 'InvokeMethod', $null, $i, @('{6F5B2C1E-8D4A-4E7B-9A31-52C0F7D0B6A4}'))
-          foreach ($p in $products) { Write-Output "installed before the update: $($i.GetType().InvokeMember('ProductInfo', 'GetProperty', $null, $i, @($p, 'VersionString')))" }
+          $code = '{6F5B2C1E-8D4A-4E7B-9A31-52C0F7D0B6A4}'
+          $list = $i.GetType().InvokeMember('RelatedProducts', 'GetProperty', $null, $i, @($code))
+          $type = $list.GetType()
+          $count = $type.InvokeMember('Count', 'GetProperty', $null, $list, $null)
+          for ($n = 0; $n -lt $count; $n++) {
+              # StringList.Item may be 0- or 1-based: try 0 first and fall back to 1, so the query works either way.
+              try { $product = $type.InvokeMember('Item', 'GetProperty', $null, $list, @($n)) }
+              catch { $product = $type.InvokeMember('Item', 'GetProperty', $null, $list, @($n + 1)) }
+              $i.GetType().InvokeMember('ProductInfo', 'GetProperty', $null, $i, @($product, 'VersionString'))
+          }
 
       - name: Install the previous version (Linux)
         if: runner.os == 'Linux'
