@@ -417,7 +417,7 @@ class ProducerHomeScreenTest {
     fun mobileDataIsOfferedOnlyWithInternetSync() {
         show(paired.copy(pendingCount = 3, internetSync = true))
 
-        composeRule.onNodeWithText("Sync over mobile data").performScrollTo().performClick()
+        composeRule.onNodeWithText("Use mobile data for internet sync").performScrollTo().performClick()
 
         events shouldBe listOf("mobile data true")
     }
@@ -489,7 +489,7 @@ class ProducerHomeScreenTest {
     fun noMobileDataWithoutInternetSync() {
         show(paired.copy(pendingCount = 3))
 
-        composeRule.onNodeWithText("Sync over mobile data").assertDoesNotExist()
+        composeRule.onNodeWithText("Use mobile data for internet sync").assertDoesNotExist()
     }
 
     @Test

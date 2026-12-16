@@ -52,7 +52,7 @@ Internet sync lets a sending phone reach your receiving phone when they are on d
 How it works in practice:
 
 - A sending phone tries the local network first, then the internet, and uses the internet only when it can't reach the receiving phone on Wi-Fi.
-- Sending over the internet on **mobile data** is off until you turn on **Sync over mobile data** on the sending phone. You can also set a monthly mobile data limit there.
+- Sending over the internet on **mobile data** is off until you turn on **Use mobile data for internet sync** on the sending phone. You can also set a monthly mobile data limit there.
 - If the receiving phone is asleep, a sending phone can wake it through Google's messaging service (Firebase). If that fails, the receiving phone's Internet sync screen says so and gives the reason.
 - Keep MediaSync allowed to run in the background on the receiving phone. Until MediaSync is opened again after a force stop, Android doesn't deliver the wake-up.
 
