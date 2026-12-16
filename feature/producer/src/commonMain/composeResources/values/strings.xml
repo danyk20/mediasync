@@ -151,8 +151,8 @@
         <item quantity="other">%1$d videos wait for Wi-Fi</item>
     </plurals>
     <string name="producer_held_back_body">Through the relay, only photos went, to spare its free allowance. Videos go over Wi-Fi or a direct connection, or turn on Send videos through the relay.</string>
-    <string name="producer_mobile_data_title">Sync over mobile data</string>
-    <string name="producer_mobile_data_body">Away from Wi-Fi, photos and videos go to %1$s over the internet. Off: only over Wi-Fi networks, to spare your data plan.</string>
+    <string name="producer_mobile_data_title">Use mobile data for internet sync</string>
+    <string name="producer_mobile_data_body">Also send to %1$s over the internet on mobile data. Other Wi-Fi networks work either way. Off: only when this phone is on Wi-Fi, to spare your data plan.</string>
     <string name="producer_failure_turbo_unreachable">%1$s wasn't found, on this Wi-Fi or directly. On %1$s, open MediaSync and choose Turbo receive, then try again here.</string>
     <string name="producer_failure_turbo_not_set_up">%1$s isn't on this Wi-Fi. For Turbo away from a shared Wi-Fi, the two devices need to sync once on the same Wi-Fi first.</string>
     <string name="producer_turbo_problem_title">Turbo wasn't used</string>
