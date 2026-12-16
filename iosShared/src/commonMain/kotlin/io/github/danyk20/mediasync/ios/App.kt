@@ -60,7 +60,13 @@ fun App(
                     onBack = if (paired) toHome else null,
                 )
 
-                Screen.SETTINGS -> SettingsScreen(model = model.settings, clipboard = clipboard, bottomBar = navBar)
+                Screen.SETTINGS -> SettingsScreen(
+                    model = model.settings,
+                    updates = model.updates,
+                    actions = actions,
+                    clipboard = clipboard,
+                    bottomBar = navBar,
+                )
             }
         }
     }

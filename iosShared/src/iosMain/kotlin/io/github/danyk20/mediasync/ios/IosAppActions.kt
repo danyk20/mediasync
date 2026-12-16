@@ -24,4 +24,14 @@ object IosAppActions : AppActions {
     }
 
     override fun sendPhotosNow(onPicked: (List<String>) -> Unit) = IosPhotoPicker.pick(onPicked)
+
+    override fun canOpen(url: String): Boolean {
+        val target = NSURL.URLWithString(url) ?: return false
+        return UIApplication.sharedApplication.canOpenURL(target)
+    }
+
+    override fun openUrl(url: String) {
+        val target = NSURL.URLWithString(url) ?: return
+        UIApplication.sharedApplication.openURL(target, emptyMap<Any?, Any?>(), null)
+    }
 }

@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.danyk20.mediasync.core.model.PhotoDetails
 import io.github.danyk20.mediasync.core.model.SendingOrder
+import io.github.danyk20.mediasync.ios.AppActions
 import io.github.danyk20.mediasync.ios.ClipboardReader
 import io.github.danyk20.mediasync.ios.components.LabeledRow
 import io.github.danyk20.mediasync.ios.components.NoticeBanner
@@ -54,6 +55,15 @@ import io.github.danyk20.mediasync.ios.generated.resources.ios_cancel
 import io.github.danyk20.mediasync.ios.generated.resources.ios_items
 import io.github.danyk20.mediasync.ios.generated.resources.ios_ok
 import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_about
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates_check
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates_checking
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates_failed
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates_latest
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates_newer
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates_note
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates_page
+import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_updates_with
 import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_background_charging
 import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_background_charging_body
 import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_copy_diagnostics
@@ -111,6 +121,8 @@ import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_sync_on_
 import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_title
 import io.github.danyk20.mediasync.ios.generated.resources.ios_settings_version
 import io.github.danyk20.mediasync.ios.model.SettingsModel
+import io.github.danyk20.mediasync.ios.model.UpdateModel
+import io.github.danyk20.mediasync.ios.model.UpdateState
 import io.github.danyk20.mediasync.platform.ios.PhotoAlbum
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -123,7 +135,13 @@ import org.jetbrains.compose.resources.stringResource
  * iPhone shows, sync at app start, the version, and the diagnostic log to copy for a report.
  */
 @Composable
-fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: @Composable () -> Unit) {
+fun SettingsScreen(
+    model: SettingsModel,
+    updates: UpdateModel,
+    actions: AppActions,
+    clipboard: ClipboardReader,
+    bottomBar: @Composable () -> Unit,
+) {
     val details by model.photoDetails.collectAsState()
     val order by model.sendingOrder.collectAsState()
     val receiver by model.receiver.collectAsState()
@@ -145,6 +163,7 @@ fun SettingsScreen(model: SettingsModel, clipboard: ClipboardReader, bottomBar: 
             Section(stringResource(Res.string.ios_settings_about)) {
                 LabeledRow(stringResource(Res.string.ios_settings_version), model.appVersion)
             }
+            UpdatesSection(updates = updates, actions = actions)
             DiagnosticsSection(
                 copied = copied,
                 onCopy = {
@@ -448,6 +467,55 @@ private fun SwitchRow(label: String, body: String, on: Boolean, onChange: (Boole
         }
         Switch(checked = on, onCheckedChange = null, enabled = enabled)
     }
+
+/**
+ * Updates from GitHub, asked for only when the user taps. iPhones can't install an app themselves: a newer version is
+ * handed to SideStore or AltStore, when one is installed, else the download page (docs/adr/0011-in-app-updates.md).
+ */
+@Composable
+private fun UpdatesSection(updates: UpdateModel, actions: AppActions) {
+    val state by updates.update.collectAsState()
+    Section(stringResource(Res.string.ios_settings_updates)) {
+        when (val current = state) {
+            UpdateState.Idle -> OutlinedButton(onClick = updates::check, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.ios_settings_updates_check))
+            }
+
+            UpdateState.Checking -> Text(stringResource(Res.string.ios_settings_updates_checking))
+
+            UpdateState.Latest -> Text(stringResource(Res.string.ios_settings_updates_latest))
+
+            UpdateState.Failed -> {
+                Text(stringResource(Res.string.ios_settings_updates_failed), color = MaterialTheme.colorScheme.error)
+                OutlinedButton(onClick = updates::check, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.ios_settings_updates_check))
+                }
+            }
+
+            is UpdateState.Newer -> NewerRelease(current, actions)
+        }
+        Text(stringResource(Res.string.ios_settings_updates_note), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** A newer release: one install button per sideloading app that is installed, else the download page. */
+@Composable
+private fun NewerRelease(newer: UpdateState.Newer, actions: AppActions) {
+    Text(stringResource(Res.string.ios_settings_updates_newer, newer.release.version))
+    val ipa = newer.ipaUrl
+    if (ipa != null) {
+        newer.sideloaders.forEach { sideloader ->
+            Button(onClick = { actions.openUrl(sideloader.installLink(ipa)) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.ios_settings_updates_with, sideloader.label))
+            }
+        }
+    }
+    if (ipa == null || newer.sideloaders.isEmpty()) {
+        OutlinedButton(onClick = { actions.openUrl(newer.release.url) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.ios_settings_updates_page))
+        }
+    }
+}
 
 @Composable
 private fun DiagnosticsSection(copied: Boolean, onCopy: () -> Unit) =
