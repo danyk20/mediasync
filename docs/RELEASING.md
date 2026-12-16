@@ -45,6 +45,10 @@ Signing secrets live in a GitHub **environment** called `release`, which require
 
 Pull requests opened by the built-in `GITHUB_TOKEN` don't trigger other workflows, so CI doesn't run on release-please's pull request. To get CI there, create a fine-grained personal access token for this repository only (Contents: write, Pull requests: write) and store it as the secret `RELEASE_PLEASE_TOKEN`. Without it, merge the release pull request as an administrator. It only changes `version.txt` and `CHANGELOG.md`.
 
+## Permission split for in-app updates
+
+The GitHub APKs are built with `-Pmediasync.selfUpdate`, which adds `REQUEST_INSTALL_PACKAGES` and `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (`app/src/selfUpdate`). The App Bundle for Google Play is built without it, because Play doesn't allow the permission. The release workflow checks both: each APK must request the install permission, and the App Bundle must not. Docs: docs/adr/0011-in-app-updates.md.
+
 ## Dependency updates
 
 Dependabot's pull requests merge by themselves once every required check passed on the updated dependencies (`.github/workflows/dependabot-merge.yml`); nobody needs to approve them. Every half hour, and after each push to `main`, the workflow switches on squash auto-merge for each open Dependabot pull request, so GitHub merges it as soon as its checks pass. Branch protection doesn't require a pull request to be up to date with `main`, so one that fell behind needs no update. One with a failed check or a conflict never merges until that's fixed. The workflow acts with `RELEASE_PLEASE_TOKEN`, so CI and release-please run on the merge. Without the token, nothing merges automatically. The fixes in a merged update ship with the next release, which still needs approving.

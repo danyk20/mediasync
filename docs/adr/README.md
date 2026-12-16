@@ -14,5 +14,6 @@ Each record captures one significant decision: the context, what was decided, an
 | [0008](0008-apache-2-license.md) | Apache-2.0 license | Accepted |
 | [0009](0009-rendezvous-device-authentication.md) | Rendezvous Worker: device authentication, pair mailboxes and API | Accepted |
 | [0010](0010-multiplatform-desktop-and-ios.md) | MediaSync on macOS, Windows, Linux and iOS (Kotlin Multiplatform) | Accepted |
+| [0011](0011-in-app-updates.md) | Updates inside the app, verified before anything runs | Accepted |
 
 New records copy the structure of an existing one: Status, Context, Decision, Consequences.

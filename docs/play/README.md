@@ -88,7 +88,7 @@ These answers follow [Google's definitions](https://support.google.com/googlepla
 
   Upload it to YouTube as *Unlisted* and paste the link.
 
-**Not requested:** display over other apps (`SYSTEM_ALERT_WINDOW`) and full-screen intents (`USE_FULL_SCREEN_INTENT`). Before Android 13, Turbo's screen comes from a notification the user taps.
+**Not requested:** install other apps (`REQUEST_INSTALL_PACKAGES`) and `UPDATE_PACKAGES_WITHOUT_USER_ACTION`. Only the APKs from GitHub carry them, for in-app updates (docs/adr/0011-in-app-updates.md). The release workflow fails if the App Bundle has them. Also not requested: display over other apps (`SYSTEM_ALERT_WINDOW`) and full-screen intents (`USE_FULL_SCREEN_INTENT`). Before Android 13, Turbo's screen comes from a notification the user taps.
 
 ## 4. Store listing (Grow users → Store presence → Main store listing)
 

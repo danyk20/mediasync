@@ -62,6 +62,16 @@ sudo firewall-cmd --permanent --add-port=47420/tcp --add-service=mdns && sudo fi
 
 Use your own network's address range. The identity is kept in the desktop's secret store (GNOME Keyring or KWallet through the Secret Service); without one, MediaSync keeps it in its data folder in a protected file.
 
+## Updates
+
+*Settings* (Command+, on macOS; from the menu elsewhere) has *Check for updates*. It asks GitHub only when you tap, and it's the only time MediaSync contacts GitHub. If a newer version is there, *Update now* downloads its installer, checks it against the SHA-256 GitHub publishes for it, and quits MediaSync. A helper then installs the new version and starts MediaSync again:
+
+- **macOS:** replaces MediaSync in Applications. Then macOS may ask about the keychain (step 5 above).
+- **Windows:** runs the installer for your user, with a progress window, and starts MediaSync again.
+- **Linux:** asks for your password (a system prompt), installs the package with apt or dnf (or rpm), and starts MediaSync again.
+
+If the update can't be installed here, *Settings* shows the download page instead, as before. A copy run from a Gradle build has nothing to update. The first version with this feature has to be installed by hand, like the ones before it.
+
 ## Pair a phone
 
 1. Open MediaSync on the computer: it shows a QR code.

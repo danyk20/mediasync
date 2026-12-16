@@ -51,7 +51,7 @@
     <string name="settings_updates_permission">To install this update, allow MediaSync to install apps in Android settings, then tap Update now.</string>
     <string name="settings_updates_open_settings">Open settings</string>
     <string name="settings_updates_try_again">Try again</string>
-    <string name="settings_updates_install_failed">The update couldn\'t be installed. Try again, or download it instead.</string>
+    <string name="settings_updates_install_failed">The update couldn't be installed. Try again, or download it instead.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_done">Done</string>
     <string name="settings_log_title">Diagnostic log</string>

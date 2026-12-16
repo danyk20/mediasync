@@ -174,7 +174,7 @@
     <string name="ios_settings_updates_check">Check for updates</string>
     <string name="ios_settings_updates_checking">Checking…</string>
     <string name="ios_settings_updates_latest">This is the latest version.</string>
-    <string name="ios_settings_updates_failed">GitHub couldn\'t be reached. Try again later.</string>
+    <string name="ios_settings_updates_failed">GitHub couldn't be reached. Try again later.</string>
     <string name="ios_settings_updates_newer">MediaSync %1$s is available.</string>
     <string name="ios_settings_updates_with">Update with %1$s</string>
     <string name="ios_settings_updates_page">Open the download page</string>

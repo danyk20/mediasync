@@ -194,6 +194,15 @@
     <string name="ios_settings_mobile_data_body">Отправлять через интернет и по мобильной сети. Сначала выключено: мобильный интернет может стоить денег.</string>
     <string name="ios_settings_about">О программе</string>
     <string name="ios_settings_version">Версия</string>
+    <string name="ios_settings_updates">Обновления</string>
+    <string name="ios_settings_updates_check">Проверить обновления</string>
+    <string name="ios_settings_updates_checking">Проверка…</string>
+    <string name="ios_settings_updates_latest">Это последняя версия.</string>
+    <string name="ios_settings_updates_failed">Не удалось связаться с GitHub. Попробуйте позже.</string>
+    <string name="ios_settings_updates_newer">Доступна версия MediaSync %1$s.</string>
+    <string name="ios_settings_updates_with">Обновить через %1$s</string>
+    <string name="ios_settings_updates_page">Открыть страницу загрузки</string>
+    <string name="ios_settings_updates_note">Проверка обращается только к GitHub и только по нажатию. Новую версию установит SideStore или AltStore.</string>
     <string name="ios_settings_diagnostics">Диагностика</string>
     <string name="ios_settings_diagnostics_body">Журнал последних действий, чтобы найти причину сбоя.</string>
     <string name="ios_settings_copy_diagnostics">Копировать диагностику</string>
