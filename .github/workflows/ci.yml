@@ -443,8 +443,10 @@ jobs:
   ios-app:
     name: iOS app
     needs: changes
-    # Skipped only on an explicit "nothing iPhone-app related changed": if the filter failed, it runs.
-    if: ${{ !cancelled() && needs.changes.outputs.ios_app != 'false' }}
+    # Runs on main only: pull requests skip it, so they don't queue for a macOS runner behind the `ios` job. Skipped
+    # only on an explicit "nothing iPhone-app related changed": if the filter failed, it runs. Pull requests still read
+    # the build cache it saves on main.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.changes.outputs.ios_app != 'false' }}
     runs-on: macos-26
     timeout-minutes: 40
     steps:
