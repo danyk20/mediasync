@@ -62,6 +62,12 @@ Free Apple IDs can sideload apps. Pick one of these; all of them sign the app wi
 - **Xcode** (for developers): run `xcodegen generate` in `iosApp/`, open `iosApp/MediaSync.xcodeproj`, set your team
   under *Signing & Capabilities*, and run it on the iPhone.
 
+## Updates
+
+*Settings* → *Updates* has *Check for updates*. It asks GitHub only when you tap. When a newer version is there, the button *Update with SideStore* (or *AltStore*) opens that app with the new `.ipa`, and it installs the new version as it installs any app. An app that isn't installed isn't offered. With neither installed, *Open the download page* opens the release page.
+
+The first version with this feature has to be installed by hand.
+
 ## Expiry: 7 days
 
 An app installed with a free Apple ID stops opening after 7 days. AltStore and SideStore renew it on their own while the

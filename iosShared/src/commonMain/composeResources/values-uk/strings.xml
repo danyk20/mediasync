@@ -194,6 +194,15 @@
     <string name="ios_settings_mobile_data_body">Надсилати також через інтернет на мобільних даних. Спочатку вимкнено: мобільні дані можуть коштувати грошей.</string>
     <string name="ios_settings_about">Про застосунок</string>
     <string name="ios_settings_version">Версія</string>
+    <string name="ios_settings_updates">Оновлення</string>
+    <string name="ios_settings_updates_check">Перевірити оновлення</string>
+    <string name="ios_settings_updates_checking">Перевірка…</string>
+    <string name="ios_settings_updates_latest">Це найновіша версія.</string>
+    <string name="ios_settings_updates_failed">Не вдалося зв’язатися з GitHub. Спробуйте пізніше.</string>
+    <string name="ios_settings_updates_newer">Доступна версія MediaSync %1$s.</string>
+    <string name="ios_settings_updates_with">Оновити через %1$s</string>
+    <string name="ios_settings_updates_page">Відкрити сторінку завантаження</string>
+    <string name="ios_settings_updates_note">Перевірка звертається лише до GitHub і лише після натискання. Нову версію встановить SideStore або AltStore.</string>
     <string name="ios_settings_diagnostics">Діагностика</string>
     <string name="ios_settings_diagnostics_body">Журнал останніх кроків, щоб знайти причину проблеми.</string>
     <string name="ios_settings_copy_diagnostics">Копіювати діагностику</string>

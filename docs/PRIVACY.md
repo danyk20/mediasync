@@ -50,7 +50,11 @@ MediaSync doesn't upload anything to Google Photos. It keeps received files in t
 
 ## Checking for updates (copies from GitHub only)
 
-A copy of MediaSync installed from GitHub can't be updated by Google Play. Its *Settings* screen has a *Check for updates* button that asks GitHub which release is the latest. The desktop app has the same button. MediaSync checks only when you tap the button, and sends nothing but that request; GitHub sees the device's IP address, as with any web request. [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies. Copies installed from Google Play don't have the button and never contact GitHub. The iPhone app never contacts GitHub.
+A copy of MediaSync installed from GitHub can't be updated by Google Play. Its *Settings* screen has a *Check for updates* button that asks GitHub which release is the latest. The desktop app has the same button. MediaSync checks only when you tap the button, and sends nothing but that request; GitHub sees the device's IP address, as with any web request.
+
+When you tap *Update now*, MediaSync downloads that release's file from GitHub (the Android APK, the desktop installer), checks it against the SHA-256 that GitHub publishes for it, and installs it. The iPhone app hands its file to SideStore or AltStore on your phone, which downloads it there. Nothing is sent but these requests, and the file itself is fetched from GitHub's download servers.
+
+[GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies. Copies installed from Google Play don't have the button and never contact GitHub. The iPhone app contacts GitHub only when you tap *Check for updates*.
 
 ## Computers and iPhones
 

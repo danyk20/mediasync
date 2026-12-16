@@ -135,6 +135,8 @@ private fun startApp(paths: AppPaths, arguments: Array<String>, start: Launch.St
     val graph = createGraphFactory<DesktopGraph.Factory>().create(paths)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val commands = AppCommands()
+    // An update quits this copy the same way the command line and the tray do (docs/adr/0011-in-app-updates.md).
+    graph.appExit.quit = { commands.quit() }
     commands.openedLink.value = start.initialLink
     val server = ControlServer(paths.controlSocket, paths.controlToken, DesktopCommandHandler(graph, commands), scope)
     val runtime = AppRuntime(graph, scope, server, start.lock, withLinks = true)

@@ -148,6 +148,10 @@ interface DesktopModule {
     val DesktopSyncRecorder.bindSyncRecorder: SyncRecorder
 
     companion object {
+        /** Runs the update's helpers and installer tools (DesktopInstallers.kt). */
+        @Provides
+        fun provideProcessRunner(): ProcessRunner = SystemProcessRunner
+
         @Provides
         @SingleIn(AppScope::class)
         @ApplicationScope

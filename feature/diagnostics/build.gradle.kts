@@ -13,6 +13,8 @@ kotlin {
             implementation(projects.core.datastore)
             implementation(projects.core.database)
             implementation(projects.core.diagnostics)
+            // Release, ReleaseAsset and isNewer: the release model shared with the iPhone app (core/model Release.kt).
+            implementation(projects.core.model)
         }
         // The JVM code both the Android app and the desktop app run: the GitHub release check and its parsing.
         val jvmShared = maybeCreate("jvmMain")
@@ -25,6 +27,8 @@ kotlin {
         androidMain.dependencies {
             // The Android side of DiagnosticsDevice: DiagnosticsReport and TestFiles.
             implementation(projects.sync.android)
+            // BroadcastReceiverKey: UpdateResultReceiver is contributed to the app's receiver map (AndroidAppUpdater.kt).
+            implementation(libs.metrox.android)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
         }

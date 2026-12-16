@@ -14,12 +14,12 @@ import io.github.danyk20.mediasync.connector.DeviceAppConnectorFactory
 import io.github.danyk20.mediasync.connector.android.BackupOverview
 import io.github.danyk20.mediasync.core.datastore.SettingsRepository
 import io.github.danyk20.mediasync.core.diagnostics.FileDiagnosticLog
+import io.github.danyk20.mediasync.core.model.Release
 import io.github.danyk20.mediasync.feature.backup.BackupDevice
 import io.github.danyk20.mediasync.feature.backup.FolderBackup
 import io.github.danyk20.mediasync.feature.consumer.BackupLine
 import io.github.danyk20.mediasync.feature.consumer.ConsumerDevice
 import io.github.danyk20.mediasync.feature.diagnostics.DiagnosticsDevice
-import io.github.danyk20.mediasync.feature.diagnostics.Release
 import io.github.danyk20.mediasync.feature.diagnostics.Releases
 import io.github.danyk20.mediasync.feature.diagnostics.fetchLatestRelease
 import io.github.danyk20.mediasync.feature.diagnostics.httpGetText
@@ -148,7 +148,7 @@ class DesktopReleases : Releases {
  */
 internal fun latestForComputer(get: (String) -> String?, osName: String, osArch: String, hasDpkg: Boolean): Release? {
     val release = fetchLatestRelease(get) ?: return null
-    return release.copy(url = pickInstaller(release.assets, osName, osArch, hasDpkg) ?: release.url)
+    return release.copy(url = pickInstaller(release.assets, osName, osArch, hasDpkg)?.url ?: release.url)
 }
 
 /** Debian and Ubuntu have dpkg; the .deb installer needs it. */

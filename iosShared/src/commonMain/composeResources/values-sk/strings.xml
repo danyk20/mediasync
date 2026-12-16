@@ -194,6 +194,15 @@
     <string name="ios_settings_mobile_data_body">Odosielať aj cez internet na mobilných dátach. Spočiatku vypnuté: mobilné dáta môžu stáť peniaze.</string>
     <string name="ios_settings_about">O aplikácii</string>
     <string name="ios_settings_version">Verzia</string>
+    <string name="ios_settings_updates">Aktualizácie</string>
+    <string name="ios_settings_updates_check">Skontrolovať aktualizácie</string>
+    <string name="ios_settings_updates_checking">Kontrolujem…</string>
+    <string name="ios_settings_updates_latest">Toto je najnovšia verzia.</string>
+    <string name="ios_settings_updates_failed">Nepodarilo sa dostať k GitHubu. Skúste to neskôr.</string>
+    <string name="ios_settings_updates_newer">MediaSync %1$s je k dispozícii.</string>
+    <string name="ios_settings_updates_with">Aktualizovať pomocou %1$s</string>
+    <string name="ios_settings_updates_page">Otvoriť stránku na stiahnutie</string>
+    <string name="ios_settings_updates_note">Kontrola sa pýta len GitHubu, a to len po klepnutí. Novú verziu nainštaluje SideStore alebo AltStore.</string>
     <string name="ios_settings_diagnostics">Diagnostika</string>
     <string name="ios_settings_diagnostics_body">Záznam posledných krokov, ktorý pomôže nájsť, čo sa pokazilo.</string>
     <string name="ios_settings_copy_diagnostics">Kopírovať diagnostiku</string>

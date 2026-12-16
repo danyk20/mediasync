@@ -64,6 +64,10 @@ Phones connect directly whenever their networks allow it, and a direct connectio
 - The Internet sync screen and a line on the home screen show how much is used. MediaSync warns you at 80 % of the free allowance and at 95 % of the budget, and once when the relay stops.
 - When the relay has stopped, only direct connections sync over the internet until the count starts over.
 
+## Updates
+
+A copy installed from GitHub has *Check for updates* in *Settings*. It asks GitHub only when you tap, then *Update now* downloads the new APK, checks it, and installs it (Android asks you to allow *install unknown apps* for MediaSync the first time). A copy installed from Google Play updates through Google Play, and has no such button. MediaSync's data stays where it is.
+
 ## Troubleshooting
 
 **The phones don't find each other on Wi-Fi.** Check that both are on the same network. Some guest, hotel and office networks keep devices apart (client isolation) or block the discovery that MediaSync uses (mDNS). On those networks, use Turbo, or internet sync. MediaSync suggests Turbo when it finds that the network keeps devices apart.

@@ -301,7 +301,7 @@ Grouped, each group with one plain-language choice:
 - *Data usage*: relay allowance meter and budget; this phone's mobile data used by MediaSync.
 - *Battery*: unrestricted-battery check and minimum battery level.
 - *Diagnostics*: logs export (M2, from ⋮ on the home screens) and the link test (M3).
-- *Built (M6):* ⋮ on the home screens offers *Settings* and *Diagnostics*. *Settings* holds the diagnostic log's size (1 MB unless changed; typed in MB, from 0.1 to 1024), *Sending animation* (on unless turned off; the paper airplanes on the sending phone's home screen, *Producer home* above), *Check for updates* (copies installed from GitHub only, §14.4) and *Reset MediaSync*, which asks first. *Diagnostics* keeps only what's for sharing: the log, the phone's setup, *Share log* / *Save to a file* / *Clear log*, and the link test. On a sending phone it also adds a test file of a chosen size, sent first in the next sync; both phones show the last one's result (§7).
+- *Built (M6):* ⋮ on the home screens offers *Settings* and *Diagnostics*. *Settings* holds the diagnostic log's size (1 MB unless changed; typed in MB, from 0.1 to 1024), *Sending animation* (on unless turned off; the paper airplanes on the sending phone's home screen, *Producer home* above), *Check for updates* and, when a newer release can be installed here, *Update now* (copies installed from GitHub only, §14.4; docs/adr/0011-in-app-updates.md) and *Reset MediaSync*, which asks first. *Diagnostics* keeps only what's for sharing: the log, the phone's setup, *Share log* / *Save to a file* / *Clear log*, and the link test. On a sending phone it also adds a test file of a chosen size, sent first in the next sync; both phones show the last one's result (§7).
 
 **Notifications**
 
@@ -1235,6 +1235,7 @@ mediasync/
 **GitHub Releases**
 
 - Every tag publishes a signed APK, checksums, an SBOM and a provenance attestation.
+- The GitHub APKs alone request `REQUEST_INSTALL_PACKAGES`, so the installed app can update itself (docs/adr/0011-in-app-updates.md). The Play App Bundle never does.
 - **One signing certificate for both channels:**
   - Enrol in Play App Signing with your *own* app signing key: generate it locally, upload it to Play, and keep it as a CI secret.
   - GitHub APKs are then signed with the same certificate, so users can switch between the Play and GitHub builds without reinstalling.

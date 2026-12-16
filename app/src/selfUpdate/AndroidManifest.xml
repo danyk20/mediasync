@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Only in a build with -Pmediasync.selfUpdate (app/build.gradle.kts): the APKs MediaSync publishes on GitHub, which can
+  install a newer version of themselves (docs/adr/0011-in-app-updates.md). Google Play's App Bundle never carries these.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <application>
+        <!-- The system's answer to an in-app update's install (feature:diagnostics AndroidAppUpdater). Not exported: only
+             the PendingIntent that the updater gives PackageInstaller reaches it. Declared only with the install permission,
+             so the unit tests of the app (no Metro graph in their applications) don't construct it. -->
+        <receiver
+            tools:ignore="Instantiatable"
+            android:name="io.github.danyk20.mediasync.feature.diagnostics.UpdateResultReceiver"
+            android:exported="false" />
+    </application>
+
+</manifest>

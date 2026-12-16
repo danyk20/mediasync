@@ -95,7 +95,8 @@ jobs:
         # per-CPU APKs are on (https://issuetracker.google.com/402800800). v0.2.0's first build failed on it.
         run: |
           scripts/gradlew-retrying.sh :app:bundleRelease
-          scripts/gradlew-retrying.sh :app:assembleRelease -Pmediasync.abiSplits
+          # -Pmediasync.selfUpdate: only these APKs may install a newer version (docs/adr/0011-in-app-updates.md).
+          scripts/gradlew-retrying.sh :app:assembleRelease -Pmediasync.abiSplits -Pmediasync.selfUpdate
       - name: Collect artifacts and checksums
         run: |
           mkdir dist
@@ -106,6 +107,25 @@ jobs:
           done
           cp app/build/outputs/bundle/release/app-release.aab "dist/mediasync-$TAG.aab"
           (cd dist && sha256sum * > SHA256SUMS)
+      # In-app updates (docs/adr/0011-in-app-updates.md): the GitHub APKs must request REQUEST_INSTALL_PACKAGES, or the
+      # app only links the download page. The App Bundle must not request it: Google Play doesn't allow that.
+      - name: Check the in-app update permission
+        run: |
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
+          for apk in dist/mediasync-"$TAG"*.apk; do
+            permissions=$("$aapt2" dump permissions "$apk")
+            if grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' <<< "$permissions"; then
+              echo "$apk requests REQUEST_INSTALL_PACKAGES"
+            else
+              echo "::error::$apk doesn't request REQUEST_INSTALL_PACKAGES, so the app can't update itself"
+              exit 1
+            fi
+          done
+          manifest=$(unzip -p app/build/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml)
+          if grep -aq 'REQUEST_INSTALL_PACKAGES' <<< "$manifest"; then
+            echo "::error::The App Bundle requests REQUEST_INSTALL_PACKAGES, which Google Play doesn't allow"
+            exit 1
+          fi
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:

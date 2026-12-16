@@ -170,6 +170,15 @@
     <string name="ios_settings_mobile_data_body">Sendet über das Internet auch über mobile Daten. Anfangs aus: mobile Daten können Geld kosten.</string>
     <string name="ios_settings_about">Info</string>
     <string name="ios_settings_version">Version</string>
+    <string name="ios_settings_updates">Updates</string>
+    <string name="ios_settings_updates_check">Nach Updates suchen</string>
+    <string name="ios_settings_updates_checking">Wird geprüft…</string>
+    <string name="ios_settings_updates_latest">Dies ist die neueste Version.</string>
+    <string name="ios_settings_updates_failed">GitHub ist nicht erreichbar. Versuch es später noch einmal.</string>
+    <string name="ios_settings_updates_newer">MediaSync %1$s ist verfügbar.</string>
+    <string name="ios_settings_updates_with">Mit %1$s aktualisieren</string>
+    <string name="ios_settings_updates_page">Download-Seite öffnen</string>
+    <string name="ios_settings_updates_note">Die Prüfung fragt nur GitHub, und nur wenn du tippst. SideStore oder AltStore installiert die neue Version.</string>
     <string name="ios_settings_diagnostics">Diagnose</string>
     <string name="ios_settings_diagnostics_body">Das Protokoll der letzten Schritte, um Fehler zu finden.</string>
     <string name="ios_settings_copy_diagnostics">Diagnose kopieren</string>

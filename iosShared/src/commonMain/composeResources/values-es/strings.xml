@@ -182,6 +182,15 @@
     <string name="ios_settings_mobile_data_body">Envía también por Internet con datos móviles. Desactivado al principio: los datos móviles pueden costar dinero.</string>
     <string name="ios_settings_about">Acerca de</string>
     <string name="ios_settings_version">Versión</string>
+    <string name="ios_settings_updates">Actualizaciones</string>
+    <string name="ios_settings_updates_check">Buscar actualizaciones</string>
+    <string name="ios_settings_updates_checking">Comprobando…</string>
+    <string name="ios_settings_updates_latest">Esta es la versión más reciente.</string>
+    <string name="ios_settings_updates_failed">No se pudo conectar con GitHub. Inténtalo más tarde.</string>
+    <string name="ios_settings_updates_newer">MediaSync %1$s está disponible.</string>
+    <string name="ios_settings_updates_with">Actualizar con %1$s</string>
+    <string name="ios_settings_updates_page">Abrir la página de descarga</string>
+    <string name="ios_settings_updates_note">Comprobar solo pregunta a GitHub, y solo cuando tocas. SideStore o AltStore instala la nueva versión.</string>
     <string name="ios_settings_diagnostics">Diagnóstico</string>
     <string name="ios_settings_diagnostics_body">El registro de los pasos recientes, para ayudar a encontrar qué salió mal.</string>
     <string name="ios_settings_copy_diagnostics">Copiar diagnóstico</string>

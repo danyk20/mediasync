@@ -36,6 +36,10 @@ class AppModel(
     diagnostics: () -> String,
     /** Runs when manual sync only is turned on: the background requests iOS still holds are cancelled then. */
     manualSyncOnlyTurnedOn: () -> Unit = {},
+    /** GitHub's answer to the latest release, for the update check (null when it can't be reached). */
+    fetchLatestRelease: suspend () -> String?,
+    /** Whether the system can open a URL, to see which sideloading apps are installed. */
+    canOpen: (String) -> Boolean,
 ) {
     private val prefs = AppPreferences(store)
     private val paired: StateFlow<Boolean> = iosSender.peers.observeConsumer()
@@ -56,6 +60,9 @@ class AppModel(
 
     /** The first-run card that asks for the Local Network permission. */
     val localNetwork = LocalNetworkModel(prefs, scope, search)
+
+    /** The update check of the settings screen: asked for only when the user taps. */
+    val updates = UpdateModel(scope, appVersion, fetchLatestRelease, canOpen)
 
     /** The settings screen's state and actions. */
     val settings = SettingsModel(

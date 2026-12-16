@@ -194,6 +194,15 @@
     <string name="ios_settings_mobile_data_body">Odesílat přes internet i na mobilních datech. Zpočátku vypnuto: mobilní data mohou něco stát.</string>
     <string name="ios_settings_about">O aplikaci</string>
     <string name="ios_settings_version">Verze</string>
+    <string name="ios_settings_updates">Aktualizace</string>
+    <string name="ios_settings_updates_check">Zkontrolovat aktualizace</string>
+    <string name="ios_settings_updates_checking">Kontroluji…</string>
+    <string name="ios_settings_updates_latest">Toto je nejnovější verze.</string>
+    <string name="ios_settings_updates_failed">GitHub nelze kontaktovat. Zkuste to později.</string>
+    <string name="ios_settings_updates_newer">MediaSync %1$s je k dispozici.</string>
+    <string name="ios_settings_updates_with">Aktualizovat pomocí %1$s</string>
+    <string name="ios_settings_updates_page">Otevřít stránku ke stažení</string>
+    <string name="ios_settings_updates_note">Kontrola se ptá jen GitHubu, a to jen po klepnutí. Novou verzi nainstaluje SideStore nebo AltStore.</string>
     <string name="ios_settings_diagnostics">Diagnostika</string>
     <string name="ios_settings_diagnostics_body">Záznam posledních kroků, který pomůže najít, co se pokazilo.</string>
     <string name="ios_settings_copy_diagnostics">Kopírovat diagnostiku</string>

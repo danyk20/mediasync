@@ -55,6 +55,7 @@ interface DesktopGraph : ViewModelGraph {
     val notifier: DesktopNotifier
     val lastReceive: DesktopLastReceive
     val launcher: Launcher
+    val appExit: AppExit
     val urlScheme: UrlSchemeRegistration
 
     /** Where the receiver, the sync and the backup copier run; cancelled at shutdown before the database closes. */

@@ -66,6 +66,11 @@ targets:
           - CFBundleURLName: io.github.danyk20.mediasync.ios
             CFBundleURLSchemes:
               - mediasync
+        # The update check (Settings) offers SideStore or AltStore only when one is installed: iOS answers canOpenURL
+        # for these schemes only when they are listed here.
+        LSApplicationQueriesSchemes:
+          - sidestore
+          - altstore
     settings:
       base:
         # The Kotlin framework (static) is linked, not embedded: the run script puts it where the search path looks.

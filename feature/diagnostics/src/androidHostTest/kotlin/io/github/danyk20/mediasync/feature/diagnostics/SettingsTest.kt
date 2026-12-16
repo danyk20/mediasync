@@ -29,10 +29,13 @@ import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.core.model.LogSize
+import io.github.danyk20.mediasync.core.model.Release
 import io.github.danyk20.mediasync.core.testing.FakeSettingsRepository
 import io.github.danyk20.mediasync.core.testing.MainDispatcherRule
 import io.github.danyk20.mediasync.core.testing.captureScreenshot
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -58,7 +61,9 @@ class SettingsTest {
     private val releases = FakeReleases()
     private val events = mutableListOf<String>()
 
-    private fun viewModel() = SettingsViewModel(settings, releases, NoLoginStartup(), NoNotificationsSetting())
+    private val updater = FakeAppUpdater()
+
+    private fun viewModel() = SettingsViewModel(settings, releases, updater, NoLoginStartup(), NoNotificationsSetting())
 
     @Test
     fun theLogKeepsOneMegabyteUntilTheUserTypesAnotherSize() {
@@ -240,22 +245,48 @@ class SettingsTest {
     }
 
     @Test
-    fun versionsCompareNumberByNumber() {
-        isNewer("0.5.0", "0.4.0") shouldBe true
-        isNewer("0.10.0", "0.9.3") shouldBe true
-        isNewer("1.0", "0.99.99") shouldBe true
-        isNewer("0.4.0", "0.4.0") shouldBe false
-        isNewer("0.4.0", "0.4.1") shouldBe false
-        isNewer("v0.4.1", "0.4.0-debug") shouldBe true
-        isNewer("nightly", "0.4.0") shouldBe false
+    fun progressThatArrivesWhileACheckRunsIsKept() {
+        val viewModel = viewModel()
+        releases.latest = Release("0.5.0", RELEASE_URL)
+        releases.whileAsking = { updater.progressFlow.value = UpdateProgress.Downloading(70) }
+
+        viewModel.checkForUpdates()
+
+        viewModel.uiState.value.updates?.progress shouldBe UpdateProgress.Downloading(70)
+        viewModel.uiState.value.updates?.check shouldBe UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
     }
 
     @Test
-    fun gitHubsAnswerGivesTheVersionAndThePage() {
-        parseRelease("""{"tag_name": "v0.5.0", "html_url": "$RELEASE_URL", "assets": []}""") shouldBe
-            Release("0.5.0", RELEASE_URL)
-        parseRelease("""{"message": "Not Found"}""") shouldBe null
-        parseRelease("not json") shouldBe null
+    fun aRunningUpdateIsShownAgainWhenSettingsOpens() {
+        updater.installingFlow.value = Release("0.5.0", RELEASE_URL)
+        updater.progressFlow.value = UpdateProgress.Downloading(40)
+
+        val viewModel = viewModel()
+
+        viewModel.uiState.value.updates?.check shouldBe UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
+        viewModel.uiState.value.updates?.canInstall shouldBe true
+        viewModel.uiState.value.updates?.progress shouldBe UpdateProgress.Downloading(40)
+    }
+
+    @Test
+    fun theUpdaterDecidesWhetherANewerReleaseCanBeInstalled() {
+        val viewModel = viewModel()
+        releases.latest = Release("0.5.0", RELEASE_URL)
+        viewModel.checkForUpdates()
+        viewModel.uiState.value.updates?.canInstall shouldBe true
+
+        viewModel.installUpdate()
+        updater.installed shouldBe listOf("0.5.0")
+
+        updater.progressFlow.value = UpdateProgress.Downloading(40)
+        viewModel.uiState.value.updates?.progress shouldBe UpdateProgress.Downloading(40)
+
+        viewModel.cancelUpdate()
+        updater.cancelled shouldBe 1
+
+        updater.installable = false
+        viewModel.checkForUpdates()
+        viewModel.uiState.value.updates?.canInstall shouldBe false
     }
 
     @Test
@@ -266,6 +297,83 @@ class SettingsTest {
         composeRule.onNodeWithText("Download").performScrollTo().performClick()
 
         events shouldBe listOf("open $RELEASE_URL")
+    }
+
+    @Test
+    fun aTrustedReleaseOffersUpdateNowInsteadOfTheDownloadPage() {
+        val newer = UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
+        show(SettingsUiState("1", "1", updates = UpdatesUi("0.4.0", newer, canInstall = true)))
+
+        composeRule.onAllNodesWithText("Download").assertCountEquals(0)
+        composeRule.onNodeWithText("Update now").performScrollTo().performClick()
+
+        events shouldBe listOf("install")
+    }
+
+    @Test
+    fun aDownloadShowsItsPercentAndCancels() {
+        val newer = UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
+        show(
+            SettingsUiState(
+                "1",
+                "1",
+                updates = UpdatesUi("0.4.0", newer, canInstall = true, progress = UpdateProgress.Downloading(40)),
+            ),
+        )
+
+        composeRule.onNodeWithText("Downloading… 40%").assertIsDisplayed()
+        composeRule.onNodeWithText("Cancel").performScrollTo().performClick()
+
+        events shouldBe listOf("cancel")
+    }
+
+    @Test
+    fun installingSaysTheAppClosesOrRestarts() {
+        val newer = UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
+        show(
+            SettingsUiState(
+                "1",
+                "1",
+                updates = UpdatesUi("0.4.0", newer, canInstall = true, progress = UpdateProgress.Installing),
+            ),
+        )
+
+        composeRule.onNodeWithText("Installing… MediaSync closes and the new version takes over.").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Update now").assertCountEquals(0)
+    }
+
+    @Test
+    fun aMissingPermissionOpensTheSettingThenRetries() {
+        val newer = UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
+        show(
+            SettingsUiState(
+                "1",
+                "1",
+                updates = UpdatesUi("0.4.0", newer, canInstall = true, progress = UpdateProgress.NeedsPermission),
+            ),
+        )
+
+        composeRule.onNodeWithText("Open settings").performScrollTo().performClick()
+        composeRule.onNodeWithText("Update now").performScrollTo().performClick()
+
+        events shouldBe listOf("permission", "install")
+    }
+
+    @Test
+    fun aFailedInstallOffersRetryAndTheDownloadPage() {
+        val newer = UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
+        show(
+            SettingsUiState(
+                "1",
+                "1",
+                updates = UpdatesUi("0.4.0", newer, canInstall = true, progress = UpdateProgress.Failed),
+            ),
+        )
+
+        composeRule.onNodeWithText("Try again").performScrollTo().performClick()
+        composeRule.onNodeWithText("Download").performScrollTo().performClick()
+
+        events shouldBe listOf("install", "open $RELEASE_URL")
     }
 
     @Test
@@ -383,13 +491,38 @@ class SettingsTest {
         var asked = 0
             private set
 
+        /** Runs while the request is pending, as a download's progress can arrive then. */
+        var whileAsking: () -> Unit = {}
+
         override fun fromPlay() = fromPlay
 
         override fun installed() = "0.4.0"
 
         override suspend fun latest(): Release? {
             asked++
+            whileAsking()
             return latest
+        }
+    }
+
+    /** The in-app updater, as the test sets it: what it can install, and what it reports. */
+    private class FakeAppUpdater : AppUpdater {
+        var installable = true
+        val progressFlow = MutableStateFlow<UpdateProgress>(UpdateProgress.Idle)
+        override val progress: StateFlow<UpdateProgress> = progressFlow
+        val installingFlow = MutableStateFlow<Release?>(null)
+        override val installing: StateFlow<Release?> = installingFlow
+        val installed = mutableListOf<String>()
+        var cancelled = 0
+
+        override fun canInstall(release: Release): Boolean = installable
+
+        override fun install(release: Release) {
+            installed += release.version
+        }
+
+        override fun cancel() {
+            cancelled++
         }
     }
 
@@ -414,8 +547,13 @@ class SettingsTest {
                         onSaveLogSize = { events += "save" },
                         onReset = { events += "reset" },
                         onDone = { events += "done" },
-                        onCheckUpdates = { events += "check" },
-                        onOpenRelease = { events += "open $it" },
+                        updateActions = UpdateActions(
+                            check = { events += "check" },
+                            install = { events += "install" },
+                            cancel = { events += "cancel" },
+                            openPermissionSettings = { events += "permission" },
+                            openRelease = { events += "open $it" },
+                        ),
                         onSendAnimation = { events += "animation $it" },
                         onManualSyncOnly = { events += "manual $it" },
                         onQuietAlert = { events += "quiet $it" },

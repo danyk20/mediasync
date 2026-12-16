@@ -41,6 +41,8 @@ fun MainViewController(sender: IosSender): UIViewController {
         fallbackName = sender.defaultDeviceName,
         diagnostics = { readDiagnostics(IosPaths(applicationSupportPath(), cachesPath()).diagnostics) },
         manualSyncOnlyTurnedOn = { cancelBackgroundRequests() },
+        fetchLatestRelease = ::fetchLatestReleaseJson,
+        canOpen = { IosAppActions.canOpen(it) },
     )
     AppHost.attach(model)
     return ComposeUIViewController {
