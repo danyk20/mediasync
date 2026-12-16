@@ -4,6 +4,7 @@
  */
 package io.github.danyk20.mediasync.desktop
 
+import io.github.danyk20.mediasync.feature.diagnostics.InstallDismissed
 import java.io.File
 import java.nio.file.Path
 
@@ -32,9 +33,10 @@ class LinuxInstaller(
         when (result.exitCode) {
             0 -> Unit
 
-            // pkexec's own codes: 126 when the prompt was dismissed, 127 when the user isn't allowed to install.
-            PKEXEC_DISMISSED, PKEXEC_NOT_AUTHORIZED -> throw InstallDismissed()
+            // 126: the user dismissed the password prompt. Nothing changed, nothing failed.
+            PKEXEC_DISMISSED -> throw InstallDismissed()
 
+            // Anything else, 127 included (pkexec's no-authentication-agent case), is a failure: the download page.
             else -> throw InstallFailed("The package didn't install (exit ${result.exitCode}): ${result.output.trim()}")
         }
         val script = request.folder.resolve(SCRIPT)
@@ -54,6 +56,5 @@ class LinuxInstaller(
         const val RPM = "/usr/bin/rpm"
         const val PACKAGE_FOLDER = "/opt/mediasync"
         private const val PKEXEC_DISMISSED = 126
-        private const val PKEXEC_NOT_AUTHORIZED = 127
     }
 }

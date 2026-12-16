@@ -4,14 +4,14 @@
  */
 package io.github.danyk20.mediasync.desktop
 
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 
 /**
  * Installs the macOS disk image (docs/adr/0011-in-app-updates.md): the new `MediaSync.app` is copied beside the
  * installed one, on the same volume, so the swap is a rename. The helper `mac-update.sh` swaps them once MediaSync has
- * quit.
- * Our own download has no quarantine flag, so Gatekeeper doesn't ask.
+ * quit. Our own download has no quarantine flag, so Gatekeeper doesn't ask.
  */
 class MacInstaller(private val runner: ProcessRunner, private val arch: String) : DesktopInstaller {
     override fun supports(launcher: Path?): Boolean {
@@ -26,26 +26,39 @@ class MacInstaller(private val runner: ProcessRunner, private val arch: String) 
         val staging = app.parent.resolve(STAGING_FOLDER)
         val new = staging.resolve(APP_NAME)
         val mount = request.folder.resolve("mount")
-        Files.createDirectories(staging)
-        Files.createDirectories(mount)
-        attach(request.download, mount)
+        var ready = false
         try {
-            copyApp(mount.resolve(APP_NAME), new)
-            verify(new)
+            // A folder left by an earlier, failed update: ditto would merge into it, and `mv` would move the installed
+            // app into it. Start from nothing.
+            staging.toFile().deleteRecursively()
+            Files.createDirectories(staging)
+            attach(request.download, mount)
+            try {
+                copyApp(mount.resolve(APP_NAME), new)
+                verify(new)
+            } finally {
+                detach(mount)
+            }
+            ready = true
         } finally {
-            detach(mount)
+            // The helper needs the staging folder only once everything above worked.
+            if (!ready) staging.toFile().deleteRecursively()
         }
-        val script = request.folder.resolve(SCRIPT)
-        val swap = listOf(script.toString(), request.pid.toString(), app.toString(), new.toString(), staging.toString())
-        return Prepared {
-            runner.detach(
-                listOf("/bin/sh") + swap,
-                request.folder.resolve(UPDATE_LOG).toFile(),
+        val swap =
+            listOf(
+                request.folder.resolve(SCRIPT).toString(),
+                request.pid.toString(),
+                app.toString(),
+                new.toString(),
+                staging.toString(),
             )
+        return Prepared {
+            runner.detach(listOf("/bin/sh") + swap, request.folder.resolve(UPDATE_LOG).toFile())
         }
     }
 
     private fun attach(image: Path, mount: Path) {
+        Files.createDirectories(mount)
         val command = listOf("hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen")
         val result = runner.run(command + listOf("-mountpoint", mount.toString(), image.toString()))
         if (result.exitCode != 0) throw InstallFailed("The disk image didn't open: ${result.output.trim()}")
@@ -53,6 +66,7 @@ class MacInstaller(private val runner: ProcessRunner, private val arch: String) 
 
     private fun detach(mount: Path) {
         runner.run(listOf("hdiutil", "detach", mount.toString()))
+        mount.toFile().delete()
     }
 
     private fun copyApp(source: Path, target: Path) {

@@ -43,12 +43,12 @@
     <string name="settings_updates_download">Stáhnout</string>
     <string name="settings_updates_failed">GitHub nelze kontaktovat. Zkuste to později.</string>
     <string name="settings_updates_note">Kontrola i aktualizace se ptají pouze GitHubu, a to jen po klepnutí. MediaSync neposílá nic jiného a nikdy nekontroluje sám.</string>
-    <string name="settings_updates_install_failed">Aktualizaci nebylo možné nainstalovat. Zkuste to znovu, nebo ji stáhněte jinak.</string>
+    <string name="settings_updates_install_failed">Aktualizaci nebylo možné nainstalovat. Zkuste to znovu, nebo ji stáhněte.</string>
     <string name="settings_updates_try_again">Zkusit znovu</string>
     <string name="settings_updates_open_settings">Otevřít nastavení</string>
     <string name="settings_updates_permission">Aby se aktualizace nainstalovala, povolte MediaSyncu instalaci aplikací v nastavení Androidu, pak klepněte na Aktualizovat.</string>
     <string name="settings_updates_installing_computer">Instalace… MediaSync se sám restartuje.</string>
-    <string name="settings_updates_installing">Instalace… MediaSync se zavře a nová verze ji nahradí.</string>
+    <string name="settings_updates_installing">Instalace… MediaSync se zavře a nová verze ho nahradí.</string>
     <string name="settings_updates_cancel">Zrušit</string>
     <string name="settings_updates_downloading_unknown">Stahování…</string>
     <string name="settings_updates_downloading">Stahování… %1$s</string>

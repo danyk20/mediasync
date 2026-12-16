@@ -5,6 +5,7 @@
 package io.github.danyk20.mediasync.desktop
 
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import java.io.File
 import java.nio.file.Files
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -84,6 +85,30 @@ class MacUpdateScriptTest {
 
         File(app, "version").readText() shouldBe "old"
         openLog.readText().trim() shouldBe app.absolutePath
+    }
+
+    @Test
+    fun aFailedRestoreKeepsThePreviousAppInStagingAndSaysWhere() {
+        val app = installed("old")
+        staging().mkdirs()
+        // A stand-in `mv` that refuses to move the previous app back, so the restore fails.
+        File(bin, "mv").apply {
+            writeText(
+                "#!/bin/sh\ncase \"\$1\" in *previous.app) echo refused >&2; exit 1;; esac\nexec /bin/mv \"\$@\"\n",
+            )
+            setExecutable(true)
+        }
+
+        run(
+            deadPid().toString(),
+            app.absolutePath,
+            File(staging(), "MediaSync.app").absolutePath,
+            staging().absolutePath,
+        )
+
+        File(staging(), "previous.app/version").readText() shouldBe "old"
+        File(folder, "script.log").readText() shouldContain "keep it"
+        File(folder, "script.log").readText() shouldContain staging().absolutePath
     }
 
     @Test

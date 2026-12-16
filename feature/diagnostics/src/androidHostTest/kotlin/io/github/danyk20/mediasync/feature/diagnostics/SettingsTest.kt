@@ -245,6 +245,30 @@ class SettingsTest {
     }
 
     @Test
+    fun progressThatArrivesWhileACheckRunsIsKept() {
+        val viewModel = viewModel()
+        releases.latest = Release("0.5.0", RELEASE_URL)
+        releases.whileAsking = { updater.progressFlow.value = UpdateProgress.Downloading(70) }
+
+        viewModel.checkForUpdates()
+
+        viewModel.uiState.value.updates?.progress shouldBe UpdateProgress.Downloading(70)
+        viewModel.uiState.value.updates?.check shouldBe UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
+    }
+
+    @Test
+    fun aRunningUpdateIsShownAgainWhenSettingsOpens() {
+        updater.installingFlow.value = Release("0.5.0", RELEASE_URL)
+        updater.progressFlow.value = UpdateProgress.Downloading(40)
+
+        val viewModel = viewModel()
+
+        viewModel.uiState.value.updates?.check shouldBe UpdateCheck.Newer(Release("0.5.0", RELEASE_URL))
+        viewModel.uiState.value.updates?.canInstall shouldBe true
+        viewModel.uiState.value.updates?.progress shouldBe UpdateProgress.Downloading(40)
+    }
+
+    @Test
     fun theUpdaterDecidesWhetherANewerReleaseCanBeInstalled() {
         val viewModel = viewModel()
         releases.latest = Release("0.5.0", RELEASE_URL)
@@ -467,12 +491,16 @@ class SettingsTest {
         var asked = 0
             private set
 
+        /** Runs while the request is pending, as a download's progress can arrive then. */
+        var whileAsking: () -> Unit = {}
+
         override fun fromPlay() = fromPlay
 
         override fun installed() = "0.4.0"
 
         override suspend fun latest(): Release? {
             asked++
+            whileAsking()
             return latest
         }
     }
@@ -482,6 +510,8 @@ class SettingsTest {
         var installable = true
         val progressFlow = MutableStateFlow<UpdateProgress>(UpdateProgress.Idle)
         override val progress: StateFlow<UpdateProgress> = progressFlow
+        val installingFlow = MutableStateFlow<Release?>(null)
+        override val installing: StateFlow<Release?> = installingFlow
         val installed = mutableListOf<String>()
         var cancelled = 0
 

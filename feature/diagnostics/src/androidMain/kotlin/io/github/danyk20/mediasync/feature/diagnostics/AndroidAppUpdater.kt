@@ -24,15 +24,8 @@ import io.github.danyk20.mediasync.core.model.Release
 import io.github.danyk20.mediasync.core.model.ReleaseAsset
 import io.github.danyk20.mediasync.sync.android.ApplicationScope
 import java.io.File
-import java.io.IOException
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
 /**
  * Updates the Android app from its GitHub APK (docs/adr/0011-in-app-updates.md). Google Play copies are never offered
@@ -46,37 +39,27 @@ import kotlinx.coroutines.launch
 class AndroidAppUpdater(
     private val context: Context,
     private val releases: Releases,
-    @ApplicationScope private val scope: CoroutineScope,
+    @ApplicationScope scope: CoroutineScope,
 ) : AppUpdater {
-    private val state = MutableStateFlow<UpdateProgress>(UpdateProgress.Idle)
-    override val progress: StateFlow<UpdateProgress> = state.asStateFlow()
-
-    /** The running download or install, so [cancel] can stop it. */
-    private var running: Job? = null
+    private val runner = UpdateRunner(scope)
+    override val progress: StateFlow<UpdateProgress> = runner.progress
+    override val installing: StateFlow<Release?> = runner.installing
 
     override fun canInstall(release: Release): Boolean =
         !releases.fromPlay() && pickApk(release, abis())?.isTrusted == true && requestsInstallPermission()
 
     override fun install(release: Release) {
-        val busy = state.value is UpdateProgress.Downloading || state.value == UpdateProgress.Installing
+        val busy = progress.value is UpdateProgress.Downloading || progress.value == UpdateProgress.Installing
         if (busy || !canInstall(release)) return
         if (!context.packageManager.canRequestPackageInstalls()) {
-            state.value = UpdateProgress.NeedsPermission
+            runner.resolve(UpdateProgress.NeedsPermission)
             return
         }
         val asset = pickApk(release, abis()) ?: return
-        Diagnostics.log(Area.APP, "Update to ${release.version} started: ${asset.name}")
-        state.value = UpdateProgress.Downloading(null)
-        running = scope.launch(Dispatchers.IO) { downloadAndInstall(release, asset) }
+        runner.start(release) { downloadAndInstall(release, asset) }
     }
 
-    override fun cancel() {
-        if (state.value !is UpdateProgress.Downloading) return
-        running?.cancel()
-        running = null
-        Diagnostics.log(Area.APP, "Update download cancelled")
-        state.value = UpdateProgress.Idle
-    }
+    override fun cancel() = runner.cancel()
 
     override fun openPermissionSettings() {
         val uri = Uri.fromParts("package", context.packageName, null)
@@ -96,41 +79,29 @@ class AndroidAppUpdater(
             PackageInstaller.STATUS_SUCCESS -> Diagnostics.log(Area.APP, "Update installed")
 
             // The user said no on the system's screen: nothing failed.
-            PackageInstaller.STATUS_FAILURE_ABORTED -> state.value = UpdateProgress.Idle
+            PackageInstaller.STATUS_FAILURE_ABORTED -> runner.resolve(UpdateProgress.Idle)
 
             else -> {
                 Diagnostics.log(Area.APP, "Update not installed: status $status, $message")
-                state.value = UpdateProgress.Failed
+                runner.resolve(UpdateProgress.Failed)
             }
         }
     }
 
-    private suspend fun downloadAndInstall(release: Release, asset: ReleaseAsset) {
-        try {
-            val folder = File(context.cacheDir, UPDATES_FOLDER).apply {
-                deleteRecursively()
-                mkdirs()
-            }
-            val apk = downloadVerified(asset, File(folder, asset.name)) { percent ->
-                state.value = UpdateProgress.Downloading(percent)
-            }
-            Diagnostics.log(Area.APP, "Update to ${release.version} verified, installing")
-            state.value = UpdateProgress.Installing
-            installWith(apk)
-        } catch (stopped: CancellationException) {
-            throw stopped
-        } catch (failure: IOException) {
-            Diagnostics.log(Area.APP, "Update to ${release.version} failed", failure)
-            state.value = UpdateProgress.Failed
-        } catch (failure: SecurityException) {
-            Diagnostics.log(Area.APP, "Update to ${release.version} refused by the system", failure)
-            state.value = UpdateProgress.Failed
+    private suspend fun UpdateSteps.downloadAndInstall(release: Release, asset: ReleaseAsset) {
+        val folder = File(context.cacheDir, UPDATES_FOLDER).apply {
+            deleteRecursively()
+            mkdirs()
         }
+        val apk = downloadVerified(asset, File(folder, asset.name)) { percent -> downloading(percent) }
+        Diagnostics.log(Area.APP, "Update to ${release.version} verified, installing")
+        installing()
+        installWith(apk)
     }
 
     /**
-     * Writes [apk] into a PackageInstaller session for this app and commits it. The session is abandoned when that
-     * fails, so nothing half-written stays with the system.
+     * Writes [apk] into a PackageInstaller session for this app and commits it. The session is abandoned whenever the
+     * commit doesn't happen, so nothing half-written stays with the system.
      */
     private fun installWith(apk: File) {
         val installer = context.packageManager.packageInstaller
@@ -142,14 +113,15 @@ class AndroidAppUpdater(
             }
         }
         val sessionId = installer.createSession(params)
+        var committed = false
         try {
             installer.openSession(sessionId).use { session ->
                 writeApk(session, apk)
                 session.commit(resultIntent(sessionId).intentSender)
             }
-        } catch (failure: IOException) {
-            installer.abandonSession(sessionId)
-            throw failure
+            committed = true
+        } finally {
+            if (!committed) installer.abandonSession(sessionId)
         }
     }
 

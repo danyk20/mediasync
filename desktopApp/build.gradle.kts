@@ -12,6 +12,14 @@ val appVersion: String = rootProject.file("version.txt").readText().trim().subst
 
 // The version the app shows (Settings, Diagnostics, the update check) is its jar's Implementation-Version: the full
 // version.txt, so 0.10.2 stays 0.10.2 even where the installer's own number differs (macOS).
+// The real update (RealUpdateTest) runs only with -Pmediasync.realUpdate.launcher=<an installed MediaSync launcher>.
+tasks.withType<Test>().configureEach {
+    systemProperty(
+        "mediasync.realUpdate.launcher",
+        providers.gradleProperty("mediasync.realUpdate.launcher").getOrElse(""),
+    )
+}
+
 tasks.withType<Jar>().configureEach {
     manifest { attributes("Implementation-Version" to rootProject.file("version.txt").readText().trim()) }
 }

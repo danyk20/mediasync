@@ -209,10 +209,18 @@ class SettingsViewModel(
     private val startup: LoginStartup,
     private val notificationsSetting: NotificationsSetting,
 ) : ViewModel() {
-    private val state = MutableStateFlow(
-        SettingsUiState(updates = UpdatesUi(releases.installed()).takeUnless { releases.fromPlay() }),
-    )
+    private val state = MutableStateFlow(SettingsUiState(updates = initialUpdates()))
     val uiState: StateFlow<SettingsUiState> = state.asStateFlow()
+
+    /**
+     * This copy's update state when Settings opens. An update still downloading or installing (or failed) comes back as
+     * the newer release it installs, so the screen shows its buttons again instead of only *Check for updates*.
+     */
+    private fun initialUpdates(): UpdatesUi? {
+        if (releases.fromPlay()) return null
+        val running = updater.installing.value ?: return UpdatesUi(releases.installed())
+        return UpdatesUi(releases.installed(), UpdateCheck.Newer(running), canInstall = true)
+    }
 
     /** The user changed the size without saving it: a newly stored size doesn't replace what they typed. */
     private var editing = false
@@ -303,16 +311,18 @@ class SettingsViewModel(
     /** Asks GitHub for the latest release, only when the user taps *Check for updates*. */
     fun checkForUpdates() {
         val updates = state.value.updates?.takeIf { it.check != UpdateCheck.Checking } ?: return
-        state.update { it.copy(updates = updates.copy(check = UpdateCheck.Checking)) }
+        val installed = updates.installed
+        state.update { it.copy(updates = it.updates?.copy(check = UpdateCheck.Checking)) }
         viewModelScope.launch {
             val latest = releases.latest()
             val check = when {
                 latest == null -> UpdateCheck.Failed
-                isNewer(latest.version, updates.installed) -> UpdateCheck.Newer(latest)
+                isNewer(latest.version, installed) -> UpdateCheck.Newer(latest)
                 else -> UpdateCheck.Latest
             }
             val canInstall = (check as? UpdateCheck.Newer)?.let { updater.canInstall(it.release) } ?: false
-            state.update { it.copy(updates = updates.copy(check = check, canInstall = canInstall)) }
+            // Only this result changes: progress that arrived while the request ran is kept.
+            state.update { it.copy(updates = it.updates?.copy(check = check, canInstall = canInstall)) }
         }
     }
 

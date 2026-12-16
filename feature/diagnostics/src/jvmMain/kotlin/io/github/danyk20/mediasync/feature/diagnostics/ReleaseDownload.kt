@@ -100,6 +100,8 @@ private suspend fun copyHashed(asset: ReleaseAsset, body: InputStream, part: Fil
         while (true) {
             currentCoroutineContext().ensureActive()
             val count = body.read(buffer)
+            // A cancelled download may have been blocked in that read: stop before writing what came after it.
+            currentCoroutineContext().ensureActive()
             if (count < 0) break
             received += count
             if (expected != null && received > expected) {

@@ -19,8 +19,11 @@ interface ProcessRunner {
     /** Runs [command] to its end. */
     fun run(command: List<String>): Outcome
 
-    /** Starts [command] and returns at once: it keeps running after MediaSync quits. Its output goes to [log]. */
-    fun detach(command: List<String>, log: File)
+    /**
+     * Starts [command] and returns at once: it keeps running after MediaSync quits. Its output goes to [log].
+     * [extraEnvironment] is added to its environment (the update test puts a stand-in `open` first on its PATH).
+     */
+    fun detach(command: List<String>, log: File, extraEnvironment: Map<String, String> = emptyMap())
 }
 
 /** The system's own process runner. The app's environment marker of the jpackage launcher is left out of helpers. */
@@ -32,9 +35,12 @@ object SystemProcessRunner : ProcessRunner {
         return Outcome(process.waitFor(), output)
     }
 
-    override fun detach(command: List<String>, log: File) {
+    override fun detach(command: List<String>, log: File, extraEnvironment: Map<String, String>) {
         ProcessBuilder(command).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log))
-            .apply { environment().remove(LAUNCHER_MARKER) }
+            .apply {
+                environment().remove(LAUNCHER_MARKER)
+                environment().putAll(extraEnvironment)
+            }
             .start()
     }
 
@@ -59,9 +65,6 @@ fun interface Prepared {
     /** Starts the helper detached. Call it right before MediaSync quits. */
     fun launch()
 }
-
-/** The user dismissed the password prompt (or isn't allowed to install): nothing changed, nothing failed. */
-class InstallDismissed : IOException("The install was dismissed")
 
 /** The update couldn't be prepared; [message] goes to the diagnostic log. */
 class InstallFailed(message: String) : IOException(message)

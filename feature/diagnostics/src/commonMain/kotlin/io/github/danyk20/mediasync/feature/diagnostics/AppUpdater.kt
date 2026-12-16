@@ -35,6 +35,9 @@ interface AppUpdater {
     /** Where the current update stands; [UpdateProgress.Idle] when none is running. */
     val progress: StateFlow<UpdateProgress>
 
+    /** The release being downloaded, installed or waiting after a failure; `null` when Idle. Screens return to it. */
+    val installing: StateFlow<Release?>
+
     /** Whether [release] can be installed here: the copy is not from Google Play and the release has a trusted file. */
     fun canInstall(release: Release): Boolean
 

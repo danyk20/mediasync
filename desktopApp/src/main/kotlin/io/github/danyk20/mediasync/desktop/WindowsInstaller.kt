@@ -27,7 +27,6 @@ class WindowsInstaller(private val runner: ProcessRunner) : DesktopInstaller {
                     request.download.toString(),
                     installDir.toString(),
                     request.launcher.toString(),
-                    request.folder.resolve(UPDATE_LOG).toString(),
                 ),
                 request.folder.resolve(UPDATE_LOG).toFile(),
             )

@@ -4,6 +4,7 @@
  */
 package io.github.danyk20.mediasync.desktop
 
+import io.github.danyk20.mediasync.feature.diagnostics.InstallDismissed
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import java.io.File
@@ -21,8 +22,12 @@ private class FakeRunner(private val outcomes: MutableList<Outcome> = mutableLis
     val runs = mutableListOf<List<String>>()
     val detached = mutableListOf<List<String>>()
 
+    /** Sees each run before it is answered, with the folders as they are at that moment. */
+    var onRun: (List<String>) -> Unit = {}
+
     override fun run(command: List<String>): Outcome {
         runs += command
+        onRun(command)
         return when {
             outcomes.isNotEmpty() -> outcomes.removeAt(0)
             "plutil" in command -> Outcome(0, MacInstaller.BUNDLE_ID)
@@ -30,7 +35,7 @@ private class FakeRunner(private val outcomes: MutableList<Outcome> = mutableLis
         }
     }
 
-    override fun detach(command: List<String>, log: File) {
+    override fun detach(command: List<String>, log: File, extraEnvironment: Map<String, String>) {
         detached += command
     }
 }
@@ -107,6 +112,38 @@ class DesktopInstallersTest {
     }
 
     @Test
+    fun aFolderLeftByAnEarlierUpdateIsRemovedBeforeTheCopy() {
+        val staging = folder.resolve("Apps/.MediaSync-update")
+        Files.createDirectories(staging)
+        Files.createFile(staging.resolve("previous.app-leftover"))
+        val runner = FakeRunner()
+        var leftoverGoneAtCopy = false
+        runner.onRun = { command ->
+            if (command.first() == "ditto") leftoverGoneAtCopy = !Files.exists(staging.resolve("previous.app-leftover"))
+        }
+
+        MacInstaller(runner, arch = "aarch64").prepare(request(installedApp()))
+
+        leftoverGoneAtCopy shouldBe true
+    }
+
+    @Test
+    fun aFailedPrepareRemovesTheStagingFolder() {
+        val staging = folder.resolve("Apps/.MediaSync-update")
+        val runner = FakeRunner(mutableListOf(Outcome(1, "image is damaged")))
+        shouldThrow<InstallFailed> { MacInstaller(runner, arch = "aarch64").prepare(request(installedApp())) }
+        staging.toFile().exists() shouldBe false
+    }
+
+    @Test
+    fun aRejectedAppRemovesTheStagingFolderToo() {
+        val staging = folder.resolve("Apps/.MediaSync-update")
+        val runner = FakeRunner(mutableListOf(Outcome(0, ""), Outcome(0, ""), Outcome(0, "com.example.other")))
+        shouldThrow<InstallFailed> { MacInstaller(runner, arch = "x86_64").prepare(request(installedApp())) }
+        staging.toFile().exists() shouldBe false
+    }
+
+    @Test
     fun anIntelMacDoesNotCheckTheSignatureItDoesNotHave() {
         val runner = FakeRunner()
         MacInstaller(runner, arch = "x86_64").prepare(request(installedApp()))
@@ -147,7 +184,6 @@ class DesktopInstallersTest {
                 folder.resolve("MediaSync-0.5.0-windows-x64.msi").toString(),
                 launcher.parent.toString(),
                 launcher.toString(),
-                folder.resolve("update.log").toString(),
             ),
         )
     }
@@ -185,14 +221,25 @@ class DesktopInstallersTest {
 
     @Test
     fun aDismissedPasswordPromptChangesNothing() {
-        for (code in listOf(126, 127)) {
-            val runner = FakeRunner(mutableListOf(Outcome(code, "")))
-            val installer = LinuxInstaller(runner, hasDnf = false, pkexec = "/bin/sh")
-            shouldThrow<InstallDismissed> {
-                installer.prepare(request(Paths.get("/opt/mediasync/bin/MediaSync"), "MediaSync-0.5.0-linux.rpm"))
-            }
-            runner.detached shouldBe emptyList()
+        val runner = FakeRunner(mutableListOf(Outcome(126, "")))
+        val installer = LinuxInstaller(runner, hasDnf = false, pkexec = "/bin/sh")
+        shouldThrow<InstallDismissed> {
+            installer.prepare(request(Paths.get("/opt/mediasync/bin/MediaSync"), "MediaSync-0.5.0-linux-x86_64.rpm"))
         }
+        runner.detached shouldBe emptyList()
+    }
+
+    @Test
+    fun pkexecExit127IsAFailureNotADismissal() {
+        // 127: no authentication agent, or pkexec's own error. Nothing was refused by the user: the download page is
+        // offered instead of quietly going back to Idle.
+        val runner = FakeRunner(mutableListOf(Outcome(127, "No authentication agent found.")))
+        val installer = LinuxInstaller(runner, hasDnf = false, pkexec = "/bin/sh")
+        val failure = shouldThrow<InstallFailed> {
+            installer.prepare(request(Paths.get("/opt/mediasync/bin/MediaSync"), "MediaSync-0.5.0-linux-x86_64.rpm"))
+        }
+        failure.message!!.contains("No authentication agent") shouldBe true
+        runner.detached shouldBe emptyList()
     }
 
     @Test

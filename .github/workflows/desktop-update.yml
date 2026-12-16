@@ -1,0 +1,124 @@
+name: Desktop update
+
+# The real in-app update of the desktop app (docs/adr/0011-in-app-updates.md): the PREVIOUS release is installed the way
+# a user installs it, then RealUpdateTest updates it to this build's latest GitHub release through the app's own
+# downloader, installer and helper. Runs on the pull requests that touch the updater, and by hand.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'desktopApp/src/main/resources/update/**'
+      - 'desktopApp/src/main/kotlin/io/github/danyk20/mediasync/desktop/*Installer.kt'
+      - 'desktopApp/src/main/kotlin/io/github/danyk20/mediasync/desktop/DesktopAppUpdater.kt'
+      - 'desktopApp/src/main/kotlin/io/github/danyk20/mediasync/desktop/DesktopInstallers.kt'
+      - 'feature/diagnostics/src/jvmMain/**'
+      - 'core/model/src/commonMain/kotlin/io/github/danyk20/mediasync/core/model/Release.kt'
+      - 'desktopApp/src/test/kotlin/io/github/danyk20/mediasync/desktop/RealUpdateTest.kt'
+      - '.github/workflows/desktop-update.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  real-update:
+    name: Real update (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            name: macos-arm64
+          - os: windows-latest
+            name: windows-x64
+          - os: ubuntu-latest
+            name: linux-amd64
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+
+      # The second newest release: the one before this build's release (the newest may be a release in progress).
+      - name: Find the previous release
+        shell: bash
+        run: |
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 2 --json tagName --jq '.[1].tagName')
+          test -n "$tag"
+          echo "previous release: $tag"
+          echo "PREVIOUS_TAG=$tag" >> "$GITHUB_ENV"
+          echo "PREVIOUS_DIR=$RUNNER_TEMP/previous" >> "$GITHUB_ENV"
+
+      - name: Download the previous installer
+        shell: bash
+        run: |
+          case "${{ matrix.name }}" in
+            macos-arm64) pattern='*-macos-arm64.dmg' ;;
+            windows-x64) pattern='*-windows-x64.msi' ;;
+            linux-amd64) pattern='*-linux-amd64.deb' ;;
+          esac
+          gh release download "$PREVIOUS_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$pattern" --dir "$PREVIOUS_DIR"
+          ls -l "$PREVIOUS_DIR"
+
+      # Installed the way a user installs it, into a folder of this job (macOS: not /Applications).
+      - name: Install the previous version (macOS)
+        if: runner.os == 'macOS'
+        id: install-mac
+        shell: bash
+        run: |
+          dmg=$(ls "$PREVIOUS_DIR"/*.dmg)
+          mount="$RUNNER_TEMP/previous-mount"
+          mkdir -p "$mount" "$RUNNER_TEMP/Applications"
+          hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$mount" "$dmg" < /dev/null
+          cp -R "$mount/MediaSync.app" "$RUNNER_TEMP/Applications/"
+          hdiutil detach "$mount"
+          echo "launcher=$RUNNER_TEMP/Applications/MediaSync.app/Contents/MacOS/MediaSync" >> "$GITHUB_OUTPUT"
+
+      - name: Install the previous version (Windows)
+        if: runner.os == 'Windows'
+        id: install-windows
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem "$env:PREVIOUS_DIR" -Filter *.msi)[0].FullName
+          $log = Join-Path $env:RUNNER_TEMP 'msiexec.log'
+          $install = Start-Process -FilePath msiexec.exe -ArgumentList @('/i', "`"$msi`"", '/qn', '/l*v', "`"$log`"") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "msiexec exited with $($install.ExitCode)" }
+          $launcher = Get-ChildItem $env:LOCALAPPDATA -Recurse -Filter MediaSync.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $launcher) { throw 'MediaSync.exe is not under LOCALAPPDATA after the install' }
+          "launcher=$($launcher.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Install the previous version (Linux)
+        if: runner.os == 'Linux'
+        id: install-linux
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y "$(ls "$PREVIOUS_DIR"/*.deb)"
+          test -x /opt/mediasync/bin/MediaSync
+          echo "launcher=/opt/mediasync/bin/MediaSync" >> "$GITHUB_OUTPUT"
+
+      - name: Update it to this build's release
+        shell: bash
+        env:
+          LAUNCHER: ${{ steps.install-mac.outputs.launcher || steps.install-windows.outputs.launcher || steps.install-linux.outputs.launcher }}
+        run: ./gradlew :desktopApp:test --tests "*RealUpdateTest*" -Pmediasync.realUpdate.launcher="$LAUNCHER"
+
+      - name: Show the update log
+        if: always()
+        shell: bash
+        run: |
+          echo "--- desktopApp/build/real-update/update.log"
+          cat desktopApp/build/real-update/update.log || echo "(no update.log)"
+
+      - name: Show the msiexec log after a failure
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: Get-Content (Join-Path $env:RUNNER_TEMP 'msiexec.log') -ErrorAction SilentlyContinue

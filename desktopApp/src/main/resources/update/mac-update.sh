@@ -21,16 +21,23 @@ while kill -0 "$pid" 2>/dev/null; do
   waited=$((waited + 1))
 done
 
+keep_staging=
 if mv "$app" "$previous"; then
   if mv "$new" "$app"; then
     echo "updated $app"
   else
     echo "the new app could not be put in place: the previous one comes back"
-    mv "$previous" "$app"
+    if ! mv "$previous" "$app"; then
+      # The previous app exists only in the staging folder now: it must stay there.
+      echo "the previous app could not be restored: it is still in $staging, keep it"
+      keep_staging=1
+    fi
   fi
 else
   echo "the installed app could not be moved aside: nothing changed"
 fi
 
-open "$app"
-rm -rf "$staging"
+if [ -z "$keep_staging" ]; then
+  open "$app"
+  rm -rf "$staging"
+fi
