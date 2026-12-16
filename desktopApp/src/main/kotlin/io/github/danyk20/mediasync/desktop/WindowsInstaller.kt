@@ -21,8 +21,8 @@ class WindowsInstaller(private val runner: ProcessRunner) : DesktopInstaller {
         return Prepared {
             runner.detach(
                 listOf(
-                    "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
-                    "-File", script.toString(),
+                    "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                    "-WindowStyle", "Hidden", "-File", script.toString(),
                     request.pid.toString(),
                     request.download.toString(),
                     installDir.toString(),

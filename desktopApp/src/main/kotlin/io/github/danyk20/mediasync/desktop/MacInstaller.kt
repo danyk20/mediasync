@@ -8,8 +8,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * Installs the macOS disk image (docs/adr/0011-in-app-updates.md): the new `MediaSync.app` is copied beside the installed
- * one, on the same volume, so the swap is a rename. The helper `mac-update.sh` swaps them once MediaSync has quit.
+ * Installs the macOS disk image (docs/adr/0011-in-app-updates.md): the new `MediaSync.app` is copied beside the
+ * installed one, on the same volume, so the swap is a rename. The helper `mac-update.sh` swaps them once MediaSync has
+ * quit.
  * Our own download has no quarantine flag, so Gatekeeper doesn't ask.
  */
 class MacInstaller(private val runner: ProcessRunner, private val arch: String) : DesktopInstaller {
@@ -35,16 +36,18 @@ class MacInstaller(private val runner: ProcessRunner, private val arch: String) 
             detach(mount)
         }
         val script = request.folder.resolve(SCRIPT)
+        val swap = listOf(script.toString(), request.pid.toString(), app.toString(), new.toString(), staging.toString())
         return Prepared {
             runner.detach(
-                listOf("/bin/sh", script.toString(), request.pid.toString(), app.toString(), new.toString(), staging.toString()),
+                listOf("/bin/sh") + swap,
                 request.folder.resolve(UPDATE_LOG).toFile(),
             )
         }
     }
 
     private fun attach(image: Path, mount: Path) {
-        val result = runner.run(listOf("hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mount.toString(), image.toString()))
+        val command = listOf("hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen")
+        val result = runner.run(command + listOf("-mountpoint", mount.toString(), image.toString()))
         if (result.exitCode != 0) throw InstallFailed("The disk image didn't open: ${result.output.trim()}")
     }
 
@@ -58,8 +61,8 @@ class MacInstaller(private val runner: ProcessRunner, private val arch: String) 
     }
 
     /**
-     * The new app must be properly signed where this Mac is Apple silicon (the Intel build isn't signed, docs/desktop.md),
-     * and it must be MediaSync's own bundle, so an update can't swap in another app.
+     * The new app must be properly signed where this Mac is Apple silicon (the Intel build isn't signed,
+     * docs/desktop.md), and it must be MediaSync's own bundle, so an update can't swap in another app.
      */
     private fun verify(app: Path) {
         if (arch.lowercase() in ARM_ARCHITECTURES) {
@@ -67,7 +70,7 @@ class MacInstaller(private val runner: ProcessRunner, private val arch: String) 
             if (signed.exitCode != 0) throw InstallFailed("The new app's signature doesn't check out")
         }
         val plist = app.resolve("Contents/Info.plist")
-        val identifier = runner.run(listOf("plutil", "-extract", "CFBundleIdentifier", "raw", "-o", "-", plist.toString()))
+        val identifier = runner.run(listOf("plutil", "-extract", "CFBundleIdentifier", "raw", "-o", "-", "$plist"))
         if (identifier.exitCode != 0 || identifier.output.trim() != BUNDLE_ID) {
             throw InstallFailed("The new app isn't MediaSync: ${identifier.output.trim()}")
         }

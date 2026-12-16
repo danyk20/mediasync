@@ -8,9 +8,10 @@ import java.io.File
 import java.nio.file.Path
 
 /**
- * Installs the Debian or Fedora package with the system's package manager, through pkexec (docs/adr/0011). The password
- * prompt comes first, while MediaSync still runs: cancelling it loses nothing. Then `linux-update.sh` waits for MediaSync
- * to quit and starts the installed version. Only a copy under /opt/mediasync (the packages' folder) can be updated.
+ * Installs the Debian or Fedora package with the system's package manager, through pkexec (docs/adr/0011). The
+ * password prompt comes first, while MediaSync still runs: cancelling it loses nothing. Then `linux-update.sh` waits
+ * for MediaSync to quit and starts the installed version. Only a copy under /opt/mediasync (the packages' folder) can
+ * be updated.
  */
 class LinuxInstaller(
     private val runner: ProcessRunner,
@@ -30,8 +31,10 @@ class LinuxInstaller(
         val result = runner.run(command)
         when (result.exitCode) {
             0 -> Unit
+
             // pkexec's own codes: 126 when the prompt was dismissed, 127 when the user isn't allowed to install.
             PKEXEC_DISMISSED, PKEXEC_NOT_AUTHORIZED -> throw InstallDismissed()
+
             else -> throw InstallFailed("The package didn't install (exit ${result.exitCode}): ${result.output.trim()}")
         }
         val script = request.folder.resolve(SCRIPT)

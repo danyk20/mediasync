@@ -79,7 +79,8 @@ class AndroidAppUpdater(
     }
 
     override fun openPermissionSettings() {
-        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", context.packageName, null))
+        val uri = Uri.fromParts("package", context.packageName, null)
+        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, uri)
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
@@ -143,15 +144,19 @@ class AndroidAppUpdater(
         val sessionId = installer.createSession(params)
         try {
             installer.openSession(sessionId).use { session ->
-                session.openWrite(apk.name, 0, apk.length()).use { out ->
-                    apk.inputStream().use { it.copyTo(out) }
-                    session.fsync(out)
-                }
+                writeApk(session, apk)
                 session.commit(resultIntent(sessionId).intentSender)
             }
         } catch (failure: IOException) {
             installer.abandonSession(sessionId)
             throw failure
+        }
+    }
+
+    private fun writeApk(session: PackageInstaller.Session, apk: File) {
+        session.openWrite(apk.name, 0, apk.length()).use { out ->
+            apk.inputStream().use { it.copyTo(out) }
+            session.fsync(out)
         }
     }
 
@@ -188,10 +193,9 @@ class UpdateResultReceiver(private val updater: AndroidAppUpdater) : BroadcastRe
     }
 
     @Suppress("DEPRECATION")
-    private fun confirmation(intent: Intent): Intent? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-        } else {
-            intent.getParcelableExtra(Intent.EXTRA_INTENT)
-        }
+    private fun confirmation(intent: Intent): Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+    } else {
+        intent.getParcelableExtra(Intent.EXTRA_INTENT)
+    }
 }

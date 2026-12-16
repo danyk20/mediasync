@@ -71,6 +71,8 @@ import io.github.danyk20.mediasync.core.diagnostics.Area
 import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.core.model.LogSize
+import io.github.danyk20.mediasync.core.model.Release
+import io.github.danyk20.mediasync.core.model.isNewer
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.Res
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_animation_intro
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_animation_switch
@@ -128,8 +130,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.danyk20.mediasync.core.model.Release
-import io.github.danyk20.mediasync.core.model.isNewer
 
 data class SettingsUiState(
     /** The diagnostic log's size as the user types it, in MB. */
@@ -179,7 +179,12 @@ data class UpdateActions(
     val cancel: () -> Unit,
     val openPermissionSettings: () -> Unit,
     val openRelease: (String) -> Unit,
-)
+) {
+    companion object {
+        /** Does nothing: the preview and screens without updates. */
+        val None = UpdateActions({}, {}, {}, {}, {})
+    }
+}
 
 sealed interface UpdateCheck {
     data object Idle : UpdateCheck
@@ -196,6 +201,7 @@ sealed interface UpdateCheck {
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 @Inject
+@Suppress("TooManyFunctions") // One function for each setting, and one for each update action.
 class SettingsViewModel(
     private val settings: SettingsRepository,
     private val releases: Releases,
@@ -213,7 +219,9 @@ class SettingsViewModel(
 
     init {
         viewModelScope.launch {
-            updater.progress.collect { progress -> state.update { it.copy(updates = it.updates?.copy(progress = progress)) } }
+            updater.progress.collect { progress ->
+                state.update { it.copy(updates = it.updates?.copy(progress = progress)) }
+            }
         }
         viewModelScope.launch {
             settings.diagnosticsLogBytes.collect { bytes ->
@@ -336,11 +344,13 @@ fun SettingsRoute(onDone: () -> Unit, modifier: Modifier = Modifier, viewModel: 
         onQuietAlertDays = viewModel::onQuietAlertDaysChange,
         onStartAtLogin = viewModel::onStartAtLoginChange,
         onNotifications = viewModel::onNotificationsChange,
-        onCheckUpdates = viewModel::checkForUpdates,
-        onInstallUpdate = viewModel::installUpdate,
-        onCancelUpdate = viewModel::cancelUpdate,
-        onOpenPermissionSettings = viewModel::openPermissionSettings,
-        onOpenRelease = { links.openUri(it) },
+        updateActions = UpdateActions(
+            check = viewModel::checkForUpdates,
+            install = viewModel::installUpdate,
+            cancel = viewModel::cancelUpdate,
+            openPermissionSettings = viewModel::openPermissionSettings,
+            openRelease = { links.openUri(it) },
+        ),
         onReset = reset,
         onDone = onDone,
         modifier = modifier,
@@ -360,11 +370,7 @@ fun SettingsScreen(
     onReset: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    onCheckUpdates: () -> Unit = {},
-    onInstallUpdate: () -> Unit = {},
-    onCancelUpdate: () -> Unit = {},
-    onOpenPermissionSettings: () -> Unit = {},
-    onOpenRelease: (String) -> Unit = {},
+    updateActions: UpdateActions = UpdateActions.None,
     onSendAnimation: (Boolean) -> Unit = {},
     onManualSyncOnly: (Boolean) -> Unit = {},
     onQuietAlert: (Boolean) -> Unit = {},
@@ -419,14 +425,7 @@ fun SettingsScreen(
             }
             state.updates?.let {
                 HorizontalDivider()
-                val actions = UpdateActions(
-                    check = onCheckUpdates,
-                    install = onInstallUpdate,
-                    cancel = onCancelUpdate,
-                    openPermissionSettings = onOpenPermissionSettings,
-                    openRelease = onOpenRelease,
-                )
-                UpdatesSection(it, actions)
+                UpdatesSection(it, updateActions)
             }
             HorizontalDivider()
             ResetSection(onReset)
@@ -649,7 +648,11 @@ private fun NewerRelease(release: Release, updates: UpdatesUi, actions: UpdateAc
 
         UpdateProgress.Installing -> Text(
             stringResource(
-                if (LocalIsComputer.current) Res.string.settings_updates_installing_computer else Res.string.settings_updates_installing,
+                if (LocalIsComputer.current) {
+                    Res.string.settings_updates_installing_computer
+                } else {
+                    Res.string.settings_updates_installing
+                },
             ),
         )
 

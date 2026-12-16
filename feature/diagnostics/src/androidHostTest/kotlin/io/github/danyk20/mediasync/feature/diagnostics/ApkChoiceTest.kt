@@ -33,8 +33,8 @@ class ApkChoiceTest {
     @Test
     fun aPhoneWithNoSplitGetsTheUniversalApk() {
         pickApk(release, listOf("riscv64"))?.name shouldBe "mediasync-v0.5.0.apk"
-        pickApk(release.copy(assets = release.assets.filterNot { it.name.endsWith("arm64-v8a.apk") }), listOf("arm64-v8a"))
-            ?.name shouldBe "mediasync-v0.5.0.apk"
+        val withoutSplit = release.copy(assets = release.assets.filterNot { it.name.endsWith("arm64-v8a.apk") })
+        pickApk(withoutSplit, listOf("arm64-v8a"))?.name shouldBe "mediasync-v0.5.0.apk"
     }
 
     @Test

@@ -113,14 +113,16 @@ jobs:
         run: |
           aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
           for apk in dist/mediasync-"$TAG"*.apk; do
-            if "$aapt2" dump permissions "$apk" | grep -q 'android.permission.REQUEST_INSTALL_PACKAGES'; then
+            permissions=$("$aapt2" dump permissions "$apk")
+            if grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' <<< "$permissions"; then
               echo "$apk requests REQUEST_INSTALL_PACKAGES"
             else
               echo "::error::$apk doesn't request REQUEST_INSTALL_PACKAGES, so the app can't update itself"
               exit 1
             fi
           done
-          if unzip -p app/build/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml | grep -aq 'REQUEST_INSTALL_PACKAGES'; then
+          manifest=$(unzip -p app/build/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml)
+          if grep -aq 'REQUEST_INSTALL_PACKAGES' <<< "$manifest"; then
             echo "::error::The App Bundle requests REQUEST_INSTALL_PACKAGES, which Google Play doesn't allow"
             exit 1
           fi

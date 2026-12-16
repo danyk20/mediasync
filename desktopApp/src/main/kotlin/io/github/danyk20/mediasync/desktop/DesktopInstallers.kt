@@ -44,12 +44,12 @@ object SystemProcessRunner : ProcessRunner {
 
 /** Installs a downloaded release on one kind of computer (docs/adr/0011-in-app-updates.md). */
 interface DesktopInstaller {
-    /** Whether this installer can update the app at [launcher] (`null` for a Gradle run, which has nothing installed). */
+    /** Whether this installer can update the app at [launcher] (`null` in a Gradle run: nothing is installed). */
     fun supports(launcher: Path?): Boolean
 
     /**
-     * Checks the download and gets the update ready. Nothing is replaced yet: [Prepared.launch] starts the helper, which
-     * waits for MediaSync to quit. Throws [IOException] when it can't.
+     * Checks the download and gets the update ready. Nothing is replaced yet: [Prepared.launch] starts the helper,
+     * which waits for MediaSync to quit. Throws [IOException] when it can't.
      */
     fun prepare(request: InstallRequest): Prepared
 }

@@ -10,7 +10,8 @@ import kotlin.test.Test
 
 class ReleaseTest {
     private val page = "https://github.com/danyk20/mediasync/releases/tag/v0.5.0"
-    private val download = "https://github.com/danyk20/mediasync/releases/download/v0.5.0/MediaSync-0.5.0-ios-unsigned.ipa"
+    private val download =
+        "https://github.com/danyk20/mediasync/releases/download/v0.5.0/MediaSync-0.5.0-ios-unsigned.ipa"
     private val hash = "a".repeat(64)
 
     @Test

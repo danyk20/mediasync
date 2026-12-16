@@ -15,7 +15,8 @@ import kotlinx.coroutines.test.runTest
 @OptIn(ExperimentalCoroutinesApi::class)
 class UpdateModelTest {
     private val page = "https://github.com/danyk20/mediasync/releases/tag/v0.5.0"
-    private val ipaUrl = "https://github.com/danyk20/mediasync/releases/download/v0.5.0/MediaSync-0.5.0-ios-unsigned.ipa"
+    private val ipaUrl =
+        "https://github.com/danyk20/mediasync/releases/download/v0.5.0/MediaSync-0.5.0-ios-unsigned.ipa"
     private val hash = "a".repeat(64)
 
     /** GitHub's answer for release [version] with one .ipa, [digest] (or none) and [url]. */
@@ -98,6 +99,9 @@ class UpdateModelTest {
             "sidestore://install?url=https%3A%2F%2Fx.test%2Fy%20z.ipa",
             Sideloader.SIDESTORE.installLink("https://x.test/y z.ipa"),
         )
-        assertEquals("altstore://install?url=https%3A%2F%2Fx.test%2Fa.ipa", Sideloader.ALTSTORE.installLink("https://x.test/a.ipa"))
+        assertEquals(
+            "altstore://install?url=https%3A%2F%2Fx.test%2Fa.ipa",
+            Sideloader.ALTSTORE.installLink("https://x.test/a.ipa"),
+        )
     }
 }

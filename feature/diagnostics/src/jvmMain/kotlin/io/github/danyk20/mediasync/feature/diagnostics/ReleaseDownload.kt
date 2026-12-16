@@ -5,6 +5,7 @@
 package io.github.danyk20.mediasync.feature.diagnostics
 
 import io.github.danyk20.mediasync.core.model.ReleaseAsset
+import java.io.ByteArrayInputStream
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -43,7 +44,7 @@ val httpDownloadOpener = DownloadOpener { url ->
     connection.readTimeout = DOWNLOAD_READ_TIMEOUT_MILLIS
     val status = connection.responseCode
     val body = if (status == HttpURLConnection.HTTP_OK) connection.inputStream else connection.errorStream
-    DownloadResponse(status, body ?: InputStream.nullInputStream())
+    DownloadResponse(status, body ?: ByteArrayInputStream(ByteArray(0)))
 }
 
 /**
@@ -62,53 +63,66 @@ suspend fun downloadVerified(
 ): File = withContext(Dispatchers.IO) {
     if (!asset.isTrusted) throw DownloadException("${asset.name} isn't a trusted download")
     val part = File(target.path + PART_SUFFIX)
+    var finished = false
     try {
         part.parentFile?.mkdirs()
         fetchVerified(asset, opener, part, onPercent)
         Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-    } catch (failure: Throwable) {
-        part.delete()
-        throw failure
+        finished = true
+    } finally {
+        // Anything but a finished move, a failure or a cancellation alike, leaves no partial file behind.
+        if (!finished) part.delete()
     }
     target
 }
 
-/** Writes the download of [asset] to [part], and throws unless it has the promised size and SHA-256. */
+/** Writes the download of [asset] to [part], and throws unless it has the promised SHA-256. */
 private suspend fun fetchVerified(asset: ReleaseAsset, opener: DownloadOpener, part: File, onPercent: (Int?) -> Unit) {
-    val expected = asset.size
     opener.open(asset.url).use { response ->
         if (response.status != HttpURLConnection.HTTP_OK) {
             throw DownloadException("${asset.name} answered HTTP ${response.status}")
         }
-        val digest = MessageDigest.getInstance("SHA-256")
-        var received = 0L
-        part.outputStream().use { out ->
-            val buffer = ByteArray(BUFFER_BYTES)
-            while (true) {
-                currentCoroutineContext().ensureActive()
-                val count = response.body.read(buffer)
-                if (count < 0) break
-                received += count
-                if (expected != null && received > expected) {
-                    throw DownloadException("${asset.name} is longer than its $expected bytes")
-                }
-                digest.update(buffer, 0, count)
-                out.write(buffer, 0, count)
-                onPercent(expected?.takeIf { it > 0 }?.let { (received * 100 / it).toInt() })
-            }
-        }
-        if (expected != null && received != expected) {
-            throw DownloadException("${asset.name} has $received of $expected bytes")
-        }
-        if (digest.digest().toHex() != asset.sha256) throw DownloadException("${asset.name} doesn't match its SHA-256")
+        val sha256 = copyHashed(asset, response.body, part, onPercent)
+        if (sha256 != asset.sha256) throw DownloadException("${asset.name} doesn't match its SHA-256")
     }
 }
 
+/**
+ * Copies [body] to [part] while hashing it, and returns the SHA-256 in hex. Stops as soon as more bytes than the
+ * promised size arrive, and throws when fewer arrive.
+ */
+private suspend fun copyHashed(asset: ReleaseAsset, body: InputStream, part: File, onPercent: (Int?) -> Unit): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val expected = asset.size
+    var received = 0L
+    part.outputStream().use { out ->
+        val buffer = ByteArray(BUFFER_BYTES)
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val count = body.read(buffer)
+            if (count < 0) break
+            received += count
+            if (expected != null && received > expected) {
+                throw DownloadException("${asset.name} is longer than its $expected bytes")
+            }
+            digest.update(buffer, 0, count)
+            out.write(buffer, 0, count)
+            onPercent(expected?.takeIf { it > 0 }?.let { (received * PERCENT / it).toInt() })
+        }
+    }
+    if (expected != null && received != expected) {
+        throw DownloadException("${asset.name} has $received of $expected bytes")
+    }
+    return digest.digest().toHex()
+}
+
 /** The bytes as lower-case hex, two digits each. */
-private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it.toInt() and 0xff) }
+private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it.toInt() and BYTE_MASK) }
 
 private const val PART_SUFFIX = ".part"
 private const val BUFFER_BYTES = 64 * 1024
+private const val PERCENT = 100
+private const val BYTE_MASK = 0xff
 
 /** How long one read of a download may wait for bytes; a large file arrives in many reads. */
 const val DOWNLOAD_READ_TIMEOUT_MILLIS = 30_000

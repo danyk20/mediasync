@@ -23,7 +23,8 @@ class LatestReleaseTest {
 
     @Test
     fun `picks the Apple silicon disk image on an arm64 Mac`() {
-        pickInstaller(assets, "Mac OS X", "aarch64", hasDpkg = false)?.url shouldBe "https://example.test/macos-arm64.dmg"
+        pickInstaller(assets, "Mac OS X", "aarch64", hasDpkg = false)?.url shouldBe
+            "https://example.test/macos-arm64.dmg"
     }
 
     @Test
@@ -33,7 +34,8 @@ class LatestReleaseTest {
 
     @Test
     fun `picks the MSI on Windows`() {
-        pickInstaller(assets, "Windows 11", "amd64", hasDpkg = false)?.url shouldBe "https://example.test/windows-x64.msi"
+        pickInstaller(assets, "Windows 11", "amd64", hasDpkg = false)?.url shouldBe
+            "https://example.test/windows-x64.msi"
     }
 
     @Test

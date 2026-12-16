@@ -10,9 +10,9 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import io.github.danyk20.mediasync.core.model.ExercisedOnDevice
+import io.github.danyk20.mediasync.core.model.Release
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import io.github.danyk20.mediasync.core.model.Release
 
 @ExercisedOnDevice(coveredBy = "UpdatesTest (version rules and the GitHub answer); a check on an emulator")
 @ContributesBinding(AppScope::class)

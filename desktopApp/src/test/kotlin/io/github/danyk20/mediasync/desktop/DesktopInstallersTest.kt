@@ -60,7 +60,8 @@ class DesktopInstallersTest {
         installer.supports(installedApp()) shouldBe true
         installer.supports(null) shouldBe false
         installer.supports(Paths.get("/Volumes/MediaSync/MediaSync.app/Contents/MacOS/MediaSync")) shouldBe false
-        installer.supports(Paths.get("/private/var/AppTranslocation/X/d/MediaSync.app/Contents/MacOS/MediaSync")) shouldBe false
+        val translocated = "/private/var/AppTranslocation/X/d/MediaSync.app/Contents/MacOS/MediaSync"
+        installer.supports(Paths.get(translocated)) shouldBe false
         installer.supports(Paths.get("/usr/local/bin/mediasync")) shouldBe false
     }
 
@@ -84,11 +85,24 @@ class DesktopInstallersTest {
             listOf("hdiutil", "detach"),
         )
         runner.runs[0] shouldBe listOf(
-            "hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mount,
+            "hdiutil",
+            "attach",
+            "-nobrowse",
+            "-readonly",
+            "-noautoopen",
+            "-mountpoint",
+            mount,
             folder.resolve("MediaSync-0.5.0-macos-arm64.dmg").toString(),
         )
         runner.detached shouldBe listOf(
-            listOf("/bin/sh", folder.resolve("mac-update.sh").toString(), "4242", app, "$staging/MediaSync.app", staging),
+            listOf(
+                "/bin/sh",
+                folder.resolve("mac-update.sh").toString(),
+                "4242",
+                app,
+                "$staging/MediaSync.app",
+                staging,
+            ),
         )
     }
 
@@ -127,8 +141,8 @@ class DesktopInstallersTest {
         runner.runs shouldBe emptyList()
         runner.detached shouldBe listOf(
             listOf(
-                "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
-                "-File", folder.resolve("windows-update.ps1").toString(),
+                "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                "-WindowStyle", "Hidden", "-File", folder.resolve("windows-update.ps1").toString(),
                 "4242",
                 folder.resolve("MediaSync-0.5.0-windows-x64.msi").toString(),
                 launcher.parent.toString(),
@@ -160,11 +174,12 @@ class DesktopInstallersTest {
         val launcher = Paths.get("/opt/mediasync/My Apps/bin/MediaSync")
         val rpm = folder.resolve("MediaSync-0.5.0-linux-x86_64.rpm").toString()
         val withDnf = FakeRunner()
-        LinuxInstaller(withDnf, hasDnf = true, pkexec = "/bin/sh").prepare(request(launcher, "MediaSync-0.5.0-linux-x86_64.rpm"))
+        val rpmRequest = request(launcher, "MediaSync-0.5.0-linux-x86_64.rpm")
+        LinuxInstaller(withDnf, hasDnf = true, pkexec = "/bin/sh").prepare(rpmRequest)
         withDnf.runs shouldBe listOf(listOf("/bin/sh", "/usr/bin/dnf", "install", "--assumeyes", rpm))
 
         val withoutDnf = FakeRunner()
-        LinuxInstaller(withoutDnf, hasDnf = false, pkexec = "/bin/sh").prepare(request(launcher, "MediaSync-0.5.0-linux-x86_64.rpm"))
+        LinuxInstaller(withoutDnf, hasDnf = false, pkexec = "/bin/sh").prepare(rpmRequest)
         withoutDnf.runs shouldBe listOf(listOf("/bin/sh", "/usr/bin/rpm", "-U", rpm))
     }
 
@@ -174,7 +189,7 @@ class DesktopInstallersTest {
             val runner = FakeRunner(mutableListOf(Outcome(code, "")))
             val installer = LinuxInstaller(runner, hasDnf = false, pkexec = "/bin/sh")
             shouldThrow<InstallDismissed> {
-                installer.prepare(request(Paths.get("/opt/mediasync/bin/MediaSync"), "MediaSync-0.5.0-linux-x86_64.rpm"))
+                installer.prepare(request(Paths.get("/opt/mediasync/bin/MediaSync"), "MediaSync-0.5.0-linux.rpm"))
             }
             runner.detached shouldBe emptyList()
         }

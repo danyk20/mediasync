@@ -135,6 +135,8 @@ private fun startApp(paths: AppPaths, arguments: Array<String>, start: Launch.St
     val graph = createGraphFactory<DesktopGraph.Factory>().create(paths)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val commands = AppCommands()
+    // An update quits this copy the same way the command line and the tray do (docs/adr/0011-in-app-updates.md).
+    graph.appExit.quit = { commands.quit() }
     commands.openedLink.value = start.initialLink
     val server = ControlServer(paths.controlSocket, paths.controlToken, DesktopCommandHandler(graph, commands), scope)
     val runtime = AppRuntime(graph, scope, server, start.lock, withLinks = true)
@@ -206,8 +208,6 @@ private fun ApplicationScope.MediaSyncApp(
         // The command line may come from any thread: the window changes on the UI thread.
         commands.showWindow = { SwingUtilities.invokeLater { visible = true } }
         commands.quit = { SwingUtilities.invokeLater(quit) }
-        // An update quits this copy the same way, so the running copy finishes before its helper replaces the app.
-        graph.appExit.quit = { SwingUtilities.invokeLater(quit) }
     }
     if (trayAvailable) {
         val notices = remember { graph.notifier.notices() }

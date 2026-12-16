@@ -15,7 +15,7 @@ interface AppActions {
     /** Opens the Photos picker to choose photos and videos to send now; [onPicked] gets their local ids. */
     fun sendPhotosNow(onPicked: (List<String>) -> Unit)
 
-    /** Whether the system can open [url], such as `sidestore://`. Only schemes listed in the app's Info.plist answer. */
+    /** Whether the system can open [url], such as `sidestore://`. Only schemes listed in Info.plist answer. */
     fun canOpen(url: String): Boolean
 
     /** Opens [url] in the app that handles it, such as a sideloading app's install link, or the browser. */

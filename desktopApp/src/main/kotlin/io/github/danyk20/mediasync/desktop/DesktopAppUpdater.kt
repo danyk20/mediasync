@@ -21,7 +21,6 @@ import java.io.IOException
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.attribute.FileAttribute
 import java.nio.file.attribute.PosixFilePermission
 import java.nio.file.attribute.PosixFilePermissions
 import kotlinx.coroutines.CancellationException
@@ -57,7 +56,7 @@ class DesktopAppUpdater(
     private var running: Job? = null
 
     init {
-        // Leftovers of an earlier update (the installer it downloaded). The log stays until the next update replaces it.
+        // Leftovers of an earlier update (its installer). The log stays until the next update replaces it.
         emptyFolder(folder())
     }
 
@@ -67,15 +66,23 @@ class DesktopAppUpdater(
     }
 
     override fun install(release: Release) {
-        val busy = state.value is UpdateProgress.Downloading || state.value == UpdateProgress.Installing
-        if (busy || !canInstall(release)) return
-        val asset = installAsset(release) ?: return
-        val installer = installerFor(asset) ?: return
-        val app = launcher.path() ?: return
-        Diagnostics.log(Area.APP, "Update to ${release.version} started: ${asset.name}")
+        val target = installTarget(release) ?: return
+        Diagnostics.log(Area.APP, "Update to ${release.version} started: ${target.asset.name}")
         state.value = UpdateProgress.Downloading(null)
-        running = scope.launch(Dispatchers.IO) { downloadAndInstall(release, asset, installer, app) }
+        running = scope.launch(Dispatchers.IO) { downloadAndInstall(release, target) }
     }
+
+    /** What an install of [release] needs, or `null` while one runs or this copy can't be updated. */
+    private fun installTarget(release: Release): InstallTarget? {
+        val busy = state.value is UpdateProgress.Downloading || state.value == UpdateProgress.Installing
+        val asset = installAsset(release)?.takeIf { !busy && canInstall(release) } ?: return null
+        val installer = installerFor(asset)
+        val app = launcher.path()
+        return if (installer != null && app != null) InstallTarget(asset, installer, app) else null
+    }
+
+    /** The release file to install, the installer that handles it, and the running app's launcher. */
+    private class InstallTarget(val asset: ReleaseAsset, val installer: DesktopInstaller, val app: Path)
 
     override fun cancel() {
         if (state.value !is UpdateProgress.Downloading) return
@@ -85,23 +92,23 @@ class DesktopAppUpdater(
         state.value = UpdateProgress.Idle
     }
 
-    private suspend fun downloadAndInstall(release: Release, asset: ReleaseAsset, installer: DesktopInstaller, app: Path) {
+    private suspend fun downloadAndInstall(release: Release, target: InstallTarget) {
         try {
             val folder = folder()
             emptyFolder(folder)
             copyHelpers(folder)
-            val file = downloadVerified(asset, folder.resolve(asset.name).toFile()) { percent ->
+            val file = downloadVerified(target.asset, folder.resolve(target.asset.name).toFile()) { percent ->
                 state.value = UpdateProgress.Downloading(percent)
             }
-            Diagnostics.log(Area.APP, "Update to ${release.version} verified, preparing ${asset.name}")
+            Diagnostics.log(Area.APP, "Update to ${release.version} verified, preparing ${target.asset.name}")
             state.value = UpdateProgress.Installing
-            val request = InstallRequest(file.toPath(), app, folder, ProcessHandle.current().pid())
-            installer.prepare(request).launch()
+            val request = InstallRequest(file.toPath(), target.app, folder, ProcessHandle.current().pid())
+            target.installer.prepare(request).launch()
             exit.quit()
         } catch (stopped: CancellationException) {
             throw stopped
         } catch (dismissed: InstallDismissed) {
-            Diagnostics.log(Area.APP, "Update to ${release.version} not authorized")
+            Diagnostics.log(Area.APP, "Update to ${release.version} not authorized: ${dismissed.message}")
             state.value = UpdateProgress.Idle
         } catch (failure: IOException) {
             Diagnostics.log(Area.APP, "Update to ${release.version} failed", failure)
@@ -120,8 +127,12 @@ class DesktopAppUpdater(
     /** The installer that handles this file type on this computer, or `null` if none does. */
     private fun installerFor(asset: ReleaseAsset): DesktopInstaller? = when {
         asset.name.endsWith(".dmg") -> MacInstaller(runner, System.getProperty("os.arch").orEmpty())
+
         asset.name.endsWith(".msi") -> WindowsInstaller(runner)
-        asset.name.endsWith(".deb") || asset.name.endsWith(".rpm") -> LinuxInstaller(runner, hasDnf = File(DNF_PATH).exists())
+
+        asset.name.endsWith(".deb") || asset.name.endsWith(".rpm") ->
+            LinuxInstaller(runner, hasDnf = File(DNF_PATH).exists())
+
         else -> null
     }?.takeIf { installer -> installer.supports(launcher.path()) }
 
@@ -137,23 +148,29 @@ class DesktopAppUpdater(
     }
 
     private fun emptyFolder(folder: Path) {
-        Files.createDirectories(folder, *ownerOnly())
+        createFolder(folder)
         folder.toFile().listFiles().orEmpty()
             .filterNot { it.name == UPDATE_LOG }
             .forEach { it.deleteRecursively() }
     }
 
-    /** Owner-only on POSIX systems: the installer stays private until it's verified. Other systems have no such mode. */
-    private fun ownerOnly(): Array<FileAttribute<*>> =
-        if ("posix" in FileSystems.getDefault().supportedFileAttributeViews()) {
-            arrayOf(PosixFilePermissions.asFileAttribute(OWNER_ONLY))
+    /** A new folder is owner-only on POSIX systems: the installer stays private until verified. */
+    private fun createFolder(folder: Path) {
+        if (POSIX_SUPPORTED) {
+            Files.createDirectories(folder, PosixFilePermissions.asFileAttribute(OWNER_ONLY))
         } else {
-            emptyArray()
+            Files.createDirectories(folder)
         }
+    }
 
     private companion object {
         const val DPKG_PATH = "/usr/bin/dpkg"
         const val DNF_PATH = "/usr/bin/dnf"
-        val OWNER_ONLY = setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE)
+        val POSIX_SUPPORTED = "posix" in FileSystems.getDefault().supportedFileAttributeViews()
+        val OWNER_ONLY = setOf(
+            PosixFilePermission.OWNER_READ,
+            PosixFilePermission.OWNER_WRITE,
+            PosixFilePermission.OWNER_EXECUTE,
+        )
     }
 }

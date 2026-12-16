@@ -29,6 +29,7 @@ import io.github.danyk20.mediasync.core.designsystem.component.LocalIsComputer
 import io.github.danyk20.mediasync.core.designsystem.theme.MediaSyncTheme
 import io.github.danyk20.mediasync.core.model.DeviceRole
 import io.github.danyk20.mediasync.core.model.LogSize
+import io.github.danyk20.mediasync.core.model.Release
 import io.github.danyk20.mediasync.core.testing.FakeSettingsRepository
 import io.github.danyk20.mediasync.core.testing.MainDispatcherRule
 import io.github.danyk20.mediasync.core.testing.captureScreenshot
@@ -42,7 +43,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import io.github.danyk20.mediasync.core.model.Release
 
 // Test names are sentences; a test class has many tests and magic numbers.
 @Suppress("FunctionNaming", "MagicNumber", "TooManyFunctions")
@@ -517,11 +517,13 @@ class SettingsTest {
                         onSaveLogSize = { events += "save" },
                         onReset = { events += "reset" },
                         onDone = { events += "done" },
-                        onCheckUpdates = { events += "check" },
-                        onInstallUpdate = { events += "install" },
-                        onCancelUpdate = { events += "cancel" },
-                        onOpenPermissionSettings = { events += "permission" },
-                        onOpenRelease = { events += "open $it" },
+                        updateActions = UpdateActions(
+                            check = { events += "check" },
+                            install = { events += "install" },
+                            cancel = { events += "cancel" },
+                            openPermissionSettings = { events += "permission" },
+                            openRelease = { events += "open $it" },
+                        ),
                         onSendAnimation = { events += "animation $it" },
                         onManualSyncOnly = { events += "manual $it" },
                         onQuietAlert = { events += "quiet $it" },

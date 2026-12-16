@@ -109,7 +109,8 @@ class MacUpdateScriptTest {
         File(staging(), "MediaSync.app").mkdirs()
         Files.isDirectory(staging().toPath()) shouldBe true
 
-        run(deadPid().toString(), app.absolutePath, File(staging(), "MediaSync.app").absolutePath, staging().absolutePath)
+        val new = File(staging(), "MediaSync.app")
+        run(deadPid().toString(), app.absolutePath, new.absolutePath, staging().absolutePath)
 
         staging().exists() shouldBe false
     }

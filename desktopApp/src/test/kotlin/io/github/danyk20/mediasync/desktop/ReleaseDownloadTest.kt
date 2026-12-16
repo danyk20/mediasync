@@ -112,7 +112,8 @@ class ReleaseDownloadTest {
         val job = Job()
         runBlocking {
             val running = launch(job + Dispatchers.IO) {
-                downloadVerified(asset(sha256 = sha256Of(big), size = big.size.toLong()), target(), FakeOpener(body = big)) {
+                val promised = asset(sha256 = sha256Of(big), size = big.size.toLong())
+                downloadVerified(promised, target(), FakeOpener(body = big)) {
                     if (it != null && it >= 10) job.cancel()
                 }
             }

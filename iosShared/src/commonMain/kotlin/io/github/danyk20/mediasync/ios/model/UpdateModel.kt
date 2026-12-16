@@ -27,8 +27,8 @@ sealed interface UpdateState {
     data object Failed : UpdateState
 
     /**
-     * A newer release. [ipaUrl] is its trusted unsigned .ipa, or `null` when the release has none. [sideloaders] are the
-     * installed apps that can install it; none means the screen links the download page only.
+     * A newer release. [ipaUrl] is its trusted unsigned .ipa, or `null` when the release has none. [sideloaders] are
+     * the installed apps that can install it; none means the screen links the download page only.
      */
     data class Newer(val release: Release, val ipaUrl: String?, val sideloaders: List<Sideloader>) : UpdateState
 }
@@ -83,14 +83,17 @@ private const val UNRESERVED = "-._~"
 /** [text] as a URL component: every byte but the letters, digits and `-._~` as `%XX`, UTF-8 first. */
 internal fun percentEncode(text: String): String = buildString {
     for (byte in text.encodeToByteArray()) {
-        val code = byte.toInt() and 0xff
+        val code = byte.toInt() and BYTE_MASK
         val char = code.toChar()
         if (code < ASCII_LIMIT && (char.isLetterOrDigit() || char in UNRESERVED)) {
             append(char)
         } else {
-            append('%').append(HEX_DIGITS[code shr 4]).append(HEX_DIGITS[code and 0xf])
+            append('%').append(HEX_DIGITS[code shr NIBBLE_BITS]).append(HEX_DIGITS[code and NIBBLE_MASK])
         }
     }
 }
 
 private const val ASCII_LIMIT = 128
+private const val NIBBLE_BITS = 4
+private const val NIBBLE_MASK = 0xf
+private const val BYTE_MASK = 0xff
