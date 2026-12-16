@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/danyk20/mediasync/compare/v0.24.1...v0.25.0) (2026-12-16)
+
+
+### Features
+
+* update the app from inside the app on every platform ([#285](https://github.com/danyk20/mediasync/issues/285)) ([7364dd6](https://github.com/danyk20/mediasync/commit/7364dd6f24a8b1b198ec275e3ccbb6d8a3653e23))
+
 ## [0.24.1](https://github.com/danyk20/mediasync/compare/v0.24.0...v0.24.1) (2026-12-16)
 
 
