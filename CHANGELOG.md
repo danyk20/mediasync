@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.24.1](https://github.com/danyk20/mediasync/compare/v0.24.0...v0.24.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **producer:** name the mobile data switch for what it does ([#275](https://github.com/danyk20/mediasync/issues/275)) ([9e6ca5b](https://github.com/danyk20/mediasync/commit/9e6ca5bc3564887e7daaf3989700a51bae5e1e97))
+* **producer:** translate the mobile data switch wording ([#277](https://github.com/danyk20/mediasync/issues/277)) ([30200e9](https://github.com/danyk20/mediasync/commit/30200e9fd59b9321c1e2d4aa8f8ecb582632d848))
+
 ## [0.24.0](https://github.com/danyk20/mediasync/compare/v0.23.0...v0.24.0) (2026-12-06)
 
 
