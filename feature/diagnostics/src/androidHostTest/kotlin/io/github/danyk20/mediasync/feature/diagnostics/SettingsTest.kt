@@ -40,6 +40,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import io.github.danyk20.mediasync.core.model.Release
 
 // Test names are sentences; a test class has many tests and magic numbers.
 @Suppress("FunctionNaming", "MagicNumber", "TooManyFunctions")
@@ -237,25 +238,6 @@ class SettingsTest {
         viewModel.checkForUpdates()
         viewModel.uiState.value.updates?.check shouldBe UpdateCheck.Failed
         releases.asked shouldBe 3
-    }
-
-    @Test
-    fun versionsCompareNumberByNumber() {
-        isNewer("0.5.0", "0.4.0") shouldBe true
-        isNewer("0.10.0", "0.9.3") shouldBe true
-        isNewer("1.0", "0.99.99") shouldBe true
-        isNewer("0.4.0", "0.4.0") shouldBe false
-        isNewer("0.4.0", "0.4.1") shouldBe false
-        isNewer("v0.4.1", "0.4.0-debug") shouldBe true
-        isNewer("nightly", "0.4.0") shouldBe false
-    }
-
-    @Test
-    fun gitHubsAnswerGivesTheVersionAndThePage() {
-        parseRelease("""{"tag_name": "v0.5.0", "html_url": "$RELEASE_URL", "assets": []}""") shouldBe
-            Release("0.5.0", RELEASE_URL)
-        parseRelease("""{"message": "Not Found"}""") shouldBe null
-        parseRelease("not json") shouldBe null
     }
 
     @Test

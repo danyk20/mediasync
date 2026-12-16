@@ -117,6 +117,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.danyk20.mediasync.core.model.Release
+import io.github.danyk20.mediasync.core.model.isNewer
 
 data class SettingsUiState(
     /** The diagnostic log's size as the user types it, in MB. */

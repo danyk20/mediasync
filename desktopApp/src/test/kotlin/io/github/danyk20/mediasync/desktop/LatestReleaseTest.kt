@@ -4,9 +4,9 @@
  */
 package io.github.danyk20.mediasync.desktop
 
-import io.github.danyk20.mediasync.feature.diagnostics.Release
-import io.github.danyk20.mediasync.feature.diagnostics.ReleaseAsset
-import io.github.danyk20.mediasync.feature.diagnostics.parseRelease
+import io.github.danyk20.mediasync.core.model.Release
+import io.github.danyk20.mediasync.core.model.ReleaseAsset
+import io.github.danyk20.mediasync.core.model.parseRelease
 import io.github.danyk20.mediasync.feature.diagnostics.pickInstaller
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test

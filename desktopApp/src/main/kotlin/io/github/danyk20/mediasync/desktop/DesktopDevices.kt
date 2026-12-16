@@ -19,7 +19,6 @@ import io.github.danyk20.mediasync.feature.backup.FolderBackup
 import io.github.danyk20.mediasync.feature.consumer.BackupLine
 import io.github.danyk20.mediasync.feature.consumer.ConsumerDevice
 import io.github.danyk20.mediasync.feature.diagnostics.DiagnosticsDevice
-import io.github.danyk20.mediasync.feature.diagnostics.Release
 import io.github.danyk20.mediasync.feature.diagnostics.Releases
 import io.github.danyk20.mediasync.feature.diagnostics.fetchLatestRelease
 import io.github.danyk20.mediasync.feature.diagnostics.httpGetText
@@ -37,6 +36,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import io.github.danyk20.mediasync.core.model.Release
 
 /** [ConsumerDevice] on a computer: nothing to ask the system for and no wake-ups; its backup is the chosen folder. */
 @ContributesBinding(AppScope::class)
