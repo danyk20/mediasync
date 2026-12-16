@@ -13,6 +13,13 @@ updates:
       # every entity and DAO from the library modules on CI. Its next version fixes it.
       - dependency-name: "com.google.devtools.ksp*"
         versions: ["2.3.13"]
+      # Kotlin 2.4 turns unused return values into compile errors (-Werror), which broke CI in about 20 places
+      # (Dependabot #274). Kotlin, KSP and the Compose compiler move only in a PR that fixes those first, so
+      # their minor updates are not opened here. Remove this entry when that migration is done.
+      - dependency-name: "org.jetbrains.kotlin*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "com.google.devtools.ksp*"
+        update-types: ["version-update:semver-minor"]
     groups:
       # A week's minor and patch updates arrive as one PR. The groups below take only major updates, which
       # come in a PR of their own.
