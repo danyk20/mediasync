@@ -148,8 +148,8 @@
         <item quantity="other">%1$d відео чекають на Wi-Fi</item>
     </plurals>
     <string name="producer_held_back_body">Через ретрансляцію надсилалися лише фото, щоб не витрачати безкоштовний ліміт. Відео йдуть через Wi-Fi або прямо з’єднання, або увімкніть «Надсилати відео через ретрансляцію».</string>
-    <string name="producer_mobile_data_title">Синхронізація через мобільні дані</string>
-    <string name="producer_mobile_data_body">Поза Wi-Fi фото й відео надсилаються на %1$s через інтернет. Вимкнено: лише через мережі Wi-Fi, щоб не витрачати мобільний трафік.</string>
+    <string name="producer_mobile_data_title">Використовувати мобільні дані для синхронізації через інтернет</string>
+    <string name="producer_mobile_data_body">Надсилати також на %1$s через інтернет за мобільними даними. Інші мережі Wi-Fi працюють у будь-якому разі. Вимкнено: лише коли цей телефон у Wi-Fi, щоб не витрачати мобільний трафік.</string>
     <string name="producer_failure_turbo_unreachable">%1$s не знайдено ні в цій мережі Wi-Fi, ні напряму. На %1$s відкрийте MediaSync і виберіть «Прийом Turbo», потім спробуйте знову тут.</string>
     <string name="producer_failure_turbo_not_set_up">%1$s немає в цій мережі Wi-Fi. Щоб Turbo працювало поза спільною мережею Wi-Fi, спершу обидва пристрої мають один раз синхронізуватися в одній мережі Wi-Fi.</string>
     <string name="producer_turbo_problem_title">Turbo не використовувалося</string>

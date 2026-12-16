@@ -129,8 +129,8 @@
         <item quantity="other">%1$d Videos warten auf WLAN</item>
     </plurals>
     <string name="producer_held_back_body">Über das Relay wurden nur Fotos gesendet, um dessen kostenloses Kontingent zu schonen. Videos werden über WLAN oder eine direkte Verbindung gesendet, oder aktiviere Videos über das Relay senden.</string>
-    <string name="producer_mobile_data_title">Über mobile Daten synchronisieren</string>
-    <string name="producer_mobile_data_body">Außerhalb von WLAN werden Fotos und Videos über das Internet an %1$s gesendet. Aus: nur über WLAN-Netze, um dein Datenvolumen zu schonen.</string>
+    <string name="producer_mobile_data_title">Mobile Daten für Synchronisierung über das Internet nutzen</string>
+    <string name="producer_mobile_data_body">Auch über mobile Daten an %1$s über das Internet senden. Andere WLAN-Netze funktionieren in jedem Fall. Aus: nur, wenn dieses Telefon im WLAN ist, um dein Datenvolumen zu schonen.</string>
     <string name="producer_failure_turbo_unreachable">%1$s wurde weder über dieses WLAN noch direkt gefunden. Öffne auf %1$s MediaSync, wähle Turbo-Empfang und versuche es dann hier erneut.</string>
     <string name="producer_failure_turbo_not_set_up">%1$s ist nicht in diesem WLAN. Für Turbo außerhalb eines gemeinsamen WLANs müssen sich die beiden Geräte zuerst einmal im selben WLAN synchronisieren.</string>
     <string name="producer_turbo_problem_title">Turbo wurde nicht genutzt</string>
