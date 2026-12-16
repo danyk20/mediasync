@@ -94,6 +94,10 @@ jobs:
           $launcher = Get-ChildItem $env:LOCALAPPDATA -Recurse -Filter MediaSync.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $launcher) { throw 'MediaSync.exe is not under LOCALAPPDATA after the install' }
           "launcher=$($launcher.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          # The same question RealUpdateTest asks after the update (Windows Installer's own record of the upgrade code).
+          $i = New-Object -ComObject WindowsInstaller.Installer
+          $products = $i.GetType().InvokeMember('RelatedProducts', 'InvokeMethod', $null, $i, @('{6F5B2C1E-8D4A-4E7B-9A31-52C0F7D0B6A4}'))
+          foreach ($p in $products) { Write-Output "installed before the update: $($i.GetType().InvokeMember('ProductInfo', 'GetProperty', $null, $i, @($p, 'VersionString')))" }
 
       - name: Install the previous version (Linux)
         if: runner.os == 'Linux'
@@ -101,6 +105,9 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
+          # The package's postinst runs xdg-desktop-menu, which fails with "No writable system menu directory found" on
+          # a runner without a desktop, unless these folders exist. Creating them first makes the install work.
+          sudo mkdir -p /usr/share/desktop-directories /usr/share/applications /usr/share/icons/hicolor
           sudo apt-get install -y "$(ls "$PREVIOUS_DIR"/*.deb)"
           test -x /opt/mediasync/bin/MediaSync
           echo "launcher=/opt/mediasync/bin/MediaSync" >> "$GITHUB_OUTPUT"
@@ -109,7 +116,10 @@ jobs:
         shell: bash
         env:
           LAUNCHER: ${{ steps.install-mac.outputs.launcher || steps.install-windows.outputs.launcher || steps.install-linux.outputs.launcher }}
-        run: ./gradlew :desktopApp:test --tests "*RealUpdateTest*" -Pmediasync.realUpdate.launcher="$LAUNCHER"
+        run: |
+          # Says whether the token is there, never what it is.
+          if [ -n "${GH_TOKEN:-}" ]; then echo "GH_TOKEN for the release lookup: set"; else echo "GH_TOKEN for the release lookup: not set"; fi
+          ./gradlew :desktopApp:test --tests "*RealUpdateTest*" -Pmediasync.realUpdate.launcher="$LAUNCHER"
 
       - name: Show the update log
         if: always()

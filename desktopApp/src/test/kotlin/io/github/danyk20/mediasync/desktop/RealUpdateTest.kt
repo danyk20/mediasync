@@ -11,6 +11,9 @@ import io.github.danyk20.mediasync.feature.diagnostics.fetchLatestRelease
 import io.github.danyk20.mediasync.feature.diagnostics.pickInstaller
 import io.kotest.matchers.shouldBe
 import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -40,7 +43,7 @@ class RealUpdateTest {
         folder.toFile().deleteRecursively()
         Files.createDirectories(folder)
 
-        val release = checkNotNull(fetchLatestRelease()) { "GitHub didn't give the latest release" }
+        val release = latestRelease()
         val asset = checkNotNull(
             pickInstaller(
                 release.assets,
@@ -122,8 +125,7 @@ class RealUpdateTest {
             }
 
             os.startsWith("windows") -> {
-                val versions = windowsUninstallVersions()
-                versions shouldBe listOf(release.version)
+                windowsInstalledVersions() shouldBe listOf(release.version)
                 installed.toFile().exists() shouldBe true
             }
 
@@ -136,15 +138,67 @@ class RealUpdateTest {
         }
     }
 
-    /** Only one MediaSync uninstall entry may exist, and its version is the new one. */
-    private fun windowsUninstallVersions(): List<String> {
-        val script =
-            "Get-ChildItem HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall | Get-ItemProperty | " +
-                "Where-Object { \$_.DisplayName -like 'MediaSync*' } | ForEach-Object { \$_.DisplayVersion }"
-        val output = SystemProcessRunner.run(
-            listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script),
-        ).output
+    /**
+     * The versions Windows Installer has for this project's upgrade code, one per line. Asked of Windows Installer
+     * itself: a per-user MSI isn't always registered under the Uninstall key. stdout and stderr are kept apart, and a
+     * failed query fails the test instead of being compared as a version.
+     */
+    private fun windowsInstalledVersions(): List<String> {
+        val process = ProcessBuilder(
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            WINDOWS_VERSIONS_SCRIPT,
+        ).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }
+        val errors = process.errorStream.bufferedReader().use { it.readText() }
+        val code = process.waitFor()
+        check(code == 0 && errors.isBlank()) { "the Windows Installer query failed (exit $code): ${errors.trim()}" }
         return output.lines().map { it.trim() }.filter { it.isNotEmpty() }
+    }
+
+    /**
+     * The latest release, from GitHub. Anonymous requests are rate-limited on shared runner addresses, so a token in
+     * GH_TOKEN (when set) is sent, and a failed request is tried again. The token itself never appears in a message.
+     */
+    private fun latestRelease(): Release {
+        var lastAnswer = "no answer"
+        repeat(FETCH_ATTEMPTS) { attempt ->
+            var status = -1
+            val release = fetchLatestRelease { url -> getWithToken(url) { status = it } }
+            if (release != null) return release
+            lastAnswer = if (status < 0) "no connection" else "HTTP $status"
+            if (attempt < FETCH_ATTEMPTS - 1) Thread.sleep(FETCH_PAUSE_MILLIS)
+        }
+        error("GitHub didn't give the latest release after $FETCH_ATTEMPTS tries (last answer: $lastAnswer)")
+    }
+
+    /** The body of [url] if GitHub answers 200 OK; [onStatus] gets the HTTP status (-1 when there was no answer). */
+    private fun getWithToken(url: String, onStatus: (Int) -> Unit): String? {
+        val connection = URI(url).toURL().openConnection() as HttpURLConnection
+        connection.connectTimeout = FETCH_TIMEOUT_MILLIS
+        connection.readTimeout = FETCH_TIMEOUT_MILLIS
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        System.getenv("GH_TOKEN")?.takeIf { it.isNotBlank() }?.let {
+            connection.setRequestProperty("Authorization", "Bearer $it")
+        }
+        return try {
+            val status = connection.responseCode
+            onStatus(status)
+            if (status ==
+                HttpURLConnection.HTTP_OK
+            ) {
+                connection.inputStream.bufferedReader().use { it.readText() }
+            } else {
+                null
+            }
+        } catch (_: IOException) {
+            onStatus(-1)
+            null
+        } finally {
+            connection.disconnect()
+        }
     }
 
     /** A process that has ended: its PID stands for the MediaSync that quit. */
@@ -177,6 +231,17 @@ class RealUpdateTest {
         const val DNF = "/usr/bin/dnf"
         const val SUDO = "/usr/bin/sudo"
         const val HELPER_WAIT_MILLIS = 180_000L
+        const val FETCH_ATTEMPTS = 3
+        const val FETCH_PAUSE_MILLIS = 20_000L
+        const val FETCH_TIMEOUT_MILLIS = 10_000
+
+        /** Windows Installer's view of this project's upgrade code (docs/desktop.md: the MSI keeps one code). */
+        const val WINDOWS_VERSIONS_SCRIPT = "\$i = New-Object -ComObject WindowsInstaller.Installer; " +
+            "\$products = \$i.GetType().InvokeMember('RelatedProducts', 'InvokeMethod', \$null, \$i, " +
+            "@('{6F5B2C1E-8D4A-4E7B-9A31-52C0F7D0B6A4}')); " +
+            "foreach (\$p in \$products) { \$i.GetType().InvokeMember('ProductInfo', 'GetProperty', \$null, \$i, " +
+            "@(\$p, 'VersionString')) }"
+
         const val POLL_MILLIS = 500L
 
         /** The macOS package version is 1.x.y for 0.x.y (docs/desktop.md). */

@@ -27,6 +27,8 @@ kotlin {
         androidMain.dependencies {
             // The Android side of DiagnosticsDevice: DiagnosticsReport and TestFiles.
             implementation(projects.sync.android)
+            // BroadcastReceiverKey: UpdateResultReceiver is contributed to the app's receiver map (AndroidAppUpdater.kt).
+            implementation(libs.metrox.android)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
         }

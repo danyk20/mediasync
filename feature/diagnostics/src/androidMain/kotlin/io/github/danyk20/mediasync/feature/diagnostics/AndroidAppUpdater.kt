@@ -16,8 +16,11 @@ import android.os.Build
 import android.provider.Settings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.android.BroadcastReceiverKey
 import io.github.danyk20.mediasync.core.diagnostics.Area
 import io.github.danyk20.mediasync.core.diagnostics.Diagnostics
 import io.github.danyk20.mediasync.core.model.Release
@@ -156,6 +159,8 @@ class AndroidAppUpdater(
  * Receives the system's answer to an in-app update's install (AndroidAppUpdater). Not exported: only the PendingIntent
  * that AndroidAppUpdater hands to PackageInstaller reaches it.
  */
+@ContributesIntoMap(AppScope::class, binding<BroadcastReceiver>())
+@BroadcastReceiverKey
 @Inject
 class UpdateResultReceiver(private val updater: AndroidAppUpdater) : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
