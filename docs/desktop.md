@@ -31,6 +31,7 @@ The installers are **not signed**: signing costs a yearly fee per platform, whic
 2. Open MediaSync. macOS says it can't verify the app and doesn't open it. (On macOS 14 and older, right-click the app and choose **Open** instead.)
 3. Open **System Settings → Privacy & Security**, scroll to the message about MediaSync and click **Open Anyway**, then confirm with your password. You need to do this once per version.
 4. When macOS asks to allow MediaSync to find devices on your local network, choose **Allow**. Without it, phones can't reach the app. If you refused, turn it on in **System Settings → Privacy & Security → Local Network**.
+5. The first time MediaSync starts, and after each update, macOS may ask to use your confidential information stored in "MediaSync" in your keychain. MediaSync keeps its device identity (the key that pairs it with your phones) in the macOS Keychain, and it can't start until you approve this. Enter your Mac login password, then choose **Always Allow** so the question doesn't come back after each update. If you choose **Deny**, MediaSync shows "Waiting for the Keychain" and stays there until you approve. Your password is only used by macOS to unlock the Keychain; MediaSync never sees it.
 
 On macOS, Finder's **Get Info** shows the version as 1.x.y, because macOS installers can't start at 0; the app's own Settings shows the real version.
 

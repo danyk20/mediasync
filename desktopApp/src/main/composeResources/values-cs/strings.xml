@@ -55,7 +55,7 @@
     <string name="desktop_when_yesterday">včera v %1$s</string>
     <string name="desktop_when_date">%1$s %2$s</string>
     <string name="desktop_tray_tooltip">MediaSync: %1$s</string>
-    <string name="desktop_keychain_mac">Čekání, až se odemkne Keychain…</string>
+    <string name="desktop_keychain_mac">Čekání na Keychain. MediaSync uchovává identitu zařízení v macOS Keychain, takže nemůže začít, dokud nepotvrdíte výzvu Keychain: klikněte na Povolit nebo Vždy povolit a zadejte heslo k přihlášení do Macu.</string>
     <string name="desktop_keychain_windows">Čekání na Windows Credential Manager…</string>
     <string name="desktop_keychain_linux">Čekání, až se odemkne systémová klíčenka…</string>
     <string name="desktop_sync_now">Synchronizovat teď</string>

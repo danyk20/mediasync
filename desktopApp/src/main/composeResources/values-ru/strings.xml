@@ -55,7 +55,7 @@
     <string name="desktop_when_yesterday">вчера в %1$s</string>
     <string name="desktop_when_date">%1$s %2$s</string>
     <string name="desktop_tray_tooltip">MediaSync: %1$s</string>
-    <string name="desktop_keychain_mac">Ожидание разблокировки Keychain…</string>
+    <string name="desktop_keychain_mac">Ожидание Keychain. MediaSync хранит идентификатор устройства в связке ключей macOS, поэтому не может запуститься, пока вы не подтвердите запрос Keychain: нажмите «Разрешить» или «Всегда разрешать» и введите пароль входа в Mac.</string>
     <string name="desktop_keychain_windows">Ожидание Windows Credential Manager…</string>
     <string name="desktop_keychain_linux">Ожидание разблокировки системной связки ключей…</string>
     <string name="desktop_sync_now">Синхронизировать сейчас</string>

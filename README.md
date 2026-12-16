@@ -65,7 +65,7 @@ The iPhone app is built with Xcode from `iosApp/`, as described in [docs/ios.md]
 
 ## Desktop app
 
-MediaSync runs on macOS, Windows and Linux, to receive your phones' photos and videos and back them up on the computer, or to send a computer's photo folders to a receiving phone or computer (a computer pairs by pasting the receiver's link). The installers are on the [releases page](https://github.com/danyk20/mediasync/releases/latest), unsigned; see [docs/desktop.md](docs/desktop.md) for installing, the first-start warnings, the command line and running without a window on a server.
+MediaSync runs on macOS, Windows and Linux, to receive your phones' photos and videos and back them up on the computer, or to send a computer's photo folders to a receiving phone or computer (a computer pairs by pasting the receiver's link). The installers are on the [releases page](https://github.com/danyk20/mediasync/releases/latest), unsigned; see [docs/desktop.md](docs/desktop.md) for installing, the first-start warnings, the command line and running without a window on a server. On macOS, the first start asks for your Mac login password to unlock the Keychain, where MediaSync keeps its device identity. Choose **Always Allow** so it doesn't ask again after each update; see [the macOS steps](docs/desktop.md#macos).
 
 ## iPhone app
 
