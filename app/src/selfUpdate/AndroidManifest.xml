@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Only in a build with -Pmediasync.selfUpdate (app/build.gradle.kts): the APKs MediaSync publishes on GitHub, which can
+  install a newer version of themselves (docs/adr/0011-in-app-updates.md). Google Play's App Bundle never carries these.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+</manifest>

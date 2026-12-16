@@ -121,6 +121,16 @@ if (cloudflareSignIn) {
     }
 }
 
+// In-app updates (docs/adr/0011-in-app-updates.md): only the APKs from GitHub may install packages. Google Play's App
+// Bundle must not request REQUEST_INSTALL_PACKAGES (Play policy), so the release workflow alone passes -Pmediasync.selfUpdate.
+if (providers.gradleProperty("mediasync.selfUpdate").isPresent) {
+    androidComponents {
+        onVariants { variant ->
+            variant.sources.manifests.addStaticManifestFile("src/selfUpdate/AndroidManifest.xml")
+        }
+    }
+}
+
 // The Google Play store graphics (docs/play) are rendered by a test that runs only with -Pmediasync.storeGraphics.
 tasks.withType<Test>().configureEach {
     systemProperty("mediasync.storeGraphics", providers.gradleProperty("mediasync.storeGraphics").isPresent)

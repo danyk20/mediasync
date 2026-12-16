@@ -34,6 +34,14 @@
             </intent-filter>
         </activity>
 
+        <!-- The system's answer to an in-app update's install (feature:diagnostics AndroidAppUpdater). Not exported: only
+             the PendingIntent that the updater gives PackageInstaller reaches it. Declared here, as the app's other
+             feature components are (CloudflareRedirectActivity), so no test application instantiates it. -->
+        <receiver
+            tools:ignore="Instantiatable"
+            android:name="io.github.danyk20.mediasync.feature.diagnostics.UpdateResultReceiver"
+            android:exported="false" />
+
         <!-- WorkManager is configured by MediaSyncApplication (workers from the Metro graph), not at start-up. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
