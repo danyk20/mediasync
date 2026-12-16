@@ -51,7 +51,7 @@
     <string name="desktop_when_yesterday">ayer a las %1$s</string>
     <string name="desktop_when_date">%1$s %2$s</string>
     <string name="desktop_tray_tooltip">MediaSync: %1$s</string>
-    <string name="desktop_keychain_mac">Esperando a que se desbloquee Keychain…</string>
+    <string name="desktop_keychain_mac">Esperando a Keychain. MediaSync guarda su identidad de dispositivo en el llavero de macOS, así que no puede iniciarse hasta que apruebe la solicitud de Keychain: haga clic en Permitir o Permitir siempre e introduzca la contraseña de inicio de sesión de su Mac.</string>
     <string name="desktop_keychain_windows">Esperando a Windows Credential Manager…</string>
     <string name="desktop_keychain_linux">Esperando a que se desbloquee el llavero del sistema…</string>
     <string name="desktop_sync_now">Sincronizar ahora</string>
