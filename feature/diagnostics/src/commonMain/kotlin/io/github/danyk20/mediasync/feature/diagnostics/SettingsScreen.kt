@@ -24,6 +24,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -101,15 +102,25 @@ import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.setti
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_reset_intro_computer
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_reset_title
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_title
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_cancel
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_check
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_checking
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_download
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_downloading
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_downloading_unknown
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_failed
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_install_failed
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_installed
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_installing
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_installing_computer
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_latest
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_newer
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_note
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_open_settings
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_permission
 import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_title
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_try_again
+import io.github.danyk20.mediasync.feature.diagnostics.generated.resources.settings_updates_update_now
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -150,8 +161,25 @@ data class SettingsUiState(
     val canSaveLogSize: Boolean get() = !logSizeInvalid && logSize.isNotBlank() && logSize != savedLogSize
 }
 
-/** This copy's version, and how checking GitHub for a newer one went. */
-data class UpdatesUi(val installed: String, val check: UpdateCheck = UpdateCheck.Idle)
+/**
+ * This copy's version, how checking GitHub for a newer one went, and the update's progress. [canInstall]: the newer
+ * release can be installed here; otherwise the screen offers only its download page.
+ */
+data class UpdatesUi(
+    val installed: String,
+    val check: UpdateCheck = UpdateCheck.Idle,
+    val canInstall: Boolean = false,
+    val progress: UpdateProgress = UpdateProgress.Idle,
+)
+
+/** What the updates section does when the user taps. */
+data class UpdateActions(
+    val check: () -> Unit,
+    val install: () -> Unit,
+    val cancel: () -> Unit,
+    val openPermissionSettings: () -> Unit,
+    val openRelease: (String) -> Unit,
+)
 
 sealed interface UpdateCheck {
     data object Idle : UpdateCheck
@@ -171,6 +199,7 @@ sealed interface UpdateCheck {
 class SettingsViewModel(
     private val settings: SettingsRepository,
     private val releases: Releases,
+    private val updater: AppUpdater,
     private val startup: LoginStartup,
     private val notificationsSetting: NotificationsSetting,
 ) : ViewModel() {
@@ -183,6 +212,9 @@ class SettingsViewModel(
     private var editing = false
 
     init {
+        viewModelScope.launch {
+            updater.progress.collect { progress -> state.update { it.copy(updates = it.updates?.copy(progress = progress)) } }
+        }
         viewModelScope.launch {
             settings.diagnosticsLogBytes.collect { bytes ->
                 val saved = LogSize.megabytes(bytes)
@@ -271,9 +303,22 @@ class SettingsViewModel(
                 isNewer(latest.version, updates.installed) -> UpdateCheck.Newer(latest)
                 else -> UpdateCheck.Latest
             }
-            state.update { it.copy(updates = updates.copy(check = check)) }
+            val canInstall = (check as? UpdateCheck.Newer)?.let { updater.canInstall(it.release) } ?: false
+            state.update { it.copy(updates = updates.copy(check = check, canInstall = canInstall)) }
         }
     }
+
+    /** Downloads and installs the newer release the user tapped *Update now* for. */
+    fun installUpdate() {
+        val release = (state.value.updates?.check as? UpdateCheck.Newer)?.release ?: return
+        updater.install(release)
+    }
+
+    /** Stops the download the user cancelled. */
+    fun cancelUpdate() = updater.cancel()
+
+    /** Opens the Android setting that lets MediaSync install apps. */
+    fun openPermissionSettings() = updater.openPermissionSettings()
 }
 
 @Composable
@@ -292,6 +337,9 @@ fun SettingsRoute(onDone: () -> Unit, modifier: Modifier = Modifier, viewModel: 
         onStartAtLogin = viewModel::onStartAtLoginChange,
         onNotifications = viewModel::onNotificationsChange,
         onCheckUpdates = viewModel::checkForUpdates,
+        onInstallUpdate = viewModel::installUpdate,
+        onCancelUpdate = viewModel::cancelUpdate,
+        onOpenPermissionSettings = viewModel::openPermissionSettings,
         onOpenRelease = { links.openUri(it) },
         onReset = reset,
         onDone = onDone,
@@ -313,6 +361,9 @@ fun SettingsScreen(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
     onCheckUpdates: () -> Unit = {},
+    onInstallUpdate: () -> Unit = {},
+    onCancelUpdate: () -> Unit = {},
+    onOpenPermissionSettings: () -> Unit = {},
     onOpenRelease: (String) -> Unit = {},
     onSendAnimation: (Boolean) -> Unit = {},
     onManualSyncOnly: (Boolean) -> Unit = {},
@@ -368,7 +419,14 @@ fun SettingsScreen(
             }
             state.updates?.let {
                 HorizontalDivider()
-                UpdatesSection(it, onCheckUpdates, onOpenRelease)
+                val actions = UpdateActions(
+                    check = onCheckUpdates,
+                    install = onInstallUpdate,
+                    cancel = onCancelUpdate,
+                    openPermissionSettings = onOpenPermissionSettings,
+                    openRelease = onOpenRelease,
+                )
+                UpdatesSection(it, actions)
             }
             HorizontalDivider()
             ResetSection(onReset)
@@ -537,7 +595,7 @@ private fun NotificationsSection(on: Boolean, onChange: (Boolean) -> Unit) {
 
 /** A copy installed from GitHub: its version, and a check for a newer one, only when asked (docs/PLAN.md §14.4). */
 @Composable
-private fun UpdatesSection(updates: UpdatesUi, onCheck: () -> Unit, onOpenRelease: (String) -> Unit) {
+private fun UpdatesSection(updates: UpdatesUi, actions: UpdateActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(Res.string.settings_updates_title),
@@ -546,7 +604,7 @@ private fun UpdatesSection(updates: UpdatesUi, onCheck: () -> Unit, onOpenReleas
         )
         Text(stringResource(Res.string.settings_updates_installed, updates.installed))
         when (val check = updates.check) {
-            UpdateCheck.Idle -> OutlinedButton(onClick = onCheck) {
+            UpdateCheck.Idle -> OutlinedButton(onClick = actions.check) {
                 Text(stringResource(Res.string.settings_updates_check))
             }
 
@@ -554,16 +612,11 @@ private fun UpdatesSection(updates: UpdatesUi, onCheck: () -> Unit, onOpenReleas
 
             UpdateCheck.Latest -> Text(stringResource(Res.string.settings_updates_latest))
 
-            is UpdateCheck.Newer -> {
-                Text(stringResource(Res.string.settings_updates_newer, check.release.version))
-                Button(onClick = { onOpenRelease(check.release.url) }) {
-                    Text(stringResource(Res.string.settings_updates_download))
-                }
-            }
+            is UpdateCheck.Newer -> NewerRelease(check.release, updates, actions)
 
             UpdateCheck.Failed -> {
                 Text(stringResource(Res.string.settings_updates_failed), color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = onCheck) { Text(stringResource(Res.string.settings_updates_check)) }
+                OutlinedButton(onClick = actions.check) { Text(stringResource(Res.string.settings_updates_check)) }
             }
         }
         Text(
@@ -572,6 +625,63 @@ private fun UpdatesSection(updates: UpdatesUi, onCheck: () -> Unit, onOpenReleas
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/**
+ * A newer release. Where the app can install it, the buttons follow the update's [UpdateProgress]; elsewhere, and only
+ * then, the download page is the way to get it.
+ */
+@Composable
+private fun NewerRelease(release: Release, updates: UpdatesUi, actions: UpdateActions) {
+    Text(stringResource(Res.string.settings_updates_newer, release.version))
+    if (!updates.canInstall) {
+        Button(onClick = { actions.openRelease(release.url) }) {
+            Text(stringResource(Res.string.settings_updates_download))
+        }
+        return
+    }
+    when (val progress = updates.progress) {
+        UpdateProgress.Idle -> Button(onClick = actions.install) {
+            Text(stringResource(Res.string.settings_updates_update_now))
+        }
+
+        is UpdateProgress.Downloading -> Downloading(progress.percent, actions.cancel)
+
+        UpdateProgress.Installing -> Text(
+            stringResource(
+                if (LocalIsComputer.current) Res.string.settings_updates_installing_computer else Res.string.settings_updates_installing,
+            ),
+        )
+
+        UpdateProgress.NeedsPermission -> {
+            Text(stringResource(Res.string.settings_updates_permission))
+            Button(onClick = actions.openPermissionSettings) {
+                Text(stringResource(Res.string.settings_updates_open_settings))
+            }
+            OutlinedButton(onClick = actions.install) { Text(stringResource(Res.string.settings_updates_update_now)) }
+        }
+
+        UpdateProgress.Failed -> {
+            Text(stringResource(Res.string.settings_updates_install_failed), color = MaterialTheme.colorScheme.error)
+            Button(onClick = actions.install) { Text(stringResource(Res.string.settings_updates_try_again)) }
+            OutlinedButton(onClick = { actions.openRelease(release.url) }) {
+                Text(stringResource(Res.string.settings_updates_download))
+            }
+        }
+    }
+}
+
+/** The download so far: a bar that fills when the size is known, and Cancel. */
+@Composable
+private fun Downloading(percent: Int?, onCancel: () -> Unit) {
+    if (percent == null) {
+        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        Text(stringResource(Res.string.settings_updates_downloading_unknown))
+    } else {
+        LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(Res.string.settings_updates_downloading, "$percent%"))
+    }
+    TextButton(onClick = onCancel) { Text(stringResource(Res.string.settings_updates_cancel)) }
 }
 
 /** *Reset MediaSync*: asks first, and says what it removes and what stays. */
