@@ -142,8 +142,8 @@
         <item quantity="other">%1$d vídeos aguardam o Wi-Fi</item>
     </plurals>
     <string name="producer_held_back_body">Pelo relay, só foram enviadas fotos, para poupar a franquia gratuita. Os vídeos vão pelo Wi-Fi ou por uma conexão direta, ou ative Enviar vídeos pelo relay.</string>
-    <string name="producer_mobile_data_title">Sincronizar pelos dados móveis</string>
-    <string name="producer_mobile_data_body">Fora do Wi-Fi, fotos e vídeos vão para o %1$s pela internet. Desativado: somente em redes Wi-Fi, para poupar o seu plano de dados.</string>
+    <string name="producer_mobile_data_title">Usar dados móveis para sincronizar pela internet</string>
+    <string name="producer_mobile_data_body">Enviar também para %1$s pela internet nos dados móveis. Outras redes Wi-Fi funcionam de qualquer forma. Desativado: somente quando este celular está no Wi-Fi, para poupar o seu plano de dados.</string>
     <string name="producer_failure_turbo_unreachable">Não foi possível encontrar o %1$s, nem nesta rede Wi-Fi nem diretamente. No %1$s, abra o MediaSync e escolha Recepção Turbo, depois tente de novo aqui.</string>
     <string name="producer_failure_turbo_not_set_up">O %1$s não está nesta rede Wi-Fi. Para o Turbo fora de um Wi-Fi compartilhado, os dois dispositivos precisam sincronizar uma vez na mesma rede Wi-Fi primeiro.</string>
     <string name="producer_turbo_problem_title">O Turbo não foi usado</string>

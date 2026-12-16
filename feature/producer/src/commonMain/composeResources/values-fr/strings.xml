@@ -135,8 +135,8 @@
         <item quantity="other">%1$d vidéos attendent le Wi-Fi</item>
     </plurals>
     <string name="producer_held_back_body">Par le relais, seules les photos sont parties, pour préserver son quota gratuit. Les vidéos partent par Wi-Fi ou connexion directe, ou activez Envoyer les vidéos par le relais.</string>
-    <string name="producer_mobile_data_title">Synchroniser avec les données mobiles</string>
-    <string name="producer_mobile_data_body">Hors Wi-Fi, les photos et vidéos vont vers %1$s par Internet. Désactivé : uniquement sur les réseaux Wi-Fi, pour préserver votre forfait de données.</string>
+    <string name="producer_mobile_data_title">Utiliser les données mobiles pour la synchronisation Internet</string>
+    <string name="producer_mobile_data_body">Envoyer aussi vers %1$s par Internet avec les données mobiles. Les autres réseaux Wi-Fi fonctionnent dans tous les cas. Désactivé : uniquement quand ce téléphone est en Wi-Fi, pour préserver votre forfait de données.</string>
     <string name="producer_failure_turbo_unreachable">%1$s introuvable, sur ce Wi-Fi ou directement. Sur %1$s, ouvrez MediaSync et choisissez Réception Turbo, puis réessayez ici.</string>
     <string name="producer_failure_turbo_not_set_up">%1$s n'est pas sur ce Wi-Fi. Pour Turbo hors d'un Wi-Fi partagé, les deux appareils doivent d'abord se synchroniser une fois sur le même Wi-Fi.</string>
     <string name="producer_turbo_problem_title">Turbo n'a pas été utilisé</string>

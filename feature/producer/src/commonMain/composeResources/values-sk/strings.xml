@@ -148,8 +148,8 @@
         <item quantity="other">%1$d videí čaká na Wi-Fi</item>
     </plurals>
     <string name="producer_held_back_body">Cez relé išli len fotky, aby sa ušetril bezplatný limit. Videá idú cez Wi-Fi alebo priame spojenie, alebo zapnite Odosielať videá cez relé.</string>
-    <string name="producer_mobile_data_title">Synchronizácia cez mobilné dáta</string>
-    <string name="producer_mobile_data_body">Mimo Wi-Fi idú fotky a videá na %1$s cez internet. Vypnuté: len cez Wi-Fi siete, aby sa ušetril váš dátový tarif.</string>
+    <string name="producer_mobile_data_title">Používať mobilné dáta na synchronizáciu cez internet</string>
+    <string name="producer_mobile_data_body">Posielať aj na %1$s cez internet na mobilných dátach. Iné Wi-Fi siete fungujú tak či tak. Vypnuté: len keď je tento telefón na Wi-Fi, aby sa ušetril váš dátový tarif.</string>
     <string name="producer_failure_turbo_unreachable">%1$s nebol nájdený, ani na tejto Wi-Fi, ani priamo. Na %1$s otvorte MediaSync a vyberte Príjem Turbo, potom to skúste znova tu.</string>
     <string name="producer_failure_turbo_not_set_up">%1$s nie je na tejto Wi-Fi. Aby fungovalo Turbo mimo zdieľanej Wi-Fi, musia sa obe zariadenia najprv raz synchronizovať na rovnakej Wi-Fi.</string>
     <string name="producer_turbo_problem_title">Turbo sa nepoužilo</string>
